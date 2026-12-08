@@ -3,6 +3,7 @@
 // · Si un registro ya existe (mismo id, mismo WhatsApp, misma placa o mismo nombre), se actualiza: nunca se duplica.
 // · Lo cargado es real: no se marca como práctica aunque el modo práctica esté activo.
 // · Un registro con "_soloSiExiste": true solo actualiza algo que ya tienes (sirve para apagar lo viejo); si no existe, se ignora.
+// · "para": "Jimena" (el nombre de alguien del equipo) asigna un seguimiento o una prioridad a esa persona; si no está, queda para todos.
 import * as D from "./datos.js";
 import { ENT } from "./esquema.js";
 
@@ -14,6 +15,7 @@ const POR_NOMBRE = ["servicios", "productos", "planes", "activos", "proveedores"
 const tel = t => String(t || "").replace(/\D/g, "").slice(-9);
 const placa = p => String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const nom = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const idPersona = nombre => { const q = nom(nombre).split(" ")[0]; if (!q) return ""; const x = D.equipo().find(u => nom(u.nombre).split(" ")[0] === q); return x ? x.id : ""; };
 
 export function leer(texto) {
   let j; try { j = JSON.parse(texto); } catch (e) { throw new Error("El archivo no se pudo leer. ¿Es el .json que te preparé?"); }
@@ -54,6 +56,7 @@ export function aplicar(j) {
   entidades.forEach(e => {
     (j.datos[e] || []).forEach(r0 => {
       const r = Object.assign({}, r0);
+      if (r.para !== undefined) { const id = idPersona(r.para); delete r.para; if (id) r[e === "objetivos" ? "responsableId" : "asignadoId"] = id; }
       const traducir = o => Object.keys(REFS).forEach(k => { if (o[k] && mapaIds[REFS[k] + "/" + o[k]]) o[k] = mapaIds[REFS[k] + "/" + o[k]]; });
       traducir(r);
       // también dentro de listas (ej. la receta de un servicio: [{ productoId, usos }])

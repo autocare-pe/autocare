@@ -2,7 +2,7 @@
 import { html, render, useState, useEffect } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
 import { token, urlServidor, cuandoTermineSesion, fijarToken } from "./api.js";
-import { aviso, Capas } from "./ui.js";
+import { aviso, Capas, Hoja, Boton, capaExtra } from "./ui.js";
 
 const LS_TEMA = "autocare.tema";
 export function aplicarTema(t) {
@@ -22,6 +22,14 @@ if (!document.documentElement.dataset.mov) aplicarMov();
 let forzar = () => { };
 cuandoTermineSesion(() => { fijarToken(""); forzar(); });
 D.cuandoRechace((op, msg) => aviso("No se guardó un cambio: " + msg, { error: true, duracion: 8000 }));
+// Arreglos únicos: uno solo va como aviso; varios juntos, en una hoja con la lista, para leerla con calma
+D.cuandoMigre(l => {
+  l = [].concat(l).filter(Boolean);
+  if (l.length < 2) { if (l[0]) aviso(l[0], { icono: "sparkles", duracion: 9000 }); return; }
+  const cerrar = () => capaExtra(null);
+  capaExtra(html`<${Hoja} titulo="Listo: la app se puso al día" sub="Lo hizo sola, una sola vez" cerrar=${cerrar} pie=${html`<${Boton} tipo="primario" onClick=${cerrar}>Entendido<//>`}>
+    <ul class="lista-cambios">${l.map(t => html`<li>${t}</li>`)}</ul><//>`);
+});
 
 function Raiz() {
   const [, set] = useState(0);

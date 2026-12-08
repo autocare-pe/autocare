@@ -15,7 +15,7 @@ export default function Finanzas({ ruta }) {
   const t = ruta.partes[0] || "resumen";
   const [cobro, setCobro] = useState(false), [gasto, setGasto] = useState(false);
   const pend = N.porCobrar().length, ver = N.pagosPorVerificar().length;
-  return html`<header class="pagina-cab"><div><h1>Finanzas</h1><p>Lo que entra, lo que sale y cuánto te queda por cada hora de trabajo.</p></div>
+  return html`<header class="pagina-cab"><div><h1>Finanzas</h1><p>Lo que entra, lo que sale y cuánto les deja cada servicio.</p></div>
       <div class="acciones"><${Boton} icono="receipt" onClick=${() => setGasto(true)}>Gasto<//><${Boton} tipo="primario" icono="banknote" onClick=${() => setCobro(true)}>Cobro<//></div></header>
     <${Pestanas} valor=${t} cambiar=${v => ir("finanzas/" + v, true)} opciones=${[{ v: "resumen", n: "Resumen" }, { v: "caja", n: "Caja del día" }, (ver || D.somosVarios()) && { v: "verificar", n: "Por verificar", cuenta: ver }, { v: "cobrar", n: "Por cobrar", cuenta: pend },
       { v: "movimientos", n: "Movimientos" }, { v: "reparto", n: "Reparto" }, { v: "rentabilidad", n: "Rentabilidad" }].filter(Boolean)} />
@@ -38,7 +38,7 @@ function ResumenMes() {
   return html`<${SelMes} mes=${mes} setMes=${setMes} />
     <${Resumen} items=${[{ n: "Cobraste", v: soles(r.ingresos), d: ant.ingresos ? "mes anterior " + soles(ant.ingresos) : "" }, { n: "Gastaste", v: soles(r.egresos) },
       { n: "Te quedó", v: soles(r.utilidad), c: r.utilidad >= 0 ? "verde" : "rojo", d: r.margen !== null ? "margen " + pct(r.margen) : "" },
-      { n: "Ganancia por hora", v: r.porHora ? soles(Math.round(r.porHora)) : "—", d: r.horas ? num(r.horas, 1) + " h trabajadas" : "", c: "oro" }]} />
+      { n: "Te queda por servicio", v: r.porServicio !== null ? soles(Math.round(r.porServicio)) : "—", d: r.servicios ? "ya sin productos ni gasolina" : "", c: "oro" }]} />
     <div class="columnas" style="margin-top:22px">
       <div><${Bloque} titulo="Cobros de los últimos 6 meses"><div class="panel"><${Barras} datos=${meses.map(m => ({ n: MESES_CORTOS[Number(m.slice(5)) - 1], v: Math.round(N.resultadosMes(m).ingresos), actual: m === mes }))} formato=${v => "S/" + num(v)} meta=${n0((D.ajuste("metasKpi", {}) || {}).ingresos) || undefined} /></div><//>
         <${Bloque} titulo="Estado de resultados"><div class="panel">
@@ -238,20 +238,28 @@ function FormTransferencia({ inicial, cuentas, cerrar }) {
       <${Entrada} etiqueta="Nota" ...${b(f, set, "nota")} placeholder="Ej.: SOAT, cambio de aceite" /></div><//>`;
 }
 
-// ---------------------------------------------------------------- rentabilidad por servicio (costeo por tiempo)
+// ---------------------------------------------------------------- lo que deja cada servicio
+// Margen de contribución (Horngren, Contabilidad de costos): precio − lo que cuesta hacerlo (productos y gasolina).
+// Dic 2026: se decidió no costear por hora. Para decidir sirve cuánto deja cada producto y cuántos servicios pagan
+// los gastos fijos del mes (punto de equilibrio).
 function Rentabilidad() {
   const [tam, setTam] = useState("auto"), [cf, setCf] = useState(null);
-  const servs = N.serviciosActivos().map(s => Object.assign({ id: s.id, nombre: s.nombre }, N.rentabilidad(s, tam)));
-  const fijos = D.lista("costosFijos"), tasa = N.tasaMinuto();
-  return html`<${AvisoLinea} c="oro" icono="lightbulb">Cada servicio debe pagar los insumos, la movilidad <b>y el tiempo</b> que te toma, incluido el traslado (los adicionales van en la misma visita: sin traslado). Costo de tu tiempo = costos fijos del mes ÷ minutos que puedes trabajar (Kaplan y Anderson, costeo por tiempo).<//>
-    <div style="margin:16px 0"><${Resumen} items=${[{ n: "Costos fijos al mes", v: soles(Math.round(N.costosFijosMes())) }, { n: "Horas útiles al mes (80%)", v: num(N.capacidadMesMin() / 60) + " h" }, { n: "Costo de tu tiempo", v: soles(tasa * 60) + " / h", c: "oro" }]} /></div>
+  const servs = N.serviciosActivos().map(s => Object.assign({ id: s.id, nombre: s.nombre, adicional: s.categoria === "adicional" }, N.rentabilidad(s, tam)))
+    .map(s => Object.assign(s, { deCobrado: s.precio ? s.contribucion / s.precio : 0 }));
+  const paquetes = servs.filter(s => !s.adicional && s.contribucion > 0), prom = paquetes.length ? suma(paquetes, "contribucion") / paquetes.length : 0;
+  const fijos = D.lista("costosFijos"), fijosMes = N.costosFijosMes();
+  return html`<${AvisoLinea} c="oro" icono="lightbulb">Lo que les deja cada servicio: <b>precio − productos − gasolina</b>. Los adicionales van en la misma visita, sin gasolina: por eso dejan casi todo lo que se cobra. Vendan más los que más dejan.<//>
+    <div style="margin:16px 0"><${Resumen} items=${[{ n: "Gastos fijos al mes", v: soles(Math.round(fijosMes)) }, { n: "Un servicio deja, en promedio", v: prom ? soles(Math.round(prom)) : "—" },
+      { n: "Servicios para cubrir los fijos", v: prom && fijosMes ? String(Math.ceil(fijosMes / prom)) : "—", d: prom && fijosMes ? "al mes; desde ahí, todo es ganancia" : "", c: "oro" }]} /></div>
     <div style="margin-bottom:12px"><${Chips} valor=${tam} cambiar=${v => setTam(v || "auto")} opciones=${N.tamanos().map(t => ({ v: t.id, n: t.n }))} /></div>
     <${Tabla} filas=${servs} vacio=${html`<${Vacio} titulo="Agrega servicios en Configuración" />`}
-      movil=${s => html`<${Fila} icono="sparkles" titulo=${s.nombre} sub=${soles(Math.round(s.porHora)) + " por hora · " + pct(s.margen) + " margen"} der=${html`<b class="cifra" style=${{ color: s.utilidad < 0 ? "var(--rojo)" : "" }}>${soles(Math.round(s.utilidad))}</b>`} />`}
-      cols=${[{ k: "nombre", n: "Servicio", clase: "prin" }, { k: "precio", n: "Precio", num: true, f: s => soles(s.precio) }, { k: "insumos", n: "Insumos", num: true, f: s => soles(s.insumos) }, { k: "movilidad", n: "Movilidad", num: true, f: s => soles(s.movilidad) },
-        { k: "minutos", n: "Tiempo + traslado", num: true, f: s => duracion(s.minutos + s.traslado) }, { k: "porHora", n: "Deja por hora", num: true, f: s => html`<b>${soles(Math.round(s.porHora))}</b>` },
-        { k: "utilidad", n: "Utilidad real", num: true, f: s => html`<span style=${{ color: s.utilidad < 0 ? "var(--rojo)" : "var(--verde)" }}>${soles(Math.round(s.utilidad))}</span>` }, { k: "margen", n: "Margen", num: true, f: s => pct(s.margen) }]}
-      ordenInicial=${{ k: "porHora", d: true }} />
+      movil=${s => html`<${Fila} icono=${s.adicional ? "plus" : "sparkles"} titulo=${s.nombre} multi sub=${"Cobras " + soles(s.precio) + " − productos " + soles(Math.round(s.insumos)) + (s.movilidad ? " − gasolina " + soles(Math.round(s.movilidad)) : "")}
+        der=${html`<b class="cifra" style=${{ color: s.contribucion < 0 ? "var(--rojo)" : "" }}>${soles(Math.round(s.contribucion))}</b>`} />`}
+      cols=${[{ k: "nombre", n: "Servicio", clase: "prin" }, { k: "precio", n: "Precio", num: true, f: s => soles(s.precio) }, { k: "insumos", n: "Productos", num: true, f: s => soles(Math.round(s.insumos)) },
+        { k: "movilidad", n: "Gasolina", num: true, f: s => (s.movilidad ? soles(Math.round(s.movilidad)) : "—") },
+        { k: "contribucion", n: "Te deja", num: true, f: s => html`<b style=${{ color: s.contribucion < 0 ? "var(--rojo)" : "var(--verde)" }}>${soles(Math.round(s.contribucion))}</b>` },
+        { k: "deCobrado", n: "De lo cobrado", num: true, f: s => pct(s.deCobrado) }]}
+      ordenInicial=${{ k: "contribucion", d: true }} />
     <${Bloque} titulo="Costos fijos del mes" sub="Lo que pagas aunque no laves ningún auto" der=${html`<${Boton} chico icono="plus" onClick=${() => setCf({})}>Agregar<//>`} clase="" >
       <div style="margin-top:4px"></div>${fijos.length ? html`<div class="grupo">${fijos.map(c => html`<${Fila} icono="calendar-clock" titulo=${c.nombre} sub=${CATEGORIAS_GASTO[c.categoria] || ""} der=${html`<b class="cifra">${soles(c.monto)}</b>`} onClick=${() => setCf(c)} />`)}</div>`
         : html`<p class="nota">Agrega celular, plan de datos, seguro, cuota del vehículo, publicidad fija y tu sueldo base. Sin esto, la utilidad real se ve mejor de lo que es.</p>`}<//>

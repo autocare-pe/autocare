@@ -124,6 +124,7 @@ export function DetalleCita({ id, cerrar }) {
   const orden = D.uno("ordenes", c.ordenId), puede = D.puedeEditar("citas");
   const wa = () => menu("Mensaje por WhatsApp", [
     { n: "Confirmar la cita", icono: "calendar-check", f: () => enviarWa(cli.tel, N.mensaje("confirmar", N.varsCita(c))) },
+    { n: "Permiso para fotos en redes", icono: "instagram", f: () => enviarWa(cli.tel, N.mensaje("fotos-redes", N.varsCita(c))) },
     c.adelanto ? { n: "Pedir el adelanto", icono: "banknote", f: () => enviarWa(cli.tel, N.mensaje("adelanto", N.varsCita(c))) } : null,
     { n: "Recordatorio", icono: "bell", f: () => enviarWa(cli.tel, N.mensaje("recordatorio", N.varsCita(c))) },
     { n: "Voy en camino", icono: "navigation", f: () => enviarWa(cli.tel, N.mensaje("camino", N.varsCita(c))) },

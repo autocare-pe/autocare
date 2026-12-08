@@ -1,7 +1,7 @@
 // AUTOCARE · menú completo (celular)
 import { html, useState } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
-import { navOrdenado, puedeRuta, usarTitulo, esMio } from "../app.js";
+import { navOrdenado, puedeRuta, usarTitulo, esMio, etapa, guardadas, ETAPAS } from "../app.js";
 import { Fila, Boton, confirmar } from "../ui.js";
 
 export default function Mas() {
@@ -20,6 +20,8 @@ export default function Mas() {
       ${items.map(it => html`<${Fila} icono=${it.i} titulo=${it.n} sub=${it.d} href=${"#/" + it.r} flecha />`)}</div></section>` : null;
   })}
   ${otros.length > 0 && html`<div style="margin-bottom:22px"><${Boton} bloque tipo="fantasma" icono=${todo ? "chevron-up" : "chevron-down"} onClick=${() => setTodo(!todo)}>${todo ? "Ver solo mis secciones" : "Ver todas las secciones (" + otros.length + " más)"}<//>
-    ${!todo && html`<p class="nota" style="text-align:center;margin-top:6px">Ves primero lo de tus áreas (Configuración → Usuarios).</p>`}</div>`}
+    ${!todo && html`<p class="nota" style="text-align:center;margin-top:6px">${guardadas().length
+      ? `Etapa ${etapa().i + 1} de 3 · ${etapa().n}. Las demás secciones se abren solas al llegar a ${ETAPAS[etapa().i].hasta} servicios entregados (llevas ${etapa().hechos}).`
+      : "Ves primero lo de tus áreas (Configuración → Usuarios)."}</p>`}</div>`}
   <${Boton} bloque tipo="peligro" icono="log-out" onClick=${salir}>Cerrar sesión<//>`;
 }

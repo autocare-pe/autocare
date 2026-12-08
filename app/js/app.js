@@ -3,7 +3,7 @@ import { html, useState, useEffect, useMemo, useRef } from "../vendor/preact-htm
 import * as D from "./datos.js";
 import { Icono, Logo, LogoHorizontal, Boton, Hoja, Capas, menu, capaExtra, aviso } from "./ui.js";
 import { GUIAS } from "./guias.js";
-import { clases, coincide, nombreDe, telBonito, esMovil, fechaCorta, plural } from "./util.js";
+import { clases, coincide, nombreDe, telBonito, esMovil, fechaCorta, plural, hoy as hoyISO } from "./util.js";
 import { srcFoto } from "./datos.js";
 import { soyWhatsapp, bandeja, caminosPorAvisar, modoTrabajo } from "./negocio.js";
 
@@ -11,6 +11,7 @@ import { soyWhatsapp, bandeja, caminosPorAvisar, modoTrabajo } from "./negocio.j
 export const NAV = [
   { g: "", items: [{ r: "", n: "Mi día", i: "sun" }] },
   { g: "Dirección", items: [
+    { r: "piloto", n: "Piloto automático", i: "bot", d: "Lo que la app hace sola: avisos por Telegram y WhatsApp listos para enviar" },
     { r: "tablero", n: "Tablero", i: "layout-dashboard", mod: "direccion", d: "Tus indicadores en 4 perspectivas" },
     { r: "plan", n: "Plan y revisión", i: "target", mod: "direccion", d: "Prioridades del trimestre, revisión semanal y mejoras" }] },
   { g: "Operación", items: [
@@ -36,7 +37,7 @@ const VISTAS = {
   clientes: () => import("./vistas/clientes.js"), ventas: () => import("./vistas/ventas.js"), campanas: () => import("./vistas/campanas.js"),
   contenido: () => import("./vistas/contenido.js"), resultados: () => import("./vistas/resultados.js"), fidelidad: () => import("./vistas/fidelidad.js"),
   finanzas: () => import("./vistas/finanzas.js"), inventario: () => import("./vistas/inventario.js"), activos: () => import("./vistas/activos.js"),
-  tablero: () => import("./vistas/tablero.js"), plan: () => import("./vistas/plan.js"), config: () => import("./vistas/config.js"), ayuda: () => import("./vistas/ayuda.js"), datos: () => import("./vistas/datos.js"), arranque: () => import("./vistas/arranque.js"), merch: () => import("./vistas/merch.js"), mas: () => import("./vistas/mas.js")
+  piloto: () => import("./vistas/piloto.js"), tablero: () => import("./vistas/tablero.js"), plan: () => import("./vistas/plan.js"), config: () => import("./vistas/config.js"), ayuda: () => import("./vistas/ayuda.js"), datos: () => import("./vistas/datos.js"), arranque: () => import("./vistas/arranque.js"), merch: () => import("./vistas/merch.js"), mas: () => import("./vistas/mas.js")
 };
 // Enlaces que manda el servidor por Telegram
 const ALIAS = { comercial: "ventas", direccion: "tablero", marketing: "contenido" };
@@ -44,16 +45,40 @@ export const puedeRuta = it => !it.mod || D.puede(it.mod, 1);
 // Menú más simple: cada persona ve primero las secciones de sus áreas (las demás, en «Ver todas las secciones»)
 const MOD_AREAS = { tablero: ["pagos"], agenda: ["campo", "ventas", "logistica"], ordenes: ["campo", "pagos"], ventas: ["ventas"], campanas: ["ventas", "marketing"],
   contenido: ["marketing"], resultados: ["marketing"], merch: ["marketing"], fidelidad: ["ventas", "marketing"], finanzas: ["pagos"], inventario: ["campo", "logistica"], activos: ["campo", "logistica"] };
-export const esMio = it => { const a = MOD_AREAS[it.r]; return !a || a.some(x => D.tengoArea(x)); };
+// Secciones por etapas. Es el método de las «ruedas de entrenamiento» (Carroll y Carrithers, 1984, Communications of
+// the ACM): quienes empezaron con las funciones avanzadas guardadas aprendieron más rápido, con menos errores, y
+// después dominaron mejor el sistema completo. Aquí nada se quita (Ley de Tesler: la complejidad no desaparece, la
+// carga el programa): lo que todavía no toca queda en «Ver todas las secciones» y se abre solo cuando el negocio llega.
+// Los cortes son los del plan: 10 servicios (ya hay clientes a quienes fidelizar) y 40 (la meta del mes).
+export const ETAPAS = [
+  { n: "Lanzamiento", hasta: 10, r: [] },
+  { n: "Primeros clientes", hasta: 40, r: ["fidelidad", "campanas", "resultados", "activos"] },
+  { n: "Negocio en marcha", hasta: Infinity, r: ["tablero", "plan", "merch"] }];
+let ET = { ref: null, pref: "", v: null };
+export function etapa() {
+  let pref = "etapas"; try { pref = localStorage.getItem("autocare.secciones") || "etapas"; } catch (e) { }
+  const l = D.lista("ordenes");
+  if (ET.ref === l && ET.pref === pref) return ET.v;
+  const hechos = l.filter(o => o.estado === "entregado" && !o.prueba).length;
+  const i = pref === "todas" || hechos >= 40 ? 2 : hechos >= 10 ? 1 : 0;
+  ET = { ref: l, pref, v: { i, n: ETAPAS[i].n, hechos, falta: i < 2 ? ETAPAS[i].hasta - hechos : 0, todas: pref === "todas" } };
+  return ET.v;
+}
+// Lo que ya usas no se esconde: con el plan escrito o prioridades cargadas, «Plan y revisión» se ve desde el lanzamiento,
+// porque la revisión semanal sirve desde la semana 1 (ciclo de Deming: planear, hacer, revisar, ajustar).
+const EN_USO = { plan: D.planEnUso };
+export const esDeEtapa = it => { const e = ETAPAS.findIndex(x => x.r.includes(it.r)); return e < 1 || e <= etapa().i || !!(EN_USO[it.r] && EN_USO[it.r]()); };
+export const guardadas = () => itemsNav().filter(puedeRuta).filter(it => !esDeEtapa(it));
+export const esMio = it => { const a = MOD_AREAS[it.r]; return (!a || a.some(x => D.tengoArea(x))) && esDeEtapa(it); };
 export const itemsNav = () => NAV.flatMap(g => g.items);
 // El menú en el orden del trabajo de cada puesto (Cooper: diseñar para cada persona; Krug: lo que más usas, primero).
 // Oficina: los mismos números que sus prioridades en «Mi día». Campo: lo que se usa en la calle, arriba.
 const ORDEN_NAV = {
   campo: [{ g: "", r: [""] }, { g: "1 · Antes de salir", r: ["inventario", "activos"] }, { g: "2 · En el servicio", r: ["agenda", "ordenes"] }, { g: "3 · Después del servicio", r: ["clientes", "fidelidad"] },
-    { g: "Oficina", r: ["ventas", "finanzas", "campanas", "contenido", "resultados", "merch"] }, { g: "Dirección", r: ["tablero", "plan"] }, { g: "Sistema", r: ["config", "datos", "ayuda"] }],
+    { g: "Oficina", r: ["ventas", "finanzas", "campanas", "contenido", "resultados", "merch"] }, { g: "Dirección", r: ["piloto", "tablero", "plan"] }, { g: "Sistema", r: ["config", "datos", "ayuda"] }],
   oficina: [{ g: "", r: [""] }, { g: "1 · Responder", r: ["ventas"] }, { g: "2 · Acompañar el servicio", r: ["ordenes", "clientes"] }, { g: "3 · Cobros", r: ["finanzas"] },
     { g: "4 · Preparar mañana", r: ["agenda"] }, { g: "5 · Hacer crecer", r: ["campanas", "contenido", "fidelidad", "resultados", "merch"] }, { g: "6 · Compras y logística", r: ["inventario", "activos"] },
-    { g: "Dirección", r: ["tablero", "plan"] }, { g: "Sistema", r: ["config", "datos", "ayuda"] }]
+    { g: "Dirección", r: ["piloto", "tablero", "plan"] }, { g: "Sistema", r: ["config", "datos", "ayuda"] }]
 };
 export function navOrdenado() {
   const todos = itemsNav(), orden = ORDEN_NAV[modoTrabajo()] || ORDEN_NAV.oficina, usados = new Set(orden.flatMap(g => g.r));
@@ -132,13 +157,14 @@ function Lateral({ ruta }) {
   return html`<aside class="lateral" aria-label="Menú principal">
     <${Marca} />
     ${navOrdenado().map(g => {
-      const items = g.items.filter(puedeRuta).filter(it => todo || esMio(it) || ruta.modulo === it.r);
+      const items = g.items.filter(puedeRuta).filter(it => todo || esMio(it) || ruta.modulo === it.r || c[it.r] > 0);
       if (!items.length) return null;
       return html`${g.g && html`<div class="nav-grupo">${g.g}</div>`}
         ${items.map(it => { const n = c[it.r] || 0, g = golpeLat(it.r, n); return html`<a class=${clases("nav-item", ruta.modulo === it.r && "activo")} href=${"#/" + it.r} title=${it.n}>
           <${Icono} n=${it.i} clase=${n > 0 && g > 0 ? "suena" : ""} key=${"i" + g} /><span>${it.n}</span>${n ? html`<span class="cuenta" key=${"n" + n}>${n}</span>` : null}</a>`; })}`;
     })}
     ${ocultos > 0 && html`<button class="nav-item" style="width:100%;background:none;border:0;cursor:pointer;text-align:left" onClick=${() => setTodo(!todo)}><${Icono} n=${todo ? "chevron-up" : "chevron-down"} /><span>${todo ? "Ver menos" : "Ver todas las secciones"}</span></button>`}
+    ${ocultos > 0 && !todo && guardadas().length > 0 && html`<p class="nav-etapa">Etapa ${etapa().i + 1} de 3 · ${etapa().n}. Lo demás se abre solo al llegar a ${ETAPAS[etapa().i].hasta} servicios (llevas ${etapa().hechos}).</p>`}
     <div class="lateral-pie">
       <a class="yo" href="#/config/cuenta" title="Mi cuenta"><span class="avatar">${(u.nombre || "?").slice(0, 1).toUpperCase()}</span><div><b>${u.nombre}</b><small>${u.rol === "admin" ? "Administrador" : u.rol === "ventas" ? "Ventas" : "Técnico"}</small></div></a>
     </div>
@@ -154,6 +180,30 @@ function EstadoSync({ chico }) {
   return html`<button class=${clases("sync", e.sync)} onClick=${clic} title=${e.error || txt}><span class="punto"></span>${!chico && html`<span>${txt}</span>`}</button>`;
 }
 // ---------------------------------------------------------------- ayuda de cada pantalla (botón «?»)
+// FRIDAY se carga solo cuando se abre: no le suma peso al arranque.
+export function abrirFriday() { import("./friday.js").then(m => capaExtra(html`<${m.default} cerrar=${() => capaExtra(null)} />`)).catch(() => aviso("FRIDAY no pudo abrirse. Revisa tu conexión e inténtalo otra vez.", { error: true })); }
+// FRIDAY flotante: siempre a un toque, abajo a la derecha (encima del «+» cuando está). Saluda una vez por sesión
+// y muestra cuántos pendientes atrasados tienes, para que nada se quede olvidado.
+function FridayFlotante({ sobre }) {
+  D.useDatos();
+  const [hola, setHola] = useState("");
+  const yo = (D.yo() || {}).id, H = hoyISO();
+  const atrasadas = D.lista("tareas").filter(t => !t.hecho && t.fecha && t.fecha < H && (!t.asignadoId || t.asignadoId === yo)).length;
+  useEffect(() => {
+    let visto = false;
+    try { visto = sessionStorage.getItem("autocare.fridayHola") === "1"; sessionStorage.setItem("autocare.fridayHola", "1"); } catch (e) { }
+    if (visto) return;
+    const t1 = setTimeout(() => import("./friday.js").then(m => setHola(m.saludoCorto())).catch(() => { }), 2500);
+    const t2 = setTimeout(() => setHola(""), 11000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+  const abrir = () => { setHola(""); abrirFriday(); };
+  return html`<div class=${clases("friday-flota", sobre && "sobre")}>
+    ${hola && html`<button type="button" class="friday-hola" onClick=${abrir}>${hola}</button>`}
+    <button type="button" class="friday-fab" onClick=${abrir} title="FRIDAY, tu asistente" aria-label=${"Abrir FRIDAY" + (atrasadas ? ": " + plural(atrasadas, "pendiente atrasado", "pendientes atrasados") : "")}>
+      <${Icono} n="sparkles" />${atrasadas > 0 && html`<span class="cuenta">${atrasadas > 9 ? "9+" : atrasadas}</span>`}</button>
+  </div>`;
+}
 export function abrirGuia(modulo) { capaExtra(html`<${GuiaPantalla} modulo=${modulo} cerrar=${() => capaExtra(null)} />`); }
 function GuiaPantalla({ modulo, cerrar }) {
   const g = GUIAS[modulo] || GUIAS[""];
@@ -186,6 +236,7 @@ function Barra({ titulo, abrirPaleta, modulo }) {
     <button class="barra-buscar" onClick=${abrirPaleta}><${Icono} n="search" t=${17} /><span>Buscar cliente, placa, orden…</span><kbd>${/Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button>
     <${EstadoSync} />
     <${Boton} tipo="fantasma" icono="circle-help" titulo="¿Cómo se usa esta pantalla?" onClick=${() => abrirGuia(modulo)} />
+    <${Boton} icono="sparkles" titulo="FRIDAY, tu asistente (Ctrl J)" clase="btn-friday" onClick=${abrirFriday}>FRIDAY<//>
     <${Boton} tipo="primario" icono="plus" onClick=${menuCrear}>Nuevo<//>
   </header>`;
 }
@@ -276,7 +327,8 @@ export function App() {
   }, [ruta.modulo]);
   useEffect(() => { window.scrollTo(0, 0); }, [ruta.modulo, ruta.partes[0]]);
   useEffect(() => {
-    const f = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaleta(p => !p); } };
+    const f = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaleta(p => !p); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); abrirFriday(); } };
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
   }, []);
   const item = itemsNav().find(i => i.r === ruta.modulo);
@@ -297,6 +349,7 @@ export function App() {
     </div>
     <${Tabbar} ruta=${ruta} />
     ${conFab && html`<button class="fab" onClick=${menuCrear} aria-label="Crear"><${Icono} n="plus" /></button>`}
+    <${FridayFlotante} sobre=${conFab} />
     ${paleta && html`<${Paleta} cerrar=${() => setPaleta(false)} />`}
     <${Capas} />
   </div>`;

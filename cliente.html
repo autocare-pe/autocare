@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi AUTOCARE</title>
+<title>Mis recompensas · AUTOCARE</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/web.css">
+<link rel="stylesheet" href="assets/web.css?v=2">
 <script src="config.js"></script>
 </head>
 <body>
@@ -82,7 +82,8 @@ function pintar(animar = true) {
   // Calificar: un toque en las estrellas ya cuenta (Reichheld: una sola pregunta). El comentario es opcional.
   D.calificar.forEach(o => out += calificarHtml(o));
   if (D.ruleta && D.ruleta.girar.length) out += ruletaHtml(D.ruleta, D.ruleta.girar[0].id, D.ruleta.girar[0].fecha);
-  if (D.premios && D.premios.length) out += caja("Tus premios para la próxima visita", `${D.premios.map(p => `<div class="par"><span>🎁 ${h(p.n)}</span><b>hasta el ${fechaLarga(p.vence)}</b></div>`).join("")}
+  const premios = (D.premios || []).filter(p => !esNada(p));
+  if (premios.length) out += caja("Tus premios para la próxima visita", `${premios.map(p => `<div class="par"><span>🎁 ${h(p.n)}</span><b>hasta el ${fechaLarga(p.vence)}</b></div>`).join("")}
     <p class="nota" style="margin:10px 0">Avísanos al reservar y lo aplicamos ese día.</p><a class="btn oro bloque" href="${reservar}">Separar mi próxima hora</a>`, "premios");
   // 2) tu próxima cita, o cuándo te toca
   if (D.citas.length) out += caja("Tu próxima cita", D.citas.map(x => `<div class="cita-p"><b>${fechaLarga(x.fecha)}, ${h(x.hora)}</b><p class="nota">${h(x.servicios)}${x.direccion ? " · " + h(x.direccion) : ""}</p>
@@ -189,7 +190,7 @@ function conectar() {
 function entrada(error) {
   let tel = CFG.WHATSAPP || "";
   api("publico").then(P => { tel = ((P && P.negocio) || {}).tel || tel; }).catch(() => { });   // el número de Configuración → Negocio
-  $("#app").innerHTML = `<div class="hola"><h1>Tu tarjeta AUTOCARE</h1><p class="nota">Tus sellos, las fotos de tu auto y tu próxima hora, en un solo lugar.</p></div>
+  $("#app").innerHTML = `<div class="hola"><h1>Tus recompensas AUTOCARE</h1><p class="nota">Tus sellos, tus premios, las fotos de tu auto y tu próxima hora, en un solo lugar.</p></div>
     ${error ? `<div class="aviso rojo" style="margin:16px 0">${h(error)}</div>` : ""}
     <section class="caja tarjeta" style="margin-top:20px" id="caja-pedir"><h2>¿Ya eres cliente?</h2>
       <p class="nota" style="margin-bottom:14px">Escribe tu WhatsApp y te enviamos el enlace de tu tarjeta. Por tu seguridad, solo llega a tu número.</p>
@@ -219,7 +220,8 @@ async function girar(b, id) {
     const lento = !RM();
     if (sv && RUL) { sv.style.transition = `transform ${lento ? 4.6 : 0.6}s cubic-bezier(.12,.72,.14,1)`; sv.style.transform = `rotate(${RUL.anguloPara(R.premios, p.id, lento ? 6 : 1)}deg)`; }
     await new Promise(ok => setTimeout(ok, lento ? 4800 : 700));
-    res.innerHTML = `<div class="premio-ganado"><small>¡Ganaste!</small><b>${h(String(p.n).replace(/ (gratis )?en tu próxima visita$/i, (m, g) => g ? " gratis" : ""))}</b><span>${p.tipo === "sello" ? "Ya está en tu tarjeta de sellos." : "Úsalo en tu próxima visita, hasta el " + fechaLarga(p.vence) + "."}</span></div>
+    res.innerHTML = esNada(p) ? `<div class="premio-ganado nada"><small>¡Uy, casi!</small><b>Vuelve a intentarlo</b><span>Esta vez no tocó premio. Tu próximo servicio trae otro giro.</span></div>
+      <a class="btn oro bloque" href="./?src=ruleta#paquetes">Separar mi próxima hora</a>` : `<div class="premio-ganado"><small>¡Ganaste!</small><b>${h(String(p.n).replace(/ (gratis )?en tu próxima visita$/i, (m, g) => g ? " gratis" : ""))}</b><span>${p.tipo === "sello" ? "Ya está en tu tarjeta de sellos." : "Úsalo en tu próxima visita, hasta el " + fechaLarga(p.vence) + "."}</span></div>
       <a class="btn oro bloque" href="./?src=ruleta#paquetes">Separar mi próxima hora</a>`;
     res.classList.remove("oculto"); b.remove();
     if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) { }
@@ -268,9 +270,10 @@ function calificarHtml(o) {
       <button class="btn chico" style="margin-top:8px" data-comentar="${o.id}" data-est="${e}">Enviar comentario</button>`}
       ${g ? `<p class="nota" style="margin:14px 0 8px">Si tienes un minuto, contarlo en Google ayuda a otras personas de Arequipa a elegir. Bueno o malo, nos sirve.</p><a class="btn oro" href="${h(g)}" target="_blank" rel="noopener">Contarlo en Google</a>` : ""}`}</section>`;
 }
-// Ruleta de premios: el cierre que se recuerda (Kahneman, pico y final). Siempre gana algo; el premio es para su próxima visita.
+// Ruleta de premios: el cierre que se recuerda (Kahneman, pico y final). Casi siempre gana algo; el premio es para su próxima visita.
+const esNada = p => !!p && (p.tipo === "nada" || /vuelve a intentarlo/i.test(p.n || ""));
 function ruletaHtml(R, id, fecha) {
-  return `<section class="caja tarjeta ruleta-caja" id="ruleta"><h2>Tienes un giro de premios 🎁</h2><p class="nota">${fecha ? "Por tu servicio del " + fechaLarga(fecha) + ". " : ""}Siempre ganas algo, para usar en tu próxima visita.</p>
+  return `<section class="caja tarjeta ruleta-caja" id="ruleta"><h2>Tienes un giro de premios 🎁</h2><p class="nota">${fecha ? "Por tu servicio del " + fechaLarga(fecha) + ". " : ""}Puedes ganar un descuento, un adicional o un lavado gratis para tu próxima visita.</p>
     <div class="ruleta-wrap">${RUL ? RUL.ruletaSvg(R.premios, { marca: "assets/marca-chica-clara.svg" }) : ""}</div>
     <div id="ruleta-res" class="oculto" aria-live="polite"></div>
     <button class="btn oro bloque grande" data-girar="${id}">Girar la ruleta</button>
@@ -326,7 +329,7 @@ function pintarMomento(animar = true) {
       ${o.fotosBorradas ? `<p class="nota">Las fotos de este servicio ya no están disponibles.</p>` : o.antes.length && o.despues.length ? comparador(o.antes[0], o.despues[0]) + `<p class="nota" style="margin-top:6px">Desliza para comparar.</p>` : carrusel(o.despues, "Foto de después")}</section>`;
     if (o.calificable) out += calificarHtml({ id: o.id, servicios: o.servicios, fecha: o.fecha, estrellas: o.calificacion, comentario: o.comentario });
     if (M.ruleta) out += ruletaHtml(M.ruleta, o.id, "");
-    if (M.premio && M.premio.tipo !== "sello" && M.premio.estado === "pendiente") out += `<section class="caja tarjeta"><h2>Tu premio 🎁</h2><div class="par"><span>${h(M.premio.n)}</span><b>hasta el ${fechaLarga(M.premio.vence)}</b></div><p class="nota" style="margin-top:8px">Avísanos al reservar y lo aplicamos ese día.</p></section>`;
+    if (M.premio && M.premio.tipo !== "sello" && !esNada(M.premio) && M.premio.estado === "pendiente") out += `<section class="caja tarjeta"><h2>Tu premio 🎁</h2><div class="par"><span>${h(M.premio.n)}</span><b>hasta el ${fechaLarga(M.premio.vence)}</b></div><p class="nota" style="margin-top:8px">Avísanos al reservar y lo aplicamos ese día.</p></section>`;
     const f = M.fidelidad;
     if (f && f.activo) out += `<section class="tarjeta-sellos tarjeta" id="sellos"><div class="sellos ts">${Array.from({ length: f.cada }, (_, i) => `<span class="sello ${i < f.actuales ? "si" : ""}" style="--k:${i}">${i < f.actuales ? "✦" : i === f.cada - 1 ? "🎁" : ""}</span>`).join("")}</div>
       <p class="ts-txt">${f.disponibles ? `<b>¡Completaste tu tarjeta!</b> Pide tu regalo en tu próxima cita.` : `<b>Llevas ${f.actuales} de ${f.cada}.</b> ${f.cada - f.actuales === 1 ? "¡Te falta solo 1 sello!" : `Te faltan ${f.cada - f.actuales} para tu regalo.`}`}</p></section>`;

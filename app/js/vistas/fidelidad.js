@@ -102,7 +102,7 @@ function FormMembresia({ cerrar }) {
 // · Premios para la PRÓXIMA visita y con vencimiento: es un motivo para volver, no un descuento de hoy.
 // · Casi todos cuestan poco y valen mucho para el cliente; el grande es poco probable y tiene tope por mes
 //   (Kahneman y Tversky: sobrevaloramos las probabilidades chicas: emociona igual).
-// · Siempre gana algo: nadie se va con la sensación de perder (aversión a la pérdida).
+// · «Vuelve a intentarlo» solo con poca probabilidad (20 % o menos): el final pesa en el recuerdo (Kahneman, pico y final).
 // · Hermann Simon (Confessions of the Pricing Man): mejor regalar valor que bajar el precio.
 // · Bases y probabilidades a la vista (Indecopi) y nunca a cambio de una reseña (Google).
 function Ruleta() {
@@ -130,7 +130,7 @@ function Ruleta() {
           <div class="rejilla" style="--col:3"><${Dinero} etiqueta="Servicio mínimo para girar" decimales=${0} valor=${R.minimo} cambiar=${v => poner("minimo", v || 0)} />
             <${Numero} etiqueta="Días para girar" decimales=${0} sufijo="días" valor=${R.dias} cambiar=${v => poner("dias", v || 7)} />
             <${Numero} etiqueta="Días para usar el premio" decimales=${0} sufijo="días" valor=${R.vence} cambiar=${v => poner("vence", v || 45)} /></div>
-          <p class="nota">Un giro por servicio pagado (no planes ni premios). El premio se usa en su próxima visita, uno por visita, y vence. Siempre gana algo.</p>
+          <p class="nota">Un giro por servicio pagado (no planes ni premios). El premio se usa en su próxima visita, uno por visita, y vence. Si pones «Vuelve a intentarlo», que sea poco probable.</p>
         <//></div>
         <${Bloque} titulo="Premios" sub="La probabilidad sale del peso de cada uno. El costo es lo que a ti te cuesta (producto y tiempo), no el precio."
           der=${html`<${Boton} chico icono="plus" onClick=${agregar}>Premio<//>`}>
@@ -161,5 +161,5 @@ export function basesRuleta(R, num = N.numerosRuleta(R)) {
   const act = N.premiosActivos(R);
   return `Organiza: ${N.nombreNegocio()}. Participa quien recibe un servicio pagado de ${soles(R.minimo)} o más (no aplica a planes ni premios). Un giro por servicio, desde su enlace personal, hasta ${R.dias} días después de la entrega.\n` +
     `Premios y probabilidad: ${act.map(p => `${p.n} (${num.prob[p.id] || 0}%${n0(p.max) ? `, máximo ${p.max} al mes` : ""})`).join("; ")}. Si un premio con tope se agota en el mes, ese giro se reparte entre los demás.\n` +
-    `Los premios se usan en la siguiente visita, uno por visita, dentro de ${R.vence} días; son personales, no se cambian por dinero ni se acumulan con otras promociones. Los sellos se suman solos a la tarjeta.`;
+    `Los premios se usan en la siguiente visita, uno por visita, dentro de ${R.vence} días; son personales, no se cambian por dinero ni se acumulan con otras promociones. Los sellos se suman solos a la tarjeta.${act.some(p => p.tipo === "nada") ? " «Vuelve a intentarlo» no trae premio: el siguiente servicio pagado trae otro giro." : ""}`;
 }

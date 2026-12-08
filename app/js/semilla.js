@@ -32,7 +32,7 @@ const SERVICIOS = [
     pasos: ["Revisión de llegada con fotos", "Motor: desengrasante y enjuague", "Prelavado con espuma", "Lavado a mano", "Aros y llantas a fondo", "Secado", "Encerado carnauba", "Asientos y techo con APC y cepillo", "Alfombras a fondo", "Plásticos y tablero", "Vidrios", "Aroma", "Control de calidad y fotos"],
     receta: { shampoo: 1, apc: 2, motor: 1, llantas: 1, tablero: 1, vidrios: 1, cera: 1, aroma: 1, fundas: 1 } },
   { nombre: "Limpieza de motor", categoria: "adicional", precio: 35, minutos: 30, orden: 10, porTamano: false, receta: { motor: 1 }, descripcion: "Motor limpio y protegido, sin grasa." },
-  { nombre: "Remoción de pelos de mascota", categoria: "adicional", precio: 30, minutos: 40, orden: 11, porTamano: true, receta: { apc: 0.5 }, descripcion: "Asientos y alfombras libres de pelos." },
+  { nombre: "Suciedad fuerte", categoria: "adicional", precio: 30, minutos: 40, orden: 11, porTamano: true, receta: { apc: 0.5 }, descripcion: "Barro, pelos de mascota o manchas fuertes. Se confirma en el auto antes de empezar." },
   { nombre: "Limpieza de sensores y cámaras", categoria: "adicional", precio: 15, minutos: 15, orden: 12, porTamano: false, receta: { vidrios: 0.3 }, descripcion: "Sensores de estacionamiento y cámaras limpios para que funcionen bien." }
 ];
 const PLANES = [
@@ -83,7 +83,7 @@ export function aplicar() {
   const neg = D.ajuste("negocio", {}), vacio = k => !neg[k];
   D.fijarAjuste("negocio", Object.assign({}, neg, {
     nombre: neg.nombre || "AUTOCARE", eslogan: neg.eslogan || "Detailing a domicilio en Arequipa",
-    tel: neg.tel || "945798876", distrito: vacio("distrito") || neg.distrito === "Arequipa" ? "Cayma, Arequipa" : neg.distrito,
+    tel: neg.tel || "918091293", distrito: vacio("distrito") || neg.distrito === "Arequipa" ? "Cayma, Arequipa" : neg.distrito,
     zonas: neg.zonas || "Cayma, Yanahuara, Cerro Colorado, Sachaca, Cercado y alrededores (otras zonas, consultar)",
     pagos: neg.pagos || "Efectivo, Yape o Plin", yape: neg.yape || { numero: "945798876", titular: "Sebastián Paredes" },
     redes: Object.assign({ ig: "autocare.pe" }, neg.redes || {})

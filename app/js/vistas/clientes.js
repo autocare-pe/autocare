@@ -57,6 +57,7 @@ function Ficha({ id }) {
     { n: "Ofrecer plan mensual", icono: "crown", f: () => enviarWa(c.tel, N.mensaje("plan", N.varsCliente(c))) },
     { n: "Invitar a recomendar", icono: "gift", f: () => enviarWa(c.tel, N.mensaje("referido", N.varsCliente(c))) },
     { n: "Pedir reseña", icono: "star", f: () => enviarWa(c.tel, N.mensaje("resena", N.varsCliente(c))) },
+    { n: "Pedir permiso para la web", icono: "camera", f: () => enviarWa(c.tel, N.mensaje("fotos-web", N.varsCliente(c))) },
     { n: "Mensaje libre", icono: "message-circle", f: () => enviarWa(c.tel, "") }]);
   const portal = () => import("../app.js").then(m => m.abrir(() => import("./acceso.js"), "AccesoCliente", { id: c.id }));
   const eliminar = async () => {

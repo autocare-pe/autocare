@@ -424,7 +424,7 @@ export function numerosRuleta(R = ruleta()) {
 /** Premios de ruleta que el cliente aún puede usar */
 export function premiosRuletaDe(clienteId) {
   const h = hoy();
-  return D.lista("ordenes").filter(o => o.clienteId === clienteId && o.ruleta && o.ruleta.estado === "pendiente" && o.ruleta.vence >= h)
+  return D.lista("ordenes").filter(o => o.clienteId === clienteId && o.ruleta && o.ruleta.tipo !== "nada" && o.ruleta.estado === "pendiente" && o.ruleta.vence >= h)
     .map(o => Object.assign({ ordenId: o.id }, o.ruleta)).sort((a, b) => String(a.vence).localeCompare(String(b.vence)));
 }
 /** Usa el premio en una orden nueva: descuento, adicional o servicio a S/ 0, o regalo entregado */
@@ -573,11 +573,14 @@ export function resultados(desde, hasta) {
   const normales = ots.filter(o => !o.cobro || o.cobro === "normal");
   const ventasServ = suma(normales, "total");
   const deMembresias = suma(pagos.filter(p => p.membresiaId), "monto");
+  // Lo que de verdad deja cada auto: lo cobrado − sus productos − la gasolina de ir y volver (margen de contribución)
+  const quedaServicios = ventasServ - suma(normales, o => n0(o.costoInsumos)) - normales.length * costoMovilidad();
+  const porServicio = normales.length ? quedaServicios / normales.length : null;
   return {
     ingresos, egresos, utilidad: ingresos - egresos, margen: ingresos ? (ingresos - egresos) / ingresos : null,
     porMetodo, porCat, fijos: suma(gastos.filter(g => g.tipo === "fijo"), "monto"), variables: suma(gastos.filter(g => g.tipo !== "fijo"), "monto"),
     insumosUsados, compraInsumos: n0(porCat.insumos), servicios: ots.length, ventasServ, ticket: normales.length ? ventasServ / normales.length : 0,
-    horas: minutosTrab / 60, porHora: minutosTrab ? (ventasServ - insumosUsados) / (minutosTrab / 60) : null, recurrente: ingresos ? deMembresias / ingresos : null, deMembresias
+    horas: minutosTrab / 60, porServicio, quedaServicios, porHora: minutosTrab ? (ventasServ - insumosUsados) / (minutosTrab / 60) : null, recurrente: ingresos ? deMembresias / ingresos : null, deMembresias
   };
 }
 export function resultadosMes(mes) { return resultados(mes + "-01", finMes(mes + "-01")); }

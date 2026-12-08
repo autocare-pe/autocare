@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Libro de Reclamaciones | AUTOCARE</title>
+<meta name="description" content="Libro de Reclamaciones virtual de AUTOCARE, conforme al Código de Protección y Defensa del Consumidor. Registra tu reclamo o queja y recibe copia en tu correo.">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="app/icons/icon-180.png?v=2">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/sitio.css">
+<script src="config.js"></script>
+<script>document.documentElement.className = "js"; if ((window.AUTOCARE || {}).TEMA === "oscuro") document.documentElement.setAttribute("data-tema", "oscuro");</script>
+</head>
+<body class="lr-body">
+<header class="cab"><div class="envoltura">
+  <a class="logo" href="./" aria-label="AUTOCARE, inicio"><img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="113" height="28"></a>
+  <nav aria-label="Secciones"><a href="./">Inicio</a><a href="./#paquetes">Precios</a><a href="./#reservar">Agendar</a></nav>
+</div></header>
+
+<main class="seccion bla"><div class="envoltura lr">
+
+<!-- Aviso visible del Libro de Reclamaciones (Anexo 2 del D.S. 011-2011-PCM) -->
+<div class="lr-aviso">
+  <div class="lr-aviso-i" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>
+  </div>
+  <div>
+    <h1>Libro de Reclamaciones</h1>
+    <p>Conforme a lo establecido en el Código de Protección y Defensa del Consumidor (Ley 29571),
+    este establecimiento cuenta con un Libro de Reclamaciones a tu disposición.
+    Úsalo para registrar tu queja o reclamo.</p>
+  </div>
+</div>
+
+<div class="lr-datos" id="lr-proveedor">
+  <div><small>Proveedor</small><b id="lr-nombre">AUTOCARE</b></div>
+  <div><small>RUC</small><b id="lr-ruc">—</b></div>
+  <div><small>Hoja N°</small><b id="lr-hoja">la asigna el sistema</b></div>
+  <div><small>Fecha</small><b id="lr-fecha">—</b></div>
+</div>
+
+<form id="lr-form" class="caja lr-caja" novalidate>
+  <fieldset>
+    <legend>1 · ¿Qué quieres registrar?</legend>
+    <div class="lr-tipos">
+      <label class="lr-tipo"><input type="radio" name="tipo" value="reclamo" checked>
+        <span><b>Reclamo</b>No estoy conforme con el servicio que recibí.</span></label>
+      <label class="lr-tipo"><input type="radio" name="tipo" value="queja">
+        <span><b>Queja</b>Mi malestar es con la atención, no con el servicio.</span></label>
+    </div>
+    <p class="nota">La diferencia importa: un reclamo es sobre el servicio contratado; una queja es sobre el trato o la atención recibida. Ninguno de los dos es una denuncia ante Indecopi.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>2 · Tus datos</legend>
+    <div class="campos">
+      <label class="campo todo">Nombre y apellidos *<input class="entrada" name="nombre" required autocomplete="name"></label>
+      <label class="campo">Documento *<select class="entrada" name="docTipo"><option value="DNI">DNI</option><option value="Carné de extranjería">Carné de extranjería</option><option value="Pasaporte">Pasaporte</option><option value="RUC">RUC</option></select></label>
+      <label class="campo">Número *<input class="entrada" name="doc" required inputmode="numeric" autocomplete="off"></label>
+      <label class="campo">Teléfono *<input class="entrada" name="tel" required type="tel" inputmode="tel" autocomplete="tel" placeholder="987 654 321"></label>
+      <label class="campo">Correo electrónico *<input class="entrada" name="correo" required type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"></label>
+      <label class="campo todo">Domicilio<input class="entrada" name="direccion" autocomplete="street-address" placeholder="Opcional"></label>
+      <label class="check todo"><input type="checkbox" name="menor" id="lr-menor"> Soy menor de edad (se piden los datos de mi padre, madre o representante)</label>
+    </div>
+    <div class="campos oculto" id="lr-tutor" style="margin-top:14px">
+      <label class="campo">Nombre del representante *<input class="entrada" name="tutorNombre"></label>
+      <label class="campo">Su documento *<input class="entrada" name="tutorDoc"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3 · Sobre el servicio</legend>
+    <div class="campos">
+      <label class="campo">Fecha del servicio<input class="entrada" name="fechaServicio" type="date"></label>
+      <label class="campo">Monto reclamado (S/)<input class="entrada" name="monto" inputmode="decimal" placeholder="Opcional"></label>
+      <label class="campo todo">¿Qué servicio o producto fue? *<input class="entrada" name="servicio" required placeholder="Ej.: paquete Impecable para un sedán, en Cayma"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>4 · Tu reclamo</legend>
+    <div class="campos">
+      <label class="campo todo">Detalle de lo que pasó *<textarea class="entrada" name="detalle" required rows="5" placeholder="Cuéntanos con el mayor detalle posible: qué ocurrió, cuándo y con quién."></textarea></label>
+      <label class="campo todo">Tu pedido concreto *<textarea class="entrada" name="pedido" required rows="3" placeholder="Ej.: que repitan el servicio, que me devuelvan el monto, una explicación."></textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>5 · Confirmación</legend>
+    <label class="check"><input type="checkbox" name="conforme" required> Declaro que la información que he registrado es verdadera y estoy de acuerdo con los términos de mi reclamo o queja. *</label>
+    <label class="check" style="margin-top:12px"><input type="checkbox" name="copia" checked> Quiero recibir una copia de esta hoja en mi correo electrónico.</label>
+    <p class="nota" style="margin-top:14px">Tenemos <b>15 días hábiles improrrogables</b> para responderte por escrito, al correo que nos dejaste. Tus datos se usan solo para atender este reclamo y se conservan dos años, como exige el reglamento.</p>
+    <div id="lr-error" class="aviso rojo oculto" style="margin:14px 0" role="alert"></div>
+    <button class="btn oro bloque" id="lr-enviar" type="submit" style="margin-top:16px">Registrar mi reclamo</button>
+  </fieldset>
+</form>
+
+<div class="caja oculto" id="lr-listo"></div>
+
+<div class="lr-pie">
+  <p><b>Esto no es una denuncia.</b> Registrar un reclamo aquí no inicia un procedimiento sancionador. Si después de nuestra respuesta no quedas conforme, puedes acudir a Indecopi: <a href="https://www.indecopi.gob.pe" target="_blank" rel="noopener">indecopi.gob.pe</a>, al 0-800-4-4040 desde regiones o al (01) 224-7777 en Lima.</p>
+</div>
+
+</div></main>
+
+<footer class="pie-web"><div class="envoltura">
+  <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
+  <span>Lavado y detailing a domicilio en Arequipa</span>
+  <span class="der"><a href="./">Inicio</a><a href="cliente.html?src=web">Mi tarjeta</a></span>
+</div></footer>
+
+<script type="module">
+import { api, CFG, h, soles } from "./assets/web.js";
+const $ = s => document.querySelector(s);
+const hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
+const fLarga = f => { const [a, m, d] = f.split("-"); return `${Number(d)} de ${MES[Number(m) - 1]} de ${a}`; };
+$("#lr-fecha").textContent = fLarga(hoy);
+$("#lr-menor").onchange = e => $("#lr-tutor").classList.toggle("oculto", !e.target.checked);
+
+// Datos del proveedor: salen de la app (Configuración › Negocio). El RUC es obligatorio en la hoja.
+api("publico").then(r => {
+  const n = (r && r.negocio) || {};
+  if (n.nombre) { $("#lr-nombre").textContent = n.razon || n.nombre; document.title = "Libro de Reclamaciones | " + n.nombre; }
+  if (n.ruc) $("#lr-ruc").textContent = n.ruc;
+  else { $("#lr-ruc").textContent = "en trámite"; $("#lr-ruc").classList.add("lr-falta"); }
+}).catch(() => { });
+
+$("#lr-form").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, err = $("#lr-error");
+  err.classList.add("oculto");
+  if (!f.reportValidity()) return;
+  if (f.menor.checked && !(f.tutorNombre.value.trim() && f.tutorDoc.value.trim())) {
+    err.textContent = "Si eres menor de edad, necesitamos el nombre y documento de tu representante.";
+    err.classList.remove("oculto"); return;
+  }
+  const d = Object.fromEntries(new FormData(f));
+  d.menor = f.menor.checked; d.conforme = f.conforme.checked; d.copia = f.copia.checked;
+  const b = $("#lr-enviar");
+  b.disabled = true; b.textContent = "Registrando…";
+  try {
+    const r = await api("reclamo", d);
+    const num = r.numero || "";
+    f.classList.add("oculto");
+    $("#lr-proveedor").classList.add("oculto");
+    $("#lr-hoja").textContent = num;
+    const L = $("#lr-listo");
+    L.classList.remove("oculto");
+    L.innerHTML = `<h3>Quedó registrado.</h3>
+      <p class="lr-num">Hoja de Reclamación N° <b>${h(num)}</b></p>
+      <p style="margin:12px 0 0;color:var(--t2)">Fecha de registro: ${h(fLarga(hoy))}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
+      ${d.copia ? `<p style="margin:10px 0 0;color:var(--t2)">Te enviamos una copia de esta hoja a tu correo. Si no llega en unos minutos, revisa la carpeta de correo no deseado.</p>` : ""}
+      <table class="lr-tabla">
+        <tr><th>Tipo</th><td>${d.tipo === "queja" ? "Queja" : "Reclamo"}</td></tr>
+        <tr><th>Consumidor</th><td>${h(d.nombre)} · ${h(d.docTipo)} ${h(d.doc)}</td></tr>
+        <tr><th>Contacto</th><td>${h(d.tel)} · ${h(d.correo)}</td></tr>
+        ${d.menor ? `<tr><th>Representante</th><td>${h(d.tutorNombre)} · ${h(d.tutorDoc)}</td></tr>` : ""}
+        <tr><th>Servicio</th><td>${h(d.servicio)}${d.fechaServicio ? " · " + h(fLarga(d.fechaServicio)) : ""}${d.monto ? " · " + soles(Number(String(d.monto).replace(",", ".")) || 0) : ""}</td></tr>
+        <tr><th>Detalle</th><td>${h(d.detalle)}</td></tr>
+        <tr><th>Pedido</th><td>${h(d.pedido)}</td></tr>
+      </table>
+      <div class="acc"><button class="btn" type="button" id="lr-imprimir">Imprimir o guardar en PDF</button><a class="btn" href="./">Volver al inicio</a></div>`;
+    $("#lr-imprimir").onclick = () => window.print();
+    L.scrollIntoView({ block: "start" });
+  } catch (x) {
+    err.textContent = x.message || "No pudimos registrar tu reclamo. Escríbenos por WhatsApp y lo hacemos nosotros.";
+    err.classList.remove("oculto");
+    b.disabled = false; b.textContent = "Registrar mi reclamo";
+  }
+};
+</script>
+</body>
+</html>

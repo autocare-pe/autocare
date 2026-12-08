@@ -17,9 +17,9 @@ export const KPIS = [
   { id: "ingresos", p: "finanzas", n: "Cobros del mes", u: "S/", mejor: "sube", meta: 4000, f: "Suma de todos los cobros registrados en el mes.",
     a: "Kaplan y Norton, Balanced Scorecard", porque: "Es el resultado final. Pero es un indicador de resultado: para moverlo actúa sobre los de clientes y procesos.", mejora: "Llena tu agenda con clientes que vuelven y sube el ticket con adicionales.",
     calc: m => suma(D.lista("pagos").filter(p => enMes(p.fecha, m)), "monto") },
-  { id: "porHora", p: "finanzas", n: "Ganancia por hora", u: "S/", mejor: "sube", meta: 22, f: "(Servicios entregados − insumos usados) ÷ horas trabajadas, contando el traslado.",
-    a: "Eliyahu Goldratt, La Meta (teoría de restricciones)", porque: "Tus horas son tu límite. No ganas más trabajando más horas, sino haciendo que cada hora deje más.", mejora: "Agrupa citas por zona, vende servicios que dejan más por hora y reduce tiempos muertos.",
-    calc: m => N.resultadosMes(m).porHora },
+  { id: "porServicio", p: "finanzas", n: "Te queda por servicio", u: "S/", mejor: "sube", meta: 40, f: "Lo cobrado por cada servicio entregado, menos sus productos y la gasolina de ir y volver.",
+    a: "Margen de contribución (Horngren, Contabilidad de costos)", porque: "Es lo que de verdad les deja cada auto. Con eso se pagan los gastos fijos; lo demás es ganancia.", mejora: "Ofrezcan un adicional en cada visita: el viaje ya está pagado y deja casi todo lo que se cobra.",
+    calc: m => N.resultadosMes(m).porServicio },
   { id: "margen", p: "finanzas", n: "Margen del mes", u: "%", mejor: "sube", meta: 0.3, f: "(Cobros − gastos) ÷ cobros.",
     a: "Mike Michalowicz, La ganancia es primero", porque: "Vender mucho y que no quede nada es trabajar gratis. El margen dice cuánto de cada sol es tuyo.", mejora: "Revisa en qué se va el dinero y separa tu ganancia apenas cobras (Finanzas → Reparto).",
     calc: m => N.resultadosMes(m).margen },
@@ -136,8 +136,22 @@ export default function Tablero({ ruta }) {
           <div class="meta-barra"><i style=${{ width: v === null ? "0%" : Math.min(100, k.mejor === "baja" ? (v ? (meta / v) * 100 : 100) : (v / (meta || 1)) * 100) + "%" }}></i></div>
           <span class="kpi-pie">meta ${formato(k, meta)} <${Tendencia} actual=${v} previo=${va} mejorSube=${k.mejor !== "baja"} /><${Spark} valores=${meses.map(x => valorKpi(k, x))} /></span>
         </button>`;
-      })}</div></section>`)}`}
+      })}</div>${p === "finanzas" && html`<${LoQueDeja} mes=${mes} />`}</section>`)}`}
     ${ver && html`<${DetalleKpi} k=${ver} mes=${mes} meses=${meses} cerrar=${() => setVer(null)} />`}`;
+}
+// Lo que deja cada producto: cuánto deja cada uno (precio − productos − gasolina) y cuánto dejó en el mes.
+// Así se ve cuáles son los fuertes y cuáles conviene ofrecer más (Ries y Trout: pocos productos, bien empujados).
+function LoQueDeja({ mes }) {
+  const vendidos = {};
+  entregadas(mes).forEach(o => (o.items || []).forEach(it => { if (it && it.servicioId) vendidos[it.servicioId] = (vendidos[it.servicioId] || 0) + (n0(it.cant) || 1); }));
+  const filas = N.serviciosActivos().map(s => { const r = N.rentabilidad(s), n = vendidos[s.id] || 0; return { s, deja: r.contribucion, n, total: r.contribucion * n, ad: s.categoria === "adicional" }; })
+    .sort((a, b) => b.total - a.total || b.deja - a.deja);
+  if (!filas.length) return null;
+  const total = filas.reduce((a, x) => a + x.total, 0);
+  return html`<div class="bloque-cab lo-que-deja-cab"><h2>Lo que deja cada producto</h2><p>${total > 0 ? "Este mes dejaron " + soles(Math.round(total)) : "Precio − productos − gasolina"}</p></div>
+    <div class="grupo">${filas.map(x => html`<${Fila} icono=${x.ad ? "plus" : "sparkles"} colorIcono=${x.n ? "oro" : null} titulo=${x.s.nombre}
+      sub=${"Deja " + soles(Math.round(x.deja)) + " cada uno" + (x.ad ? " · adicional" : "")}
+      der=${html`<span class="lo-que-deja-der"><b class="cifra">${x.n ? soles(Math.round(x.total)) : "—"}</b><small>${x.n ? (x.n === 1 ? "1 vendido" : x.n + " vendidos") : "sin ventas"}</small></span>`} />`)}</div>`;
 }
 function DetalleKpi({ k, mes, meses, cerrar }) {
   const v = valorKpi(k, mes), [meta, setMeta] = useState(k.u === "%" ? metaDe(k, mes) * 100 : metaDe(k, mes));

@@ -282,7 +282,12 @@ function Integraciones() {
   if (err) return html`<${AvisoLinea} c="rojo" icono="wifi-off">${err}<//>`;
   if (!i) return html`<p class="nota">Revisando conexiones…</p>`;
   const t = i.telegram, ta = i.tareas;
-  const tareas = p => api("tareasGuardar", Object.assign({ noche: ta.noche, semanal: ta.semanal, frecuente: ta.frecuente, redes: ta.redes }, p)).then(r => { setI(r); aviso("Guardado."); });
+  // El piloto automático (Piloto.gs) deja su estado junto a las tareas; si está encendido, la agenda de la noche y el resumen del lunes ya los manda él
+  const pil = (ta.opciones || {}).piloto, pilOn = !!(pil && pil.on !== false && Date.now() - Number(pil.ult || 0) < 3 * 3600000);
+  const tareas = p => api("tareasGuardar", Object.assign({ noche: ta.noche, semanal: ta.semanal, frecuente: ta.frecuente, redes: ta.redes }, p)).then(r => {
+    if (pil && r.tareas && !(r.tareas.opciones || {}).piloto) r.tareas.opciones = Object.assign({}, r.tareas.opciones, { piloto: pil });
+    setI(r); aviso("Guardado.");
+  });
   return html`<div class="columnas mitad">
     <div class="panel form"><h3>Avisos al celular (Telegram)</h3>
       <p class="nota">Una sola vez se crea el bot. Después, cada persona del equipo conecta su Telegram desde su celular. ¿Cambiaste de celular o de cuenta? «Desconectar el mío» y vuelve a conectar.</p>
@@ -295,8 +300,11 @@ function Integraciones() {
         : html`<${MiTelegram} listo=${setI} />`}
         ${(t.personas || []).length > 0 && html`<p class="nota">Reciben avisos: <b>${t.personas.join(", ")}</b>. A cada uno le llega lo de sus áreas; los resúmenes, a todos.</p>`}
         ${t.chat && html`<div class="separador"></div><h3>Tareas automáticas</h3>
-        <${Interruptor} etiqueta=${"Agenda de mañana (" + ta.horaNoche + ":00)"} valor=${ta.noche} cambiar=${v => tareas({ noche: v })} />
-        <${Interruptor} etiqueta="Resumen y respaldo cada lunes" valor=${ta.semanal} cambiar=${v => tareas({ semanal: v })} />
+        <${AvisoLinea} c=${pilOn ? "verde" : null} icono="bot" accion=${html`<${Boton} chico onClick=${() => ir("piloto")}>Ver<//>`}>${pilOn
+          ? "El piloto automático está encendido: ya manda la agenda de mañana, el resumen del lunes con el respaldo y mucho más."
+          : "El piloto automático hace estos avisos y muchos más (tareas a su hora, reseñas, confirmar citas)."}<//>
+        ${(!pilOn || ta.noche) && html`<${Interruptor} etiqueta=${"Agenda de mañana (" + ta.horaNoche + ":00)"} valor=${ta.noche} cambiar=${v => tareas({ noche: v })} />`}
+        ${(!pilOn || ta.semanal) && html`<${Interruptor} etiqueta="Resumen y respaldo cada lunes" valor=${ta.semanal} cambiar=${v => tareas({ semanal: v })} />`}
         <${Interruptor} etiqueta="Aviso antes de cada cita y publicaciones programadas" valor=${ta.frecuente} cambiar=${v => tareas({ frecuente: v })} />
         <${Interruptor} etiqueta="Traer seguidores de Instagram y Facebook cada día" valor=${ta.redes} cambiar=${v => tareas({ redes: v })} />`}`}
     </div>
@@ -318,6 +326,8 @@ function Cuenta() {
   let tema = "oscuro"; try { tema = localStorage.getItem("autocare.tema") || "oscuro"; } catch (e) { }
   const [t, setT] = useState(tema);
   const [mov, setMov] = useState(() => { try { return localStorage.getItem("autocare.mov") || "auto"; } catch (e) { return "auto"; } });
+  const [secc, setSecc] = useState(() => { try { return localStorage.getItem("autocare.secciones") || "etapas"; } catch (e) { return "etapas"; } });
+  const cambiarSecc = v => { setSecc(v); try { localStorage.setItem("autocare.secciones", v); } catch (e) { } D.avisarCambio(); aviso(v === "todas" ? "Ahora ves todas las secciones en el menú." : "Menú por etapas: ves lo que toca ahora; lo demás está en «Ver todas las secciones»."); };
   const cambiarClave = async () => {
     if (f.nueva !== f.nueva2) throw new Error("Las dos claves nuevas no coinciden.");
     await api("miClave", { actual: f.actual, nueva: f.nueva }); set({ actual: "", nueva: "", nueva2: "" }); aviso("Clave cambiada.");
@@ -330,6 +340,7 @@ function Cuenta() {
   return html`<div class="columnas mitad">
     <div class="panel form"><h3>${u.nombre} · @${u.usuario}</h3>
       <${Segmentos} etiqueta="Apariencia" valor=${t} cambiar=${v => { setT(v); aplicarTema(v); }} opciones=${[{ v: "oscuro", n: "Oscuro" }, { v: "claro", n: "Claro" }, { v: "auto", n: "Como el celular" }]} />
+      <${Segmentos} etiqueta="Secciones del menú" valor=${secc} cambiar=${cambiarSecc} opciones=${[{ v: "etapas", n: "Por etapas" }, { v: "todas", n: "Todas" }]} />
       <${Segmentos} etiqueta="Movimiento" valor=${mov} cambiar=${v => { setMov(v); aplicarMov(v); aviso(v === "suave" ? "Animaciones suaves: sin movimiento, solo fundidos." : v === "completo" ? "Animaciones completas, aunque el celular tenga «Reducir movimiento»." : "Sigue lo que diga tu celular."); }} opciones=${[{ v: "auto", n: "Como el celular" }, { v: "completo", n: "Completo" }, { v: "suave", n: "Suave" }]} />
       <p class="nota">La entrada con el logo, los avisos que se mueven y las celebraciones. En iPhone, si está activado Ajustes › Accesibilidad › Movimiento › «Reducir movimiento», «Como el celular» los muestra suaves; elige «Completo» para verlos siempre.</p>
       <div class="separador"></div><h3>Cambiar mi clave</h3>

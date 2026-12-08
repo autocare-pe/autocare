@@ -403,7 +403,7 @@ function RuletaOrden({ o, g, cli, puede }) {
   };
   const diasGiro = o.entregado ? sumarDiasMs(o.entregado, n0(R.dias) || 7) : "";
   return html`<${Bloque} titulo="Ruleta de premios"><div class="panel">
-    ${o.ruleta ? html`<p>Ganó <b>${o.ruleta.n}</b>${o.ruleta.tipo === "sello" ? " (ya está en su tarjeta)." : o.ruleta.estado === "canjeado" ? " · ya lo usó." : ` · lo usa hasta el ${fechaCorta(o.ruleta.vence)}.`}</p>`
+    ${o.ruleta && o.ruleta.tipo === "nada" ? html`<p>Giró la ruleta y le salió <b>Vuelve a intentarlo</b>: esta vez no hay premio.</p>` : o.ruleta ? html`<p>Ganó <b>${o.ruleta.n}</b>${o.ruleta.tipo === "sello" ? " (ya está en su tarjeta)." : o.ruleta.estado === "canjeado" ? " · ya lo usó." : ` · lo usa hasta el ${fechaCorta(o.ruleta.vence)}.`}</p>`
       : elegible && o.estado === "entregado" ? html`<p>Tiene un giro esperándolo en su enlace${diasGiro ? " hasta el " + fechaCorta(diasGiro) : ""}. Se lo mandas con sus fotos.</p>` : null}
     ${mios.length > 0 && html`<p class="nota" style="margin:${o.ruleta || elegible ? "10px" : "0"} 0 8px">Premios que tiene para usar:</p>
       <div class="grupo">${mios.map(p => html`<div class="fila compacta"><span class="ico oro"><${Icono} n="gift" /></span><span class="cuerpo"><span class="t" style="white-space:normal">${p.n}</span><span class="s">Vence ${relativa(p.vence)}</span></span>

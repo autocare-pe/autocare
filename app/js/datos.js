@@ -25,6 +25,8 @@ const subs = new Set();
 let avisoPendiente = false;
 let alRechazo = () => { };
 export function cuandoRechace(fn) { alRechazo = fn; }
+let alMigrar = () => { };
+export function cuandoMigre(fn) { alMigrar = fn; }
 
 function notificar() {
   version++;
@@ -206,9 +208,12 @@ export async function refrescarEquipo() {
     notificar();
   } catch (e) { }
 }
+export const avisarCambio = () => notificar();
 export const enPractica = () => !!(AJ.practica && AJ.practica.activo);
 export const equipo = () => EQ;
 export const somosVarios = () => EQ.length > 1;
+/** ¿Ya hay un plan escrito o prioridades del trimestre? Entonces «Plan y revisión» se usa desde el primer día */
+export const planEnUso = () => lista("objetivos").length > 0 || Object.values(ajuste("plan", {}) || {}).some(v => String(v || "").trim());
 export function misAreas() { const a = (YO && YO.areas) || []; return a.length ? a : AREAS.map(x => x.v); }
 export const tengoArea = a => misAreas().includes(a);
 /** Quién se encarga de un área: prefiere a quien no está en el campo */
@@ -375,9 +380,104 @@ function aplicarAsignados(as) {
 export async function traerSeguro() {
   if (trayendo || !token() || navigator.onLine === false) return;
   trayendo = true;
-  try { await traerCambios(); }
+  try { await traerCambios(); migrar(); }
   catch (e) { if (e.codigo === "RED") fijarSync("sinred", e.message); }
   finally { trayendo = false; }
+}
+
+// ---------------------------------------------------------------- arreglos únicos de datos (con los datos ya al día)
+// Cada arreglo se hace una sola vez: lo hace el primero que abra la app con permiso, y queda anotado en ajustes › migraciones.
+// Para agregar uno: suma un objeto a ARREGLOS con su clave, quién puede hacerlo y qué hace (devuelve el aviso, o "" si no cambió nada).
+const SUCIEDAD = { nombre: "Suciedad fuerte", categoria: "adicional", estado: "activo", descripcion: "Barro, pelos de mascota o manchas fuertes. Se confirma en el auto antes de empezar." };
+// Igualar la app con la web v12 (8 dic 2026, con el OK de Sebastián): los nombres, precios, minutos y contenidos que
+// decidieron el 4 y 5 dic. Se buscan por su código (el mismo que usa la web) y, si no está, por el nombre que tenían.
+// Así una reserva de «Completo S/ 55» llega a la app como Completo S/ 55, y el Impecable se agenda con sus 3 h 30.
+const IGUALAR_SERVICIOS = [
+  { id: "99f8dfaf74a5", antes: /^express$/i, v: {"nombre": "Express", "precio": 39, "minutos": 45, "categoria": "lavado", "paquete": true, "destacado": false, "descripcion": "Solo por fuera: lavado a mano, aros, vidrios y llantas con protector UV.", "incluye": "Solo por fuera: el interior no está incluido\nLavado a mano con shampoo con cera carnauba\nAros y llantas lavados con cepillo\nVidrios por fuera\nLlantas y plásticos exteriores con protector UV\nSecado con microfibra"} },
+  { id: "4459bc99e0a6", antes: /^impecable$/i, v: {"nombre": "Completo", "precio": 55, "minutos": 120, "categoria": "lavado", "paquete": true, "destacado": false, "descripcion": "Por fuera y por dentro: todo el Express más el interior aspirado y limpio.", "incluye": "Todo el Express: lavado a mano por fuera, aros, vidrios y protector UV\nAspirado de asientos, alfombras y maletera\nTablero, consola y puertas limpios con APC (limpiador multiuso)\nTablero y puertas con protector UV\nVidrios por dentro"} },
+  { id: "61beb3f1d0a3", antes: /^interior total$/i, v: {"nombre": "Impecable", "precio": 70, "minutos": 210, "categoria": "interior", "paquete": true, "destacado": true, "descripcion": "Todo el Completo a detalle, con cera a mano, aros descontaminados y aroma.", "incluye": "Todo el Completo: por fuera y por dentro\nCera carnauba a mano en toda la pintura: brillo profundo\nAros descontaminados: sale el polvo de freno pegado que el lavado no quita\nDetalle fino: rieles de asiento, pedales, jaladores y tapasol\nCinturones, rejillas de aire, portavasos y marcos de puertas\nAlfombras y maletera lavadas con APC, no solo aspiradas\nAromatizante de perfumería fina"} },
+  { id: "478afcdc3f6c", antes: /^exposici[oó]n$/i, v: {"nombre": "Exposición AUTOCARE", "precio": 129, "minutos": 270, "categoria": "proteccion", "paquete": true, "destacado": false, "descripcion": "Para exhibir: todo el Impecable con sellado cerámico de 3 meses, motor y bajos.", "incluye": "Todo el Impecable: detalle fino, alfombras lavadas, aros descontaminados y aroma\nSellado cerámico en vez de la cera: brillo y protección hasta por 3 meses\nMotor desengrasado y acondicionado\nPasos de rueda y bajos desengrasados (sin elevar el auto)"} },
+  { id: "9401410f7f8e", antes: /^interior r[aá]pido$/i, v: { precio: 18 } },
+  { id: "504ed26ee4bb", antes: /motor/i, v: { precio: 35 } },
+  // desde la v10 la web no lo ofrece: todos los paquetes ya acondicionan llantas y plásticos
+  { id: "cf469e712ed6", antes: /renovador de pl[aá]sticos/i, v: { web: false } }
+];
+// Adicionales que la web ya cobra y la app no tenía (costo de productos por auto: catálogo del 5 dic y plan del 5 dic)
+const NUEVOS_ADICIONALES = [
+  { app: /\baros\b|f[eé]rric/i, v: { nombre: "Aros descontaminados", categoria: "adicional", precio: 35, minutos: 20, porTamano: true, costo: 3.5, web: true, estado: "activo",
+    descripcion: "Saca el polvo de freno pegado que el lavado no quita: el producto se pone morado al actuar." } },
+  { app: /\bcera\b/i, v: { nombre: "Cera carnauba", categoria: "adicional", precio: 15, minutos: 30, porTamano: true, costo: 2, web: true, estado: "activo", descripcion: "Brillo profundo, aplicada a mano." } },
+  { app: /aroma|perfum/i, v: { nombre: "Aromatizante", categoria: "adicional", precio: 10, minutos: 5, costo: 0.3, web: true, estado: "activo", descripcion: "Perfumería fina para la cabina, al terminar." } }
+];
+const IGUALAR_PLANES = [
+  { id: "ce0bd8f91ec1", antes: /quincenal/i, v: () => ({ precio: 65 }) },
+  { id: "0a5fdd19f639", antes: /club impecable/i, v: p => ({ nombre: "Club Completo", precio: 99, incluye: String(p.incluye || "").replace(/Impecable/g, "Completo") }) },
+  { id: "d581a44e813b", antes: /semanal/i, v: () => ({ activo: false }) }
+];
+function igualarConLaWeb() {
+  let n = 0;
+  const buscar = (l, x) => l.find(s => s.id === x.id) || l.find(s => x.antes.test(s.nombre || ""));
+  const distinto = (o, v) => Object.keys(v).some(k => o[k] !== v[k]);
+  IGUALAR_SERVICIOS.forEach(x => { const s = buscar(lista("servicios"), x); if (s && distinto(s, x.v)) { cambiar("servicios", s.id, x.v); n++; } });
+  NUEVOS_ADICIONALES.forEach(x => {
+    if (lista("servicios").some(s => x.app.test(s.nombre || "") && (s.estado || "activo") === "activo")) return;
+    guardar("servicios", Object.assign({}, x.v)); n++;
+  });
+  if (puedeEditar("planes")) IGUALAR_PLANES.forEach(x => { const p = buscar(lista("planes"), x); if (!p) return; const v = x.v(p); if (distinto(p, v)) { cambiar("planes", p.id, v); n++; } });
+  return n ? "La app quedó igual que la web: Express S/ 39, Completo S/ 55, Impecable S/ 70 y Exposición AUTOCARE S/ 129, con sus adicionales y planes." : "";
+}
+const ARREGLOS = [
+  // Dic 2026: «Remoción de pelos de mascota» deja de ser un servicio aparte y pasa a ser el adicional «Suciedad fuerte»
+  // (barro, pelos de mascota o manchas fuertes; se confirma en el auto). Se conservan su precio, minutos, insumos y «por tamaño».
+  // Si ya existe «Suciedad fuerte», el de pelos solo se pausa (no se borra: las órdenes viejas lo siguen nombrando).
+  { k: "suciedadFuerte", puede: () => puedeEditar("servicios"), hacer() {
+    const l = lista("servicios"), activo = s => (s.estado || "activo") === "activo";
+    const esSuciedad = s => /suciedad\s+fuerte/i.test(s.nombre || "");
+    const pelos = l.filter(s => /pelos?\s+de\s+mascotas?/i.test(s.nombre || "") && !esSuciedad(s)).sort((a, b) => activo(b) - activo(a));
+    let queda = l.find(esSuciedad) || null, renombrado = false, pausados = 0;
+    pelos.forEach(s => {
+      if (!queda) { queda = cambiar("servicios", s.id, SUCIEDAD); renombrado = true; }
+      else if (activo(s)) { cambiar("servicios", s.id, { estado: "pausado" }); pausados++; }
+    });
+    if (renombrado) return "«Remoción de pelos de mascota» ahora es el adicional «Suciedad fuerte»: mismo precio, para barro, pelos o manchas fuertes.";
+    return pausados ? "«Remoción de pelos de mascota» quedó pausado: ahora se cobra como «Suciedad fuerte»." : "";
+  } },
+  // 8 dic 2026: el negocio ya tiene su propio WhatsApp. Sale en la web, en las confirmaciones y en los mensajes del piloto.
+  { k: "whatsapp918", puede: () => puedeAjuste("negocio"), hacer() {
+    const n = ajuste("negocio", {}) || {};
+    if (String(n.tel || "").replace(/\D/g, "").slice(-9) === "918091293") return "";
+    fijarAjuste("negocio", Object.assign({}, n, { tel: "918091293" }));
+    return "El WhatsApp del negocio ahora es 918 091 293: ya sale en la web y en los mensajes.";
+  } },
+  { k: "igualarWeb", puede: () => puedeEditar("servicios"), hacer: igualarConLaWeb },
+  // 8 dic 2026: lo que hay que comprar va como tarea importante: llega por Telegram a su hora con ✅ Hecho y 📅 Mañana.
+  // El Impecable de la web promete aros descontaminados: sin el Iron Blood no se puede cumplir.
+  { k: "tareaIronBlood", puede: () => puedeEditar("tareas"), hacer() {
+    if (lista("tareas").some(t => /iron blood/i.test(t.titulo || ""))) return "";
+    const seb = equipo().find(u => /^sebasti/i.test(u.nombre || "") && u.activo !== false);
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    const manana = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    guardar("tareas", { fecha: manana, hora: "10:00", titulo: "Comprar el Iron Blood (aros descontaminados)", tipo: "compra", prioridad: "alta", hecho: false, asignadoId: seb ? seb.id : "", origen: "app",
+      como: "Auto Premium, 500 ml, unos S/ 35. Sin él no se cumplen los aros descontaminados del Impecable y de la Exposición. Cuando lo tengas, toca ✅ Hecho en Telegram o aquí." });
+    return "Te dejé la tarea «Comprar el Iron Blood» para mañana a las 10: te llega por Telegram con ✅ Hecho.";
+  } }
+];
+export function migrar() {
+  try {
+    if (!estado.cargado || !puedeAjuste("migraciones")) return false;
+    let hechas = ajuste("migraciones", {}) || {};
+    const avisos = [];
+    ARREGLOS.forEach(m => {
+      if (hechas[m.k] || !m.puede()) return;
+      let txt = "";
+      try { txt = m.hacer() || ""; } catch (e) { console.warn(m.k, e); return; }
+      hechas = Object.assign({}, hechas, { [m.k]: Date.now() });
+      fijarAjuste("migraciones", hechas);
+      if (txt) avisos.push(txt);
+    });
+    if (avisos.length) alMigrar(avisos);
+    return avisos.length > 0;
+  } catch (e) { console.warn(e); return false; }
 }
 
 let arrancado = false;

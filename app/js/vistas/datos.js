@@ -98,7 +98,8 @@ function Portada() {
 }
 
 // Cargar el archivo .json que prepara Claude con tus listas (clientes, autos, precios, productos…)
-const NOMBRE_AJUSTE = { negocio: "Datos del negocio", horario: "Horario y reservas", fidelidad: "Tarjeta de sellos", ruleta: "Ruleta de premios", calidad: "Revisión final", fotos: "Fotos de servicios", merch: "Merchandising", socios: "Socios", reservas: "Reservas y adelantos", movil: "Movilidad por servicio", publicidad: "Regla de publicidad" };
+const FEM = new Set(["mejoras", "prioridades", "cotizaciones", "citas", "ordenes", "campanas", "plantillas", "resenas", "compras", "revisiones", "membresias"]);
+const NOMBRE_AJUSTE = { negocio: "Datos del negocio", horario: "Horario y reservas", fidelidad: "Tarjeta de sellos", ruleta: "Ruleta de premios", calidad: "Revisión final", fotos: "Fotos de servicios", merch: "Merchandising", socios: "Socios", reservas: "Reservas y adelantos", movil: "Movilidad por servicio", publicidad: "Regla de publicidad", plan: "Tu plan en una página" };
 function CargarArchivo({ practica }) {
   const [j, setJ] = useState(null), [r, setR] = useState(null);
   const elegir = async ev => {
@@ -113,7 +114,7 @@ function CargarArchivo({ practica }) {
     <div class="panel"><p class="tenue chico">Me pasas tus datos (clientes, autos, precios, productos…) y te devuelvo un archivo <b>.json</b>. Lo eliges aquí, revisas qué se va a cargar y listo. Si algo ya existe (mismo WhatsApp, misma placa o mismo nombre), se actualiza: nunca se duplica.${practica ? " Aunque el modo práctica esté activo, esto se guarda como dato real." : ""}</p>
       ${!r ? html`<div class="btns" style="margin-top:12px"><label class="btn"><${Icono} n="upload" />Elegir archivo<input type="file" accept=".json,application/json" style="display:none" onChange=${elegir} /></label></div>`
         : html`<div style="margin-top:14px"><b>${r.titulo}</b>
-          <div class="grupo" style="margin-top:8px">${r.filas.map(f => html`<div class="fila compacta"><span class="cuerpo"><span class="t">${f.n}</span><span class="s">${[f.nuevos ? f.nuevos + (f.nuevos === 1 ? " nuevo" : " nuevos") : "", f.cambian ? f.cambian + " se actualizan" : ""].filter(Boolean).join(" · ")}</span></span></div>`)}
+          <div class="grupo" style="margin-top:8px">${r.filas.map(f => html`<div class="fila compacta"><span class="cuerpo"><span class="t">${f.n}</span><span class="s">${[f.nuevos ? f.nuevos + (FEM.has(f.e) ? (f.nuevos === 1 ? " nueva" : " nuevas") : (f.nuevos === 1 ? " nuevo" : " nuevos")) : "", f.cambian ? f.cambian + " se actualizan" : ""].filter(Boolean).join(" · ")}</span></span></div>`)}
             ${r.ajustes.map(k => html`<div class="fila compacta"><span class="cuerpo"><span class="t">${NOMBRE_AJUSTE[k] || k}</span><span class="s">Se actualiza</span></span></div>`)}</div>
           ${r.avisos.map(a => html`<${AvisoLinea} c="ambar" icono="circle-alert">${a}<//>`)}
           <div class="btns" style="margin-top:12px"><${Boton} tipo="fantasma" onClick=${() => { setJ(null); setR(null); }}>Cancelar<//><${Boton} tipo="primario" icono="check" onClick=${cargar}>Cargar ahora<//></div></div>`}

@@ -59,7 +59,7 @@ export const AYUDA_CAMPOS = {
   "WhatsApp del negocio": "El número donde te escriben los clientes.",
   "Yape: número": "Sale en la web y en los mensajes para que te paguen el adelanto.",
   "Yape: titular": "El nombre que el cliente ve al yapear, para que confíe.",
-  "Dirección de tu web": "Ej.: https://autocare-pe.github.io/autocare. Con esto se arman los enlaces y QR.",
+  "Dirección de tu web": "Ej.: https://autocare-pe.pages.dev. Con esto se arman los enlaces y QR.",
   "Enlace para dejar reseña en Google": "En tu perfil de empresa de Google → «Pedir reseñas» → copia el enlace.",
   "Frase gancho (grande)": "Pocas palabras que den curiosidad. Funciona lo prohibido («NO ESCANEES ESTO»), el humor o una pregunta.",
   "Debajo (pequeño)": "Remata la frase con humor. Ej.: si te gusta tu auto sucio.",

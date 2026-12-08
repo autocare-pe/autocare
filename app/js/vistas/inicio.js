@@ -2,13 +2,14 @@
 import { html, useState, useEffect, useRef } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
-import { ir, usarTitulo, menuCrear, abrir } from "../app.js";
+import { ir, usarTitulo, menuCrear, abrir, etapa, guardadas, ETAPAS } from "../app.js";
+import { api } from "../api.js";
 import { Boton, Icono, Fila, Insignia, Resumen, Bloque, Vacio, Progreso, Segmentos, Cifra, aviso, preguntar, celebrar } from "../ui.js";
 import { FilaCita } from "./agenda.js";
 import { progresoArranque } from "./arranque.js";
 import { enviarWa } from "../piezas.js";
 import { AREAS, ESTADOS } from "../esquema.js";
-import { hoy, sumarDias, inicioSemana, fechaLarga, relativa, soles, hace, horaDe, minutos, duracion, nombreDe, primerNombre, suma, mesDe, sumarMeses, inicioMes, n0, mapa, clases } from "../util.js";
+import { hoy, sumarDias, inicioSemana, semanaISO, fechaLarga, relativa, soles, hace, horaDe, minutos, duracion, nombreDe, primerNombre, suma, mesDe, sumarMeses, inicioMes, n0, mapa, clases } from "../util.js";
 
 // «Mi día»: una pantalla para cada puesto (Alan Cooper, About Face: se diseña para la persona y su meta).
 // Campo: una secuencia lineal, un paso a la vez y un solo botón al alcance del pulgar (trabajo estándar de Toyota;
@@ -24,9 +25,20 @@ export default function Inicio() {
   const m = N.modoTrabajo(), cambiar = v => N.fijarModo(v);
   const hora = Number(horaDe(Date.now()).slice(0, 2));
   const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+  // La dirección de la web se guarda sola: es la del sitio donde está abierta esta app. Sin ella, quien reserva no
+  // recibe el enlace de su tarjeta. Solo con el negocio ya cargado, para no pisar nada.
+  const neg = D.ajuste("negocio", {}) || {};
+  useEffect(() => {
+    if (!D.esAdmin() || neg.web || !(neg.nombre || neg.tel) || location.protocol !== "https:" || /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) return;
+    const web = location.origin + location.pathname.replace(/\/app\/?.*$/, "");
+    D.fijarAjuste("negocio", Object.assign({}, neg, { web }));
+    aviso("Guardé la dirección de tu web: " + web.replace(/^https?:\/\//, "") + ". Así cada cliente recibe el enlace de su tarjeta.");
+  }, [neg.web, neg.nombre, neg.tel]);
   return html`<header class="pagina-cab dia-cab"><div><h1>${saludo}, ${primerNombre(u) || u.nombre}</h1><p>${fechaLarga(H).replace(/^./, x => x.toUpperCase())}</p></div>
       ${ambos && html`<div class="acciones"><${Segmentos} valor=${m} cambiar=${cambiar} opciones=${[{ v: "campo", n: "En campo" }, { v: "oficina", n: "En oficina" }]} /></div>`}</header>
+    <${Recomendado} />
     ${m === "campo" ? html`<${DiaCampo} />` : html`<${DiaOficina} />`}
+    <${AvisoEtapas} />
     <${ParaEmpezar} />`;
 }
 
@@ -69,6 +81,17 @@ function kitDelDia(citas) {
   citas.filter(N.citaActiva).forEach(c => N.consumoDeServicios(N.itemsDeServicios(c.servicios, c.tamano)).forEach(x => { uso[x.productoId] = (uso[x.productoId] || 0) + n0(x.usos); }));
   return Object.keys(uso).map(id => { const p = D.uno("productos", id); if (!p) return null; const disp = n0(p.stock) * (n0(p.rinde) || 1); return { id, n: p.nombre, usos: Math.round(uso[id] * 10) / 10, disp, falta: disp < uso[id] }; }).filter(Boolean);
 }
+// Pendientes de hoy (plan de acción y seguimientos) arriba del día de campo: una sola lista de lo que toca (Allen)
+function PendientesHoy() {
+  const H = hoy(), u = D.yo() || {};
+  const l = D.puedeVer("tareas") ? D.lista("tareas").filter(t => !t.hecho && t.fecha && t.fecha <= H && (!t.asignadoId || t.asignadoId === u.id))
+    .sort((a, c) => String(a.fecha).localeCompare(String(c.fecha)) || String(a.hora || "").localeCompare(String(c.hora || ""))) : [];
+  if (!l.length) return null;
+  return html`<${Bloque} titulo=${"Pendientes de hoy (" + l.length + ")"} der=${html`<${Boton} chico tipo="fantasma" href="#/plan/accion">Ver mi plan<//>`}>
+    <div class="grupo">${l.slice(0, 4).map(t => html`<${Fila} clase=${t.fecha < H ? "llama" : ""} icono="list-checks" colorIcono=${t.fecha < H ? "rojo" : "azul"} titulo=${t.titulo}
+      sub=${t.fecha < H ? "Atrasado desde " + relativa(t.fecha) : "Hoy" + (t.hora ? " a las " + t.hora : "")} href="#/plan/accion" flecha />`)}</div><//>`;
+}
+
 function DiaCampo() {
   const H = hoy(), citas = N.citasDelDia(H).filter(c => N.citaActiva(c) || c.estado === "completada");
   const [kit, setKit] = useState(() => leerLS("autocare.kit." + H, {})), [cierre, setCierre] = useState(() => leerLS("autocare.cierre." + H, false));
@@ -97,10 +120,11 @@ function DiaCampo() {
       : actual.k === "camino" ? { t: "Llegué: empezar con " + primerNombre({ nombre: actual.c._cliente }), f: () => empezar(actual.c) }
       : { t: "Voy en camino donde " + primerNombre({ nombre: actual.c._cliente }) + " · " + (actual.c.hora || ""), f: () => camino(actual.c) })
     : !cierre ? { t: "Cerrar el día", f: () => document.getElementById("paso-cierre").scrollIntoView({ behavior: "smooth", block: "start" }) } : null;
-  if (!citas.length) return html`<div class="panel al-dia"><b>Hoy no tienes servicios</b><p class="tenue">Revisa la agenda de mañana o ayuda a la oficina con lo que toca.</p><div class="btns" style="margin-top:10px"><${Boton} href="#/agenda" icono="calendar-days">Ver agenda<//></div></div>`;
+  if (!citas.length) return html`<${PendientesHoy} /><div class="panel al-dia"><b>Hoy no tienes servicios</b><p class="tenue">Revisa la agenda de mañana o ayuda a la oficina con lo que toca.</p><div class="btns" style="margin-top:10px"><${Boton} href="#/agenda" icono="calendar-days">Ver agenda<//></div></div>`;
   return html`<section class="dia-resumen panel"><${Anillo} v=${listos} max=${pasos} t="pasos" /><div style="flex:1;min-width:0"><b>${citas.length} ${citas.length === 1 ? "servicio" : "servicios"} hoy</b>
       <p class="tenue chico">${duracion(suma(citas, c => n0(c.minutos) || 60))} de trabajo · ${hechos} ${hechos === 1 ? "entregado" : "entregados"}</p></div></section>
     <${LineaDia} citas=${citas} />
+    <${PendientesHoy} />
     ${porEnviar.length > 0 && html`<${Bloque} titulo=${"Por enviar al cliente (" + porEnviar.length + ")"}><div class="grupo">${porEnviar.map(x => html`<${FilaEnviar} m=${x} />`)}</div><//>`}
     <ol class="secuencia">
       <li id="paso-kit" class=${clases("sec-paso", kitListo ? "hecho" : "actual")}><span class="sec-n">${kitListo ? "✓" : "1"}</span><div class="sec-cuerpo">
@@ -156,6 +180,10 @@ function DiaOficina() {
   const porComprar = D.puedeVer("porComprar") ? D.lista("porComprar").filter(x => x.estado !== "comprado" && x.estado !== "hecho") : [];
   const bajos = D.puedeVer("productos") ? N.stockBajo() : [], alertas = D.puedeVer("activos") ? N.alertasActivos() : [];
   const citasHoy = N.citasDelDia(H).filter(c => N.citaActiva(c) || c.estado === "completada");
+  // Con plan en uso y ya con clientes: la revisión de la semana pasada queda a la vista hasta que la hagas (Deming; EOS)
+  const semPasada = semanaISO(sumarDias(inicioSemana(H), -7));
+  const revisar = D.puede("direccion", 2) && D.planEnUso() && !D.lista("revisiones").some(r => r.semana === semPasada)
+    && D.lista("ordenes").some(o => o.estado === "entregado" && !o.prueba && o.fecha < inicioSemana(H));
   const W = (tel, txt) => e => { e.preventDefault(); enviarWa(tel, txt); };
   const bloques = [
     { n: 1, id: "responder", t: "Responder", cuando: "Ya · en menos de 1 hora", i: "message-circle", d: "Quien responde primero, cierra (HBR: 7 veces más si es en la primera hora).", filas: [
@@ -176,6 +204,7 @@ function DiaOficina() {
       faltaManana.length > 0 && html`<${Fila} clase="llama" icono="package" colorIcono="rojo" titulo=${"Para mañana falta: " + faltaManana.map(x => x.n).join(", ")} sub="Cómpralo hoy o avisa al campo" href="#/inventario" flecha multi />`,
       citasManana.length > 0 && !sinConfirmar.length && html`<${Fila} icono="truck" colorIcono="verde" titulo=${"Mañana: " + citasManana.length + (citasManana.length === 1 ? " servicio confirmado" : " servicios confirmados")} sub=${citasManana.map(c => c.hora + " " + primerNombre({ nombre: c._cliente })).slice(0, 4).join(" · ")} href="#/agenda" flecha />`].filter(Boolean) },
     { n: 5, id: "crecer", t: "Hacer crecer", cuando: "Un bloque de 30 minutos", i: "megaphone", d: "Lo importante que no es urgente (Covey): publicar y volver a escribir a quien ya te conoce.", filas: [
+      ...(revisar ? [html`<${Fila} icono="clipboard-check" colorIcono="oro" titulo="Revisión de la semana pasada (15 min)" sub="Tus números, cómo van tus 3 prioridades y una sola cosa que harás distinto" href="#/plan/revision" flecha />`] : []),
       ...posts.map(c => html`<${Fila} icono="megaphone" colorIcono="violeta" titulo=${"Publicar hoy: " + (c.titulo || "publicación")} sub=${(ESTADOS.contenido[c.estado] || {}).n || ""} href=${"#/marketing/contenido/" + c.id} flecha />`),
       ...cumple.map(c => html`<${Fila} icono="cake" colorIcono="oro" titulo=${"Cumpleaños de " + nombreDe(c)} sub="Un saludo hoy vale más que una promoción" der=${c.tel && html`<${Boton} chico icono="message-circle" onClick=${W(c.tel, N.mensaje("cumple", N.varsCliente(c)))}>Saludar<//>`} />`),
       ...tareas.slice(0, 5).map(t => html`<${Fila} clase=${t.fecha < H ? "llama" : ""} icono="list-checks" colorIcono=${t.fecha < H ? "rojo" : "azul"} titulo=${t.titulo} sub=${t.fecha < H ? "Atrasado desde " + relativa(t.fecha) : "Para hoy" + (t.hora ? " a las " + t.hora : "")} href="#/ventas/seguimientos" flecha />`),
@@ -209,6 +238,71 @@ function FilaEnviar({ m }) {
 
 // Puesta en marcha: mientras falte configurar algo, un solo botón lleva al paso a paso (Krug: un camino claro).
 // Krug: lo importante de hoy va primero; configurar y practicar, abajo y compacto (se abren con un toque)
+// ---------------------------------------------------------------- ajustes recomendados
+// Lo que se puede decidir con datos se propone ya decidido y se aplica con un toque (Thaler y Sunstein, Nudge: una
+// buena opción por defecto ahorra la decisión; Johnson y Goldstein, 2003: casi todos se quedan con la opción por defecto).
+// Cada propuesta dice por qué, con cifras del mercado peruano, y se puede descartar.
+function recomendaciones() {
+  if (!D.esAdmin()) return [];
+  const visto = leerLS("autocare.rec", {}), out = [], n = D.ajuste("negocio", {}) || {};
+  const R = D.ajuste("reservas", {}) || {};
+  if (n0(R.adelantoPct) >= 40) out.push({ id: "adelanto", i: "wallet", t: `Baja el adelanto de ${R.adelantoPct} % a 20 %`,
+    por: "En el Perú, 9 de cada 10 compradores en línea prefieren pagar al recibir (Ipsos Perú) y 84 % se siente poco protegido al pagar por internet (Capece, 2026). Con 20 % el cliente se compromete con su hora sin sentir que arriesga su plata con un negocio que recién conoce.",
+    si: "Bajar a 20 %", hacer: () => { D.fijarAjuste("reservas", Object.assign({}, R, { adelantoPct: 20 })); aviso("Adelanto en 20 %. Lo cambias en Configuración → Horario y reservas."); } });
+  const serv = D.lista("servicios").filter(s => (s.estado || "activo") === "activo" && n0(s.precio) > 0), paq = serv.filter(s => s.paquete);
+  const minPaq = paq.length ? Math.min(...paq.map(s => n0(s.precio))) : 0;
+  serv.filter(s => !s.paquete && minPaq && n0(s.precio) >= minPaq && /lavado exterior/i.test(s.nombre || "")).forEach(s => out.push({ id: "serv-" + s.id, i: "tag", t: `Pausa «${s.nombre}» (${soles(s.precio)})`,
+    por: `Cuesta lo mismo o más que tu paquete más barato (${soles(minPaq)}), que ya incluye el lavado exterior, y hoy sale en tu web como adicional. Un precio que no cuadra hace dudar de todos los demás.`,
+    si: "Pausarlo", hacer: () => { D.cambiar("servicios", s.id, { estado: "pausado" }); aviso("Pausado: ya no sale en tu web. Lo reactivas en Configuración → Servicios y precios."); } }));
+  if (!(n.yape || {}).numero) out.push({ id: "yape", i: "smartphone", t: "Pon tu número de Yape",
+    por: "Yape tiene 17 millones de usuarios activos al mes (Credicorp, tercer trimestre de 2026): es como paga tu cliente. Sin el número, tu web no puede decirle a dónde enviar el adelanto.",
+    si: "Ponerlo", href: "#/config/negocio" });
+  const eq = D.equipo().filter(x => x.activo !== false), todas = x => !(x.areas || []).length || (x.areas || []).length >= AREAS.length;
+  if (eq.length === 2 && eq.every(todas)) {
+    const yo = D.yo() || {}, otra = eq.find(x => x.id !== yo.id) || {};
+    const repartir = campoId => async () => {
+      const d = await api("usuarios");
+      for (const u of d.usuarios.filter(x => x.activo !== false))
+        await api("usuarioGuardar", { id: u.id, nombre: u.nombre, usuario: u.usuario, rol: u.rol, activo: true, permisos: u.rol === "admin" ? null : (u.permisos || {}), areas: u.id === campoId ? ["campo", "logistica"] : ["ventas", "pagos", "marketing"] });
+      await D.refrescarEquipo();
+      aviso("Áreas repartidas. Cada uno ve primero lo suyo y los cobros los verifica quien no los recibió.");
+    };
+    out.push({ id: "areas", i: "users", t: "Repartan las áreas entre los dos",
+      por: `Hoy ${primerNombre(yo) || "tú"} y ${primerNombre(otra) || "tu socia"} tienen todas las áreas: los dos ven todo y nadie verifica los cobros del otro. Quien recibe la plata no debe ser quien confirma que llegó (COSO, control interno). Quien va a campo lleva servicio y logística; quien se queda lleva WhatsApp, cobros y marketing. Los dos siguen siendo gerentes y pueden ver todo.`,
+      si: `${primerNombre(yo) || "Yo"} va a campo`, hacer: repartir(yo.id), si2: `${primerNombre(otra) || "Mi socia"} va a campo`, hacer2: repartir(otra.id) });
+  }
+  return out.filter(r => !visto[r.id]);
+}
+function Recomendado() {
+  D.useDatos();
+  const [, pintar] = useState(0), [ocupado, setOcupado] = useState("");
+  const l = recomendaciones();
+  if (!l.length) return null;
+  const quitar = id => { ponerLS("autocare.rec", Object.assign({}, leerLS("autocare.rec", {}), { [id]: 1 })); pintar(x => x + 1); };
+  const correr = (r, fn) => async () => { setOcupado(r.id); try { await fn(); quitar(r.id); } catch (e) { aviso(e.message || "No se pudo aplicar. Inténtalo otra vez.", { error: true }); } setOcupado(""); };
+  return html`<section class="recomendado"><p class="sec-etq">Ajustes recomendados · ${l.length}</p>
+    ${l.map(r => html`<details class="empezar-fila rec" key=${r.id}>
+      <summary><span class="ico oro"><${Icono} n=${r.i} /></span><div class="ef-cuerpo"><b>${r.t}</b><small>Toca para ver por qué</small></div></summary>
+      <p class="rec-por">${r.por}</p>
+      <div class="rec-acc">
+        ${r.href ? html`<${Boton} chico tipo="primario" href=${r.href}>${r.si}<//>` : html`<${Boton} chico tipo="primario" cargando=${ocupado === r.id} onClick=${correr(r, r.hacer)}>${r.si}<//>`}
+        ${r.si2 && html`<${Boton} chico cargando=${ocupado === r.id} onClick=${correr(r, r.hacer2)}>${r.si2}<//>`}
+        <${Boton} chico tipo="fantasma" onClick=${() => quitar(r.id)}>No, gracias<//>
+      </div></details>`)}</section>`;
+}
+// Se muestra una sola vez: explica que el menú ahora va por etapas y cómo ver todo.
+function AvisoEtapas() {
+  const [visto, setVisto] = useState(() => leerLS("autocare.etapasVisto", false));
+  const g = guardadas(), e = etapa();
+  if (visto || !g.length) return null;
+  const listo = () => { ponerLS("autocare.etapasVisto", true); setVisto(true); };
+  const todas = () => { try { localStorage.setItem("autocare.secciones", "todas"); } catch (x) { } listo(); D.avisarCambio(); };
+  return html`<section class="recomendado"><div class="empezar-fila rec abierta">
+    <div class="rec-cab"><span class="ico oro"><${Icono} n="list-checks" /></span><div class="ef-cuerpo"><b>Tu menú ahora va por etapas</b><small>Etapa ${e.i + 1} de 3 · ${e.n}</small></div></div>
+    <p class="rec-por">Ves lo que se usa desde el primer cliente. Las otras ${g.length} secciones (${g.map(x => x.n).join(", ")}) no se borraron: están en «Ver todas las secciones» y en el buscador, y se abren solas cuando llegues a ${ETAPAS[e.i].hasta} servicios entregados. Aprender un sistema por partes es más rápido y con menos errores que verlo entero el primer día.</p>
+    <div class="rec-acc"><${Boton} chico tipo="primario" onClick=${listo}>Entendido<//><${Boton} chico tipo="fantasma" onClick=${todas}>Prefiero ver todas<//></div></div></section>`;
+}
+
 function ParaEmpezar() {
   const em = D.puede("config", 2) && EnMarcha(), pr = D.enPractica() && Practica();
   if (!em && !pr) return null;

@@ -4,17 +4,63 @@ import { html, useState } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo } from "../app.js";
-import { Boton, Hoja, Entrada, Numero, Area, Selector, Chips, Pestanas, Insignia, Vacio, Fila, Bloque, Resumen, Progreso, AvisoLinea, aviso, confirmar, useFicha, b } from "../ui.js";
+import { Boton, Hoja, Entrada, Numero, Area, Selector, Chips, Pestanas, Insignia, Vacio, Fila, Bloque, Resumen, Progreso, AvisoLinea, Check, aviso, confirmar, useFicha, b } from "../ui.js";
 import { hoy, sumarDias, inicioSemana, semanaISO, trimestre, rangoTrimestre, fechaCorta, relativa, soles, suma, mediana, duracion, n0, clases } from "../util.js";
 import { ESTADOS, AREAS_MEJORA, estadoDe } from "../esquema.js";
 
 export default function Plan({ ruta }) {
   D.useDatos();
   usarTitulo("Plan y revisión");
-  const t = ruta.partes[0] || "plan";
-  return html`<header class="pagina-cab"><div><h1>Plan y revisión</h1><p>Hacia dónde vas, qué 3 cosas importan este trimestre y cómo te fue cada semana.</p></div></header>
-    <${Pestanas} valor=${t} cambiar=${v => ir("plan/" + v, true)} opciones=${[{ v: "plan", n: "Plan del trimestre" }, { v: "revision", n: "Revisión semanal" }, { v: "mejoras", n: "Mejoras" }]} />
-    ${t === "plan" && html`<${PlanTrimestre} />`}${t === "revision" && html`<${Revision} />`}${t === "mejoras" && html`<${Mejoras} />`}`;
+  // si hay pasos del plan de acción por hacer, se abre ahí: es lo que toca hoy
+  const t = ruta.partes[0] || (D.lista("tareas").some(x => x.tipo === "plan" && !x.hecho) ? "accion" : "plan");
+  return html`<header class="pagina-cab"><div><h1>Plan y revisión</h1><p>Qué hacer y cuándo, hacia dónde vas, qué 3 cosas importan este trimestre y cómo te fue cada semana.</p></div></header>
+    <${Pestanas} valor=${t} cambiar=${v => ir("plan/" + v, true)} opciones=${[{ v: "accion", n: "Plan de acción" }, { v: "plan", n: "Plan del trimestre" }, { v: "revision", n: "Revisión semanal" }, { v: "mejoras", n: "Mejoras" }]} />
+    ${t === "accion" && html`<${Accion} />`}${t === "plan" && html`<${PlanTrimestre} />`}${t === "revision" && html`<${Revision} />`}${t === "mejoras" && html`<${Mejoras} />`}`;
+}
+
+// ---------------------------------------------------------------- plan de acción: una sola lista, con fecha, dueño y cómo hacerlo
+// Allen (Getting Things Done): todo lo pendiente en un solo lugar y cada cosa con su siguiente acción concreta.
+// Gollwitzer (1999): decidir de antemano cuándo y dónde se hará algo («el martes, en Configuración…») sube mucho la
+// probabilidad de hacerlo. Amabile y Kramer (The Progress Principle, 2011): ver el avance, aunque sea chico, motiva.
+function Accion() {
+  const H = hoy(), finSem = sumarDias(inicioSemana(H), 6), yo = (D.yo() || {}).id, varios = D.somosVarios();
+  const [quien, setQuien] = useState(varios ? "mios" : "todos"), [ver, setVer] = useState("pendientes"), [abierta, setAbierta] = useState(null), [ed, setEd] = useState(null);
+  const delPlan = D.lista("tareas").filter(x => x.tipo === "plan"), hechasPlan = delPlan.filter(x => x.hecho).length;
+  const todas = D.lista("tareas").filter(x => quien === "todos" || (quien === "mios" ? !x.asignadoId || x.asignadoId === yo : x.asignadoId && x.asignadoId !== yo))
+    .sort((a, c) => String(a.fecha || "9").localeCompare(String(c.fecha || "9")) || String(a.hora || "").localeCompare(String(c.hora || "")));
+  const pend = todas.filter(x => !x.hecho);
+  const grupos = ver === "hechos" ? [["Hechos", todas.filter(x => x.hecho).reverse().slice(0, 40)]]
+    : [["Atrasados", pend.filter(x => x.fecha && x.fecha < H)], ["Hoy", pend.filter(x => x.fecha === H)], ["Esta semana", pend.filter(x => x.fecha > H && x.fecha <= finSem)], ["Más adelante", pend.filter(x => !x.fecha || x.fecha > finSem)]];
+  const marcar = (x, v) => { D.cambiar("tareas", x.id, { hecho: v, hechoEn: v ? Date.now() : null }); if (v) aviso("¡Hecho! Uno menos."); };
+  const nueva = () => import("./ventas.js").then(m => setEd({ C: m.FormTarea, t: { tipo: "plan", prioridad: "media" } }));
+  const editar = x => import("./ventas.js").then(m => setEd({ C: m.FormTarea, t: x }));
+  const rutina = D.ajuste("rutina", null);
+  return html`<div class="columnas">
+    <div>
+      ${delPlan.length > 0 && html`<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>Tu plan de acción</b><span class="nota">${hechasPlan} de ${delPlan.length} hechos</span></div>
+        <div style="margin-top:8px"><${Progreso} v=${hechasPlan} max=${delPlan.length} c=${hechasPlan === delPlan.length ? "verde" : ""} /></div></div>`}
+      <div class="filtros"><${Chips} valor=${ver} cambiar=${v => setVer(v || "pendientes")} opciones=${[{ v: "pendientes", n: "Por hacer", fijo: true }, { v: "hechos", n: "Hechos" }]} />
+        ${varios && html`<${Chips} valor=${quien} cambiar=${v => setQuien(v || "mios")} opciones=${[{ v: "mios", n: "Míos" }, { v: "otros", n: "Del equipo" }, { v: "todos", n: "Todos" }]} />`}
+        <${Boton} icono="plus" onClick=${nueva} style="margin-left:auto">Pendiente<//></div>
+      ${!grupos.some(g => g[1].length) ? html`<${Vacio} icono="list-checks" titulo=${ver === "hechos" ? "Todavía nada hecho" : "Nada por hacer"} texto="Lo que anotes aquí, o le dictes a FRIDAY, aparece en tu Mi día el día que toca." />`
+        : grupos.filter(g => g[1].length).map(([n, ts]) => html`<section class="bloque"><div class="bloque-cab"><h2>${n}</h2><p>${ts.length}</p></div><div class="grupo">${ts.map(x => html`
+          <div class=${clases("fila", x.hecho && "hecha", x.fecha && x.fecha < H && !x.hecho && "llama")} style="flex-wrap:wrap"><${Check} si=${x.hecho} cambiar=${v => marcar(x, v)} titulo="Hecho" />
+            <button type="button" class="cuerpo" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer" aria-expanded=${abierta === x.id} onClick=${() => setAbierta(abierta === x.id ? null : x.id)}>
+              <span class="t" style="white-space:normal">${x.titulo}</span>
+              <span class="s" style="white-space:normal">${[x.fecha ? (x.fecha === H ? "hoy" : relativa(x.fecha)) + (x.hora ? " · " + x.hora : "") : "sin fecha", varios && x.asignadoId ? (x.asignadoId === yo ? "para ti" : "para " + (D.nombreUsuario(x.asignadoId) || "otro")) : varios ? "para los dos" : "", x.como ? (abierta === x.id ? "ocultar" : "ver cómo") : ""].filter(Boolean).join(" · ")}</span></button>
+            <span class="der"><${Boton} chico tipo="fantasma" icono="pencil" titulo="Editar" onClick=${() => editar(x)} /></span>
+            ${abierta === x.id && (x.como || x.ir) && html`<div style="flex-basis:100%;padding:4px 0 6px 40px">${x.como && html`<p class="tenue chico" style="white-space:pre-wrap">${x.como}</p>`}
+              ${x.ir && html`<div style="margin-top:8px"><${Boton} chico tipo="primario" icono="arrow-right" onClick=${() => ir(x.ir)}>Ir ahí<//></div>`}</div>`}
+          </div>`)}</div></section>`)}
+    </div>
+    <div>${rutina && rutina.length > 0 && html`<div class="panel"><h3>Tu semana tipo</h3>
+        ${rutina.map(d => html`<div style="margin-top:12px"><p class="etq" style="font-size:13px;font-weight:600;color:var(--texto-2)">${d.dia}</p>
+          <div style="display:grid;gap:4px;margin-top:4px">${(d.items || []).map(it => html`<div style="display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:14px"><span class="tenue cifra">${it.h || ""}</span><span>${it.t}${it.quien ? html` <span class="nota">· ${it.quien}</span>` : ""}</span></div>`)}</div></div>`)}
+        <p class="nota" style="margin-top:12px">Es una guía, no una regla fija: se ajusta cada mes con tus números reales.</p></div>`}
+      <div class="panel" style=${rutina && rutina.length ? "margin-top:16px" : ""}><h3>Cómo usarlo</h3><p class="tenue chico">Cada día, mira «Hoy» o tu Mi día y marca lo que terminas. Si algo no se pudo, edítalo y ponle otra fecha: mover una tarea es mejor que olvidarla. También puedes preguntarle a FRIDAY «¿qué tengo hoy?».</p></div>
+    </div>
+    ${ed && html`<${ed.C} inicial=${ed.t} cerrar=${() => setEd(null)} />`}
+  </div>`;
 }
 
 // ---------------------------------------------------------------- plan de una página + prioridades
@@ -87,7 +133,10 @@ function numerosSemana(lunes) {
   const leads = D.lista("leads").filter(l => en(l.fecha));
   const resp = mediana(leads.filter(l => l.contactadoEn && l.creado).map(l => (l.contactadoEn - l.creado) / 60000));
   const prim = {}; D.lista("ordenes").filter(o => o.estado === "entregado").forEach(o => { if (!prim[o.clienteId] || o.fecha < prim[o.clienteId]) prim[o.clienteId] = o.fecha; });
-  return { cobros: suma(D.lista("pagos").filter(p => en(p.fecha)), "monto"), servicios: ots.length, nuevos: Object.values(prim).filter(en).length,
+  // La meta del trimestre: 1 de cada 4 autos con un adicional (el viaje ya está pagado: deja casi todo)
+  const cat = {}; D.lista("servicios").forEach(s => (cat[s.id] = s));
+  const conAdicional = ots.filter(o => (o.items || []).some(it => it && cat[it.servicioId] && cat[it.servicioId].categoria === "adicional")).length;
+  return { conAdicional, cobros: suma(D.lista("pagos").filter(p => en(p.fecha)), "monto"), servicios: ots.length, nuevos: Object.values(prim).filter(en).length,
     consultas: leads.length, respuesta: resp, ocupacion: N.ocupacion(lunes, fin > hoy() ? hoy() : fin).pct,
     estrellas: ots.filter(o => o.calificacion).length ? suma(ots, o => n0(o.calificacion)) / ots.filter(o => o.calificacion).length : null };
 }
@@ -103,7 +152,8 @@ function Revision() {
       <div class="dia-cab"><${Boton} icono="chevron-left" titulo="Semana anterior" onClick=${() => setSem(sumarDias(sem, -7))} /><${Boton} icono="chevron-right" titulo="Semana siguiente" onClick=${() => setSem(sumarDias(sem, 7))} disabled=${sem >= lunes} />
         <h2>Semana del ${fechaCorta(sem)} al ${fechaCorta(sumarDias(sem, 6))}</h2></div>
       <${Resumen} items=${[{ n: "Cobros", v: soles(n.cobros) }, { n: "Servicios", v: n.servicios }, { n: "Clientes nuevos", v: n.nuevos },
-        { n: "Respuesta a consultas", v: n.respuesta === null ? "—" : duracion(Math.round(n.respuesta)) }, { n: "Ocupación", v: n.ocupacion === null ? "—" : Math.round(n.ocupacion * 100) + "%" }]} />
+        { n: "Respuesta a consultas", v: n.respuesta === null ? "—" : duracion(Math.round(n.respuesta)) }, { n: "Ocupación", v: n.ocupacion === null ? "—" : Math.round(n.ocupacion * 100) + "%" },
+        { n: "Con adicional", v: n.servicios ? n.conAdicional + " de " + n.servicios : "—", d: "meta: 1 de cada 4", c: n.servicios && n.conAdicional * 4 >= n.servicios ? "verde" : "" }]} />
       ${ant && ant.acciones && html`<div style="margin-top:16px"><${AvisoLinea} icono="rotate-ccw" c="oro"><b>La semana anterior dijiste que harías distinto:</b> ${ant.acciones}. ¿Lo hiciste?<//></div>`}
       <div style="margin-top:16px">${yaHecha ? html`<div class="panel"><h3>Tu revisión · nota ${yaHecha.nota || "—"}/10</h3>
           ${[["logros", "Qué salió bien"], ["problemas", "Qué salió mal"], ["aprendizajes", "Qué aprendí"], ["acciones", "Qué haré distinto"]].map(([k, t]) => yaHecha[k] && html`<p class="nota" style="margin-top:10px">${t}</p><p style="white-space:pre-wrap">${yaHecha[k]}</p>`)}
