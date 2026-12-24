@@ -161,7 +161,7 @@ p { margin: 0; }
 .elige-t { font-size: .875rem; font-weight: 650; color: var(--t2); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .elige .chips, .r-tam .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.elige .chip, .r-tam .chip { padding: 0 4px; }
+.elige .chip, .r-tam .chip { padding: 0 4px; font-size: clamp(.75rem, 3.5vw, .9375rem); }
 .chip { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--linea); background: var(--blanco); color: var(--tinta); font-weight: 650; font-size: .9375rem; cursor: pointer; white-space: nowrap; transition: background-color var(--d1), border-color var(--d1); }
 .chip.si { background: var(--asfalto); border-color: var(--asfalto); color: var(--lima); }
 .filas { border-top: 1px solid var(--linea); }
@@ -316,11 +316,12 @@ p { margin: 0; }
 .opcion.si { border: 2px solid var(--asfalto); background: #FBFFE8; padding: 13.5px 13.5px 13.5px 15.5px; }
 .opcion.destacada:not(.si) { border-color: #9DBF00; background: #F6FFD2; }
 .o-cab { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.o-cab > b { font-size: 1.125rem; font-weight: 750; }
-.o-pre { margin-left: auto; display: grid; justify-items: end; }
+.o-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.o-nom > b { font-size: 1.125rem; font-weight: 750; line-height: 1.2; }
+.o-pre { margin-left: auto; display: grid; justify-items: end; flex: none; white-space: nowrap; }
 .o-pre .precio { font-size: 1.5rem; line-height: 1; }
 .o-pre small { font-size: .75rem; color: var(--t2); }
-.radio { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; margin-left: 4px; }
+.radio { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; margin-left: 4px; }
 .radio svg, .caja-c svg { width: 16px; height: 16px; fill: none; stroke: transparent; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .opcion.si .radio { background: var(--asfalto); border-color: var(--asfalto); }
 .opcion.si .radio svg { stroke: var(--lima); }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://autocare-pe.pages.dev/sitemap.xml

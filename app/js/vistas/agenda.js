@@ -46,6 +46,16 @@ function Dia({ fecha, setFecha, nueva }) {
   const horas = []; for (let m = Math.ceil(ini / 60) * 60; m < fin; m += 60) horas.push(m);
   const libres = rangos.length ? N.slotsDia(fecha, 60).filter((h, i, a) => i === 0 || minutos(h) - minutos(a[i - 1]) >= 60) : [];
   const sinHora = citas.filter(c => !c.hora);
+  // Cerrar un día suelto (feriado, viaje): la web y el formulario dejan de ofrecer horas, sin tocar el horario de siempre
+  const cerrado = (H.bloqueos || []).some(x => x.fecha === fecha && !x.desde && !x.hasta);
+  const alternarDia = async () => {
+    const otros = (H.bloqueos || []).filter(x => !(x.fecha === fecha && !x.desde && !x.hasta));
+    if (cerrado) { D.fijarAjuste("horario", Object.assign({}, H, { bloqueos: otros })); return aviso("Día abierto: la web vuelve a ofrecer horas."); }
+    const n = citas.filter(N.citaActiva).length;
+    if (!(await confirmar({ titulo: "¿Cerrar el " + fechaLarga(fecha) + "?", texto: n ? `Ese día ya hay ${n === 1 ? "1 cita" : n + " citas"}: siguen en pie, pero la web no ofrece más horas.` : "La web deja de ofrecer horas ese día. Puedes abrirlo cuando quieras.", si: "Cerrar el día" }))) return;
+    D.fijarAjuste("horario", Object.assign({}, H, { bloqueos: [...otros, { fecha }] }));
+    aviso("Día cerrado: la web ya no ofrece horas.");
+  };
   return html`
     <div class="dia-cab">
       <${Boton} icono="chevron-left" titulo="Día anterior" onClick=${() => setFecha(sumarDias(fecha, -1))} />
@@ -54,7 +64,9 @@ function Dia({ fecha, setFecha, nueva }) {
       <h2>${fechaLarga(fecha)}</h2>
       ${cap > 0 && html`<span class="carga"><${Progreso} v=${uso} max=${cap} c=${uso / cap > 0.9 ? "rojo" : uso / cap > 0.7 ? "ambar" : "verde"} />${Math.round((uso / cap) * 100)}% ocupado</span>`}
       <input class="entrada" type="date" value=${fecha} onChange=${e => e.currentTarget.value && setFecha(e.currentTarget.value)} style="width:auto;margin-left:auto;height:38px" aria-label="Elegir fecha" />
+      ${rangos.length > 0 && fecha >= hoy() && D.puedeAjuste("horario") && html`<${Boton} chico icono=${cerrado ? "calendar-check" : "calendar-x"} onClick=${alternarDia}>${cerrado ? "Abrir este día" : "Cerrar este día"}<//>`}
     </div>
+    ${cerrado && html`<div style="margin-bottom:12px"><${AvisoLinea} c="oro" icono="calendar-x">Día cerrado: la web no ofrece horas.<//></div>`}
     ${!rangos.length && !citas.length ? html`<${Vacio} icono="calendar-x" titulo="No atiendes este día" texto="Puedes cambiar tu horario en Configuración → Horario y reservas." />` : html`
     <div class="linea-tiempo" style=${{ height: alto + "px" }}>
       ${horas.map(m => html`<div class="lt-hora" style=${{ top: (m - ini) * PX + "px" }}><span>${hhmm(m)}</span></div>`)}

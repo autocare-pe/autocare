@@ -147,8 +147,8 @@ function dibujar(cv, modelo, d, imgs, logo, marca) {
     if (marca) { x.globalAlpha = 0.07; x.drawImage(marca, W * 0.35, H * 0.18, W * 0.85, W * 0.85 * 353 / 406); x.globalAlpha = 1; }
     logoArriba();
     let y = H * (alto ? 0.2 : 0.17);
-    y = texto(x, d.titulo || "Brillo Total", M, y, W - M * 2, alto ? 96 : 86);
-    texto(x, d.precio ? "S/ " + d.precio : "S/ 79", M, y + 18, W - M * 2, alto ? 190 : 160, { color: VERDE });
+    y = texto(x, d.titulo || "Impecable", M, y, W - M * 2, alto ? 96 : 86);
+    texto(x, d.precio ? "S/ " + d.precio : "S/ 70", M, y + 18, W - M * 2, alto ? 190 : 160, { color: VERDE });
     y += (alto ? 190 : 160) + 70;
     String(d.puntos || "").split("\n").filter(Boolean).slice(0, 6).forEach(p => {
       x.fillStyle = VERDE; x.font = "900 44px Archivo, sans-serif"; x.textBaseline = "top"; x.fillText("✓", M, y);
@@ -244,7 +244,7 @@ const IDEAS = [
   ["educativo", "3 errores que rayan la pintura", "carrusel"], ["educativo", "Por qué no lavar el auto con detergente de cocina", "reel"],
   ["educativo", "Cómo mantener el interior limpio una semana más", "carrusel"], ["prueba", "Opinión de un cliente con su foto", "post"],
   ["prueba", "Reacción del cliente al ver su auto", "reel"], ["oferta", "Cupos libres de esta semana", "historia"],
-  ["oferta", "Plan mensual: tu auto siempre limpio", "post"], ["detras", "Cuánto demora un Brillo Total (time-lapse)", "reel"],
+  ["oferta", "Plan mensual: tu auto siempre limpio", "post"], ["detras", "Cuánto demora un Impecable (time-lapse)", "reel"],
   ["educativo", "Sensores y cámaras sucios: por qué fallan", "reel"]
 ];
 function Estrategia() {
