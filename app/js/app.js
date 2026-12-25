@@ -180,29 +180,20 @@ function EstadoSync({ chico }) {
   return html`<button class=${clases("sync", e.sync)} onClick=${clic} title=${e.error || txt}><span class="punto"></span>${!chico && html`<span>${txt}</span>`}</button>`;
 }
 // ---------------------------------------------------------------- ayuda de cada pantalla (botón «?»)
-// FRIDAY se carga solo cuando se abre: no le suma peso al arranque.
-export function abrirFriday() { import("./friday.js").then(m => capaExtra(html`<${m.default} cerrar=${() => capaExtra(null)} />`)).catch(() => aviso("FRIDAY no pudo abrirse. Revisa tu conexión e inténtalo otra vez.", { error: true })); }
-// FRIDAY flotante: siempre a un toque, abajo a la derecha (encima del «+» cuando está). Saluda una vez por sesión
-// y muestra cuántos pendientes atrasados tienes, para que nada se quede olvidado.
+// FRIDAY vive en friday-*.js: su cuerpo (el logo vivo) llega un momento después de abrir la app, para no pesarle al arranque.
+const cuerpoFriday = () => import("./friday-cuerpo.js");
+export function abrirFriday() {
+  // si la tocan antes de que llegue su cuerpo, se espera un momento
+  cuerpoFriday().then(() => import("./friday-base.js")).then(m => { let n = 0; const va = () => (m.hayOyentes() || n++ > 20 ? m.decir("abrir", {}) : setTimeout(va, 100)); va(); })
+    .catch(() => aviso("FRIDAY no pudo abrirse. Revisa tu conexión e inténtalo otra vez.", { error: true }));
+}
 function FridayFlotante({ sobre }) {
-  D.useDatos();
-  const [hola, setHola] = useState("");
-  const yo = (D.yo() || {}).id, H = hoyISO();
-  const atrasadas = D.lista("tareas").filter(t => !t.hecho && t.fecha && t.fecha < H && (!t.asignadoId || t.asignadoId === yo)).length;
+  const [Cuerpo, setCuerpo] = useState(null);
   useEffect(() => {
-    let visto = false;
-    try { visto = sessionStorage.getItem("autocare.fridayHola") === "1"; sessionStorage.setItem("autocare.fridayHola", "1"); } catch (e) { }
-    if (visto) return;
-    const t1 = setTimeout(() => import("./friday.js").then(m => setHola(m.saludoCorto())).catch(() => { }), 2500);
-    const t2 = setTimeout(() => setHola(""), 11000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    let vivo = true, t = 0; const cargar = () => cuerpoFriday().then(m => { if (vivo) setCuerpo(() => m.default); }).catch(() => { t = setTimeout(cargar, 20000); });
+    t = setTimeout(cargar, 500); return () => { vivo = false; clearTimeout(t); };
   }, []);
-  const abrir = () => { setHola(""); abrirFriday(); };
-  return html`<div class=${clases("friday-flota", sobre && "sobre")}>
-    ${hola && html`<button type="button" class="friday-hola" onClick=${abrir}>${hola}</button>`}
-    <button type="button" class="friday-fab" onClick=${abrir} title="FRIDAY, tu asistente" aria-label=${"Abrir FRIDAY" + (atrasadas ? ": " + plural(atrasadas, "pendiente atrasado", "pendientes atrasados") : "")}>
-      <${Icono} n="sparkles" />${atrasadas > 0 && html`<span class="cuenta">${atrasadas > 9 ? "9+" : atrasadas}</span>`}</button>
-  </div>`;
+  return Cuerpo ? html`<${Cuerpo} sobre=${sobre} />` : null;
 }
 export function abrirGuia(modulo) { capaExtra(html`<${GuiaPantalla} modulo=${modulo} cerrar=${() => capaExtra(null)} />`); }
 function GuiaPantalla({ modulo, cerrar }) {
@@ -236,7 +227,7 @@ function Barra({ titulo, abrirPaleta, modulo }) {
     <button class="barra-buscar" onClick=${abrirPaleta}><${Icono} n="search" t=${17} /><span>Buscar cliente, placa, orden…</span><kbd>${/Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button>
     <${EstadoSync} />
     <${Boton} tipo="fantasma" icono="circle-help" titulo="¿Cómo se usa esta pantalla?" onClick=${() => abrirGuia(modulo)} />
-    <${Boton} icono="sparkles" titulo="FRIDAY, tu asistente (Ctrl J)" clase="btn-friday" onClick=${abrirFriday}>FRIDAY<//>
+    <${Boton} icono="sparkles" titulo="FRIDAY, tu asistente (Ctrl J)" clase="btn-friday" onClick=${() => abrirFriday()}>FRIDAY<//>
     <${Boton} tipo="primario" icono="plus" onClick=${menuCrear}>Nuevo<//>
   </header>`;
 }
@@ -327,8 +318,7 @@ export function App() {
   }, [ruta.modulo]);
   useEffect(() => { window.scrollTo(0, 0); }, [ruta.modulo, ruta.partes[0]]);
   useEffect(() => {
-    const f = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaleta(p => !p); }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") { e.preventDefault(); abrirFriday(); } };
+    const f = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaleta(p => !p); } };
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
   }, []);
   const item = itemsNav().find(i => i.r === ruta.modulo);

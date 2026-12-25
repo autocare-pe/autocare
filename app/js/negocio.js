@@ -305,7 +305,7 @@ export function mensaje(clave, v = {}) {
 const nombreVeh = veh => (veh && [veh.marca, veh.modelo].filter(Boolean).join(" ")) || "auto";
 export function varsCita(c) {
   const cli = D.uno("clientes", c.clienteId), veh = D.uno("vehiculos", c.vehiculoId);
-  return { nombre: primerNombre(cli) || primerNombre({ nombre: c._cliente }), fecha: fechaLarga(c.fecha), hora: c.hora || "", servicio: c._servicios || "", direccion: c.direccion || "",
+  return { nombre: primerNombre(cli) || primerNombre({ nombre: c._cliente }), fecha: fechaLarga(c.fecha), hora: c.hora || "", servicio: c._servicios || "", direccion: c.direccion || (cli && [cli.direccion, cli.distrito].filter(Boolean).join(", ")) || "tu casa u oficina",
     adelanto: c.adelanto ? soles(c.adelanto) : "", total: c.total ? soles(c.total) : "", placa: veh ? veh.placa : "", vehiculo: nombreVeh(veh), portal: cli ? urlPortal(cli) : "" };
 }
 export function varsOrden(o) {

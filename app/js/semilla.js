@@ -85,7 +85,7 @@ export function aplicar() {
     nombre: neg.nombre || "AUTOCARE", eslogan: neg.eslogan || "Detailing a domicilio en Arequipa",
     tel: neg.tel || "918091293", distrito: vacio("distrito") || neg.distrito === "Arequipa" ? "Cayma, Arequipa" : neg.distrito,
     zonas: neg.zonas || "Cayma, Yanahuara, Cerro Colorado, Sachaca, Cercado y alrededores (otras zonas, consultar)",
-    pagos: neg.pagos || "Efectivo, Yape o Plin", yape: neg.yape || { numero: "945798876", titular: "Sebastián Paredes" },
+    pagos: neg.pagos || "Efectivo, Yape o Plin", yape: neg.yape || { numero: "918091293", titular: "" },
     redes: Object.assign({ ig: "autocare.pe" }, neg.redes || {})
   }));
   if (!D.ajuste("horario")) {
