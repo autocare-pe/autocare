@@ -531,8 +531,10 @@ const partir = t => t.split(new RegExp("\\s*(?:;|,?\\s+(?:y|e)\\s+(?:luego\\s+|d
 const alcance = r => { if (r && r.then) return r.then(alcance); if (r && !CTX.si) { const a = (r.acciones || []).filter(Boolean), p = a.find(x => x.primario && x.f), n = a.find(x => x.n === "No" && x.f); CTX.toque = p ? p.f : null; CTX.nones = n ? n.f : null; } return r; };
 /** Devuelve la respuesta (o una promesa) o null si no lo entendió. */
 export const procesarSync = texto => alcance(interpretar(texto));
+const GRACIAS = /^((muchas|muchisimas|mil|ok|listo|perfecto|ya|genial|excelente|bravo) )*(gracias|grax|gracia)( (friday|jefa|amiga|por todo|por la ayuda|bro|hermana))*$/;
 function interpretar(texto) {
   const { t, n } = preparar(texto);
+  if (GRACIAS.test(norm(sinNombre(texto)).replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim())) return responderCharla({ tipo: "gracias" });
   if (!n) { const l = loQueToca().filter(x => x.p >= 80)[0], r = responderCharla({ tipo: "saludo" }); return l ? { texto: r.texto, sub: `${l.t}${l.d ? " · " + l.d : ""}`, acciones: l.a } : r; }
   if (CTX.si && SI.test(n)) { const f = CTX.si; suelta(); return f(); }
   if (!CTX.espera && CTX.toque && (SI.test(n) || /^(mandalo|mandaselo|envialo|enviaselo|abrelo|abre whatsapp|registralo|copialo)$/.test(n))) { const f = CTX.toque; CTX.toque = null; return f(); }

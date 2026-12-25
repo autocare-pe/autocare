@@ -93,8 +93,14 @@ const TEMAS = [
     S("Estandariza", "Cada servicio tiene sus pasos: así el ayudante lo hace igual que tú. Revisa en el Tablero «Calidad a la primera» y «Servicios dentro del tiempo estándar».")] },
   { id: "datos", t: "Tus datos y respaldos", i: "database-backup", c: [
     S("Dónde están", "Todo vive en tu hoja de Google «AUTOCARE»; las fotos, en tu Drive (carpeta AUTOCARE). Puedes abrir la hoja desde Configuración → Mi cuenta."),
-    S("Respaldo", "Activa el resumen del lunes: guarda una copia en tu Drive cada semana. También puedes descargar un respaldo en Mi cuenta."),
+    S("Respaldo", "Configuración → Seguridad te dice de cuándo es la última copia y con «Copiar ya» sacas otra en el momento. Van a tu Drive, a AUTOCARE → Respaldos. También puedes descargar una en Mi cuenta."),
     S("Sin señal", "La app guarda en tu celular y envía todo cuando vuelve la señal. El punto de arriba se pone verde cuando todo está guardado.")] },
+  { id: "seguridad", t: "Cuidar tu app y tus cuentas", i: "shield-check", c: [
+    S("Quién tiene la app abierta", "Configuración → Seguridad muestra cada celular y laptop donde entraron. Si no reconoces uno, toca «Cerrar» y cambia tu clave en Mi cuenta."),
+    S("Bloqueo con huella o rostro", "En la misma pantalla enciende «Pedirme la huella para abrir la app». Va en cada equipo por separado, y tú eliges cuánto espera para volver a pedirla: de 1 minuto a 1 hora."),
+    S("Si pierdes el celular o te lo roban", "Entra a la app desde otro equipo → Seguridad → toca ese celular → «Se perdió o me lo robaron». Apenas tenga internet, se cierra y borra lo que tenía guardado. Después cambia tu clave, bloquéalo desde «Buscar» (iPhone) o «Encontrar mi dispositivo» (Android) y llama a tu operador y a tu banco."),
+    S("Los dos pasos en tus cuentas", "Es lo que más protege el negocio. Empieza por el Google de AUTOCARE: con ese correo se recupera todo lo demás. Sigue con Instagram y Facebook, WhatsApp Business, Cloudflare y GitHub. Marca cada una en Seguridad, así los dos saben cuál falta."),
+    S("Nadie te pide tu clave", "Google, WhatsApp, Instagram y tu banco no te escriben para pedirte una clave o un código. Si alguien te apura para que se lo des, es un engaño: cierra el mensaje y entra tú a la página de siempre.")] },
   { id: "tarjeta", t: "Cómo entra el cliente a su tarjeta", i: "qr-code", c: [
     S("Al entregar el auto", "En la orden, en «Listo», toca «Darle su tarjeta»: aparece su QR en tu pantalla y lo escanea con la cámara, como cuando paga con Yape. Se abre su tarjeta con sus sellos, sus fotos de antes y después y el botón para separar su próxima hora."),
     S("Por WhatsApp o enlace", "En la misma hoja: «Enviarle su tarjeta por WhatsApp» (mensaje listo) o «Copiar su enlace». También sale en los mensajes de «Tu auto está listo» y en los recordatorios."),

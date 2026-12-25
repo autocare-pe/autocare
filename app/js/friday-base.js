@@ -39,7 +39,8 @@ export function gusto(k, v) {
 // Cercana, con humor ligero y trato de jefe o jefa: quien usa la app manda y FRIDAY ayuda. Primero va el dato y después
 // la gracia, para que el chiste nunca tape lo que se pidió (Nielsen: hablar el idioma del usuario, sin estorbar).
 // Las frases cambian cada vez, para que no suene a máquina.
-export const uno = l => l[Math.floor(Math.random() * l.length)];
+let dicho = "";   // para no repetir dos veces seguidas la misma frase
+export const uno = l => { const q = l.length > 1 ? l.filter(x => x !== dicho) : l; return (dicho = q[Math.floor(Math.random() * q.length)]); };
 /** «jefe» o «jefa»: lo que tenga el usuario en «trato» o, si no hay, por su primer nombre. */
 export function trato(u) {
   if (!u && gustos().trato) return gustos().trato;
@@ -172,6 +173,7 @@ const LUGARES = [
   { r: "piloto", n: "Piloto automático", d: "Dirección", k: "piloto automatico automatizacion automatizaciones telegram whatsapp avisos recordatorios recordar bot mensajes resena resenas confirmar citas volver clientes siri dictar tareas" },
   { r: "config/integraciones", n: "Avisos y redes", d: "Configuración", k: "telegram avisos aviso notificaciones bot instagram facebook meta conectar resumen noche tareas automaticas" },
   { r: "config/cuenta", n: "Mi cuenta", d: "Configuración", k: "clave contrasena password tema claro oscuro apariencia movimiento animacion secciones etapas respaldo copia cerrar sesion salir" },
+  { r: "config/seguridad", n: "Seguridad", d: "Configuración", k: "seguridad huella rostro candado bloqueo bloquear equipos abiertos conectados sesiones robo robaron celular respaldo respaldos copia copias verificacion hackear proteger" },
   { r: "finanzas/caja", n: "Caja del día", d: "Finanzas", k: "caja cierre cerrar efectivo arqueo cuadre dia" },
   { r: "finanzas/cobrar", n: "Por cobrar", d: "Finanzas", k: "por cobrar deben debe deuda pendiente fiado saldo" },
   { r: "finanzas/verificar", n: "Cobros por verificar", d: "Finanzas", k: "verificar verificacion confirmar yape llego captura" },
