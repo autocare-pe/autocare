@@ -34,7 +34,8 @@ function revisarCarpeta(dir) {
   // 1. Nada privado: plan con datos, código del servidor, respaldos, Excel, calendarios, notas u ocultos
   const PROHIBIDOS = [/\.gs$/i, /\.json$/i, /\.zip$/i, /\.xlsx?$/i, /\.csv$/i, /\.ics$/i, /\.txt$/i, /\.md$/i, /\.ya?ml$/i,
     /\.env/i, /\.pem$/i, /\.key$/i, /(^|\/)\./, /respaldo/i, /servidor/i, /subir-a-cloudflare/i, /node_modules/i];
-  const privados = todos.filter(f => PROHIBIDOS.some(r => r.test(f)));
+  const PERMITIDOS = new Set(["robots.txt"]);   // el único .txt que sí va: le dice a Google qué leer
+  const privados = todos.filter(f => !PERMITIDOS.has(f) && PROHIBIDOS.some(r => r.test(f)));
   if (privados.length) falla(`No van en la web (privados o de trabajo): ${privados.join(", ")}`);
   else ok("Ningún archivo privado: ni plan con datos, ni código del servidor, ni respaldos, ni ocultos");
 

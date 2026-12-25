@@ -28,6 +28,19 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | Avisos | Telegram | Tareas, citas y recordatorios |
 | Código | GitHub (aquí) | Historial de cambios y publicación automática |
 
+## Dónde está cada cosa de la web
+
+| Archivo | Qué hace |
+|---|---|
+| `config.js` | Número de WhatsApp, día de descanso, fechas cerradas (`CERRADO`) y horario que ofrece la web |
+| `index.html` | La página y la reserva en 3 pasos. Los precios y los paquetes salen de la app |
+| `assets/diseno.css` y `assets/diseno.js` | Cómo se ve y lo que se mueve: el jalador del antes y después, los títulos, la hoja de reserva |
+| `assets/tarjeta.css` y `assets/tarjeta.js` | La tarjeta de regalo: espuma, sellos y dorso con el premio. La usan la web y `cliente.html` |
+| `cliente.html` | Mis recompensas: la tarjeta de sellos y el historial de cada cliente |
+| `enlaces.html` | La página de enlaces para Instagram, TikTok y los QR |
+
+Al cambiar un archivo de `assets/`, sube el número `?v=` donde se carga (y la constante `V` de `diseno.js`): así los celulares bajan el nuevo.
+
 ## Qué NO va aquí
 
 - Claves, llaves o tokens. La llave de Cloudflare está guardada en Settings › Secrets and variables › Actions (nombre CLOUDFLARE), y nadie la ve.

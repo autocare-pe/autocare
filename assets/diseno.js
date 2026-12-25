@@ -1,7 +1,8 @@
-// AUTOCARE · web pública · diseño v7 · lo que se mueve (diseno.js)
-// Se carga después del código de la reserva y no lo toca. Si este archivo falla, la web y la reserva funcionan igual.
-// · Un solo momento automático: la historia de la portada (antes, lavado, después). Lo demás responde a lo que hace la persona
-//   (Val Head, Designing Interface Animation).
+// AUTOCARE · web pública · diseño v13 · lo que se mueve (diseno.js)
+// Se carga después del código de la reserva y no lo toca. Si este archivo falla, la web y la reserva funcionan igual: lo que
+// empieza escondido lo esconde este archivo, nunca la hoja de estilos.
+// · La idea es una sola: aquí el movimiento limpia. El jalador destapa las fotos y los títulos, la tarjeta se lava con el dedo.
+// · Se mueve solo la historia de la portada; lo demás responde a lo que hace la persona (Val Head, Designing Interface Animation).
 // · Videos solo a la vista, después de que la página cargó, y nunca con ahorro de datos: de 1 a 3 s de carga, el rebote
 //   sube 32 % (Google/SOASTA, 2017). Un botón los pausa (WCAG 2.2, 2.2.2) y se respeta «reducir movimiento».
 
@@ -21,6 +22,9 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
+const V = "13";   // versión de los archivos que se bajan después (tarjeta.js y tarjeta.css)
+const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 function ver(el, fn, umbral = .2) {
   if (!el) return;
   if (!("IntersectionObserver" in window)) { fn(); return; }
@@ -87,58 +91,83 @@ function barra() {
   if (cta && b && "IntersectionObserver" in window) new IntersectionObserver(es => b.classList.toggle("escondida", es[0].isIntersecting)).observe(cta);
 }
 
-// ================================================================== 2 · ANTES Y DESPUÉS: un botón y la foto cambia
+// ================================================================== 2 · ANTES Y DESPUÉS: el jalador destapa la foto limpia
+// Sucio y limpio a la vez, en la misma foto: se compara de un vistazo. Se arrastra con el dedo, y los botones hacen lo mismo sin
+// arrastrar (WCAG 2.2, 2.5.7).
 function antesDespues() {
   const marco = $("#ad-marco"), minis = $("#ad-minis"); if (!marco || !minis) return;
-  const et = $("#ad-et"), tog = $$(".ad-tog button", marco);
-  let tocado = false, txt = { antes: "Antes", despues: "Después" };
-  const fijar = estado => {
-    marco.dataset.estado = estado;
-    tog.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === estado)));
-    et.textContent = txt[estado];
+  const et = $("#ad-et"), tog = $$(".ad-tog button", marco), la = $(".ad-l-a", marco), ld = $(".ad-l-d", marco);
+  let tocado = false, txt = { antes: "Antes", despues: "Después" }, x = 50, raf = 0, turno = 0;   // x: dónde va el jalador (100, todo sucio; 0, todo limpio)
+  const poner = v => {
+    x = Math.max(0, Math.min(100, v)); marco.style.setProperty("--x", x.toFixed(2) + "%");
+    const e = x > 50 ? "antes" : "despues"; if (marco.dataset.estado === e) return;
+    marco.dataset.estado = e; tog.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === e)));
   };
+  const mover = (a, ms) => new Promise(ok => {
+    cancelAnimationFrame(raf); if (reduce.matches) { poner(a); return ok(); }
+    const de = x, t0 = performance.now(); marco.classList.add("mueve");
+    const paso = t => { const u = Math.max(0, Math.min(1, (t - t0) / ms)); poner(de + (a - de) * suave(u)); if (u < 1) raf = requestAnimationFrame(paso); else { marco.classList.remove("mueve"); ok(); } };
+    raf = requestAnimationFrame(paso);
+  });
+  const toque = () => { tocado = true; turno++; };
+  const ir = e => { mover(e === "antes" ? 100 : 0, 820); et.textContent = txt[e]; };
+  // sucia, pasa el jalador, limpia, y se queda a la mitad para comparar
+  async function pasada(antes) {
+    const n = ++turno, sigo = () => n === turno; if (reduce.matches) { poner(50); return; }
+    poner(100); await pausa(antes); if (!sigo()) return;
+    await mover(0, 1300); if (!sigo()) return; await pausa(900); if (!sigo()) return; mover(50, 760);
+  }
   // cada par dice lo que muestra: el aro se fotografió con espuma, así que dice «Con espuma», no «Antes»
-  const rotular = b => { txt = { antes: b.dataset.ea || "Antes", despues: b.dataset.ed || "Después" }; tog.forEach(x => { x.textContent = txt[x.dataset.v]; }); };
+  const rotular = b => { txt = { antes: b.dataset.ea || "Antes", despues: b.dataset.ed || "Después" }; tog.forEach(z => { z.textContent = txt[z.dataset.v]; }); if (la) la.textContent = txt.antes; if (ld) ld.textContent = txt.despues; };
   const primero = $("button[aria-pressed=true]", minis); if (primero) rotular(primero);
-  tog.forEach(b => b.addEventListener("click", e => { e.stopPropagation(); tocado = true; fijar(b.dataset.v); }));
-  marco.addEventListener("click", e => { if (e.target.closest(".ad-tog")) return; tocado = true; fijar(marco.dataset.estado === "antes" ? "despues" : "antes"); });
-  // deslizar de lado también cambia (hacia la izquierda: después)
-  let x0 = null, y0 = 0;
-  marco.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; });
-  marco.addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { tocado = true; fijar(dx < 0 ? "despues" : "antes"); e.preventDefault(); } });
-  const juego = (k, op = {}) => {
-    const src = (lado, w, ext) => `${M}${k}-${lado}-${w}.${ext}`;
-    const pon = (pic, lado) => {
-      const s = $("source", pic), img = $("img", pic);
-      if (op.antes) { if (s) s.remove(); img.removeAttribute("srcset"); img.src = lado === "antes" ? op.antes : op.despues; return; }
-      if (s) s.srcset = `${src(lado, 720, "avif")} 720w, ${src(lado, 1080, "avif")} 1080w, ${src(lado, 1440, "avif")} 1440w`;
-      img.srcset = `${src(lado, 720, "webp")} 720w, ${src(lado, 1080, "webp")} 1080w, ${src(lado, 1440, "webp")} 1440w`; img.src = src(lado, 720, "webp");
-    };
-    return { pon };
+  tog.forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toque(); ir(b.dataset.v); }));
+
+  let id = null, x0 = 0, y0 = 0, lleva = false, meta = 50, fin = 0;
+  const enX = e => { const r = marco.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+  const sigue = () => { if (!lleva) return; poner(x + (meta - x) * .4); raf = requestAnimationFrame(sigue); };
+  marco.addEventListener("pointerdown", e => { if (e.button || e.target.closest(".ad-tog")) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; lleva = false; });
+  marco.addEventListener("pointermove", e => {
+    if (e.pointerId !== id) return; meta = enX(e);
+    if (lleva) return;
+    const dx = Math.abs(e.clientX - x0); if (dx < 6 || dx < Math.abs(e.clientY - y0)) return;
+    lleva = true; toque(); cancelAnimationFrame(raf); marco.classList.add("mueve", "mano"); try { marco.setPointerCapture(id); } catch (z) { } sigue();
+  });
+  const soltar = e => {
+    if (e.pointerId !== id) return; id = null; if (!lleva) return;
+    lleva = false; fin = Date.now(); marco.classList.remove("mueve", "mano"); const m = Math.max(0, Math.min(100, meta)); mover(m < 9 ? 0 : m > 91 ? 100 : m, 180);
+  };
+  marco.addEventListener("pointerup", soltar); marco.addEventListener("pointercancel", soltar);
+  marco.addEventListener("dragstart", e => e.preventDefault());
+  marco.addEventListener("click", e => { if (e.target.closest(".ad-tog") || Date.now() - fin < 350) return; toque(); ir(x > 50 ? "despues" : "antes"); });
+
+  const src = (k, lado, w, ext) => `${M}${k}-${lado}-${w}.${ext}`;
+  const pon = (pic, lado, k, op) => {
+    const s = $("source", pic), img = $("img", pic);
+    if (op.antes) { if (s) s.remove(); img.removeAttribute("srcset"); img.src = lado === "antes" ? op.antes : op.despues; return; }
+    if (s) s.srcset = `${src(k, lado, 720, "avif")} 720w, ${src(k, lado, 1080, "avif")} 1080w, ${src(k, lado, 1440, "avif")} 1440w`;
+    img.srcset = `${src(k, lado, 720, "webp")} 720w, ${src(k, lado, 1080, "webp")} 1080w, ${src(k, lado, 1440, "webp")} 1440w`; img.src = src(k, lado, 720, "webp");
   };
   minis.addEventListener("click", e => {
     const b = e.target.closest("button[data-k]"); if (!b || b.getAttribute("aria-pressed") === "true") return;
-    $$("button", minis).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    const op = b.dataset.antes ? { antes: b.dataset.antes, despues: b.dataset.despues } : {};
-    const precarga = op.antes ? [op.antes, op.despues] : ["antes", "despues"].map(l => `${M}${b.dataset.k}-${l}-720.webp`);
-    marco.classList.add("cambia");
+    $$("button", minis).forEach(z => z.setAttribute("aria-pressed", String(z === b))); toque();
+    const op = b.dataset.antes ? { antes: b.dataset.antes, despues: b.dataset.despues } : {}, pa = $(".ad-antes", marco), pd = $(".ad-despues", marco);
+    const precarga = op.antes ? [op.antes, op.despues] : ["antes", "despues"].map(l => src(b.dataset.k, l, 720, "webp"));
     Promise.all(precarga.map(s => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = s; }))).then(() => {
-      const j = juego(b.dataset.k, op);
-      j.pon($(".ad-antes", marco), "antes"); j.pon($(".ad-despues", marco), "despues");
-      $(".ad-antes img", marco).alt = b.dataset.xa || `${b.dataset.n}, antes del servicio`; $(".ad-despues img", marco).alt = b.dataset.xd || `${b.dataset.n}, después del servicio`;
-      rotular(b);
-      $("#ad-nombre").textContent = b.dataset.n; $("#ad-auto").textContent = b.dataset.a || "";
-      fijar("antes"); requestAnimationFrame(() => requestAnimationFrame(() => marco.classList.remove("cambia")));
+      if (b.getAttribute("aria-pressed") !== "true") return;   // ya tocó otra
+      pon(pa, "antes", b.dataset.k, op); pon(pd, "despues", b.dataset.k, op);
+      $("img", pa).alt = b.dataset.xa || `${b.dataset.n}, antes del servicio`; $("img", pd).alt = b.dataset.xd || `${b.dataset.n}, después del servicio`;
+      rotular(b); $("#ad-nombre").textContent = b.dataset.n; $("#ad-auto").textContent = b.dataset.a || "";
+      if (!reduce.matches && marco.animate) marco.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+      pasada(420);
     });
   });
-  // la primera vez que se ve, la foto pasa sola al «después»: así se entiende qué hace el botón
-  ver(marco, () => setTimeout(() => { if (!tocado) fijar("despues"); }, 1100), .6);
+  // la primera vez que se ve, el jalador pasa solo: así se entiende qué hace
+  if (!reduce.matches) { poner(100); ver(marco, () => { if (!tocado) pasada(450); }, .5); }
   // fotos de antes y después subidas en la app (Configuración › Mi web): se suman a la fila
   const app = () => {
     const P = window.ACWEB && window.ACWEB.P; if (!P || minis.dataset.app) return;
     const gal = (P.galeria || []).filter(g => g && g.antes && g.despues).slice(0, 4); if (!gal.length) return;
-    minis.dataset.app = "1";
-    if (gal.length + 4 > 4) minis.classList.add("muchas");
+    minis.dataset.app = "1"; minis.classList.add("muchas");
     minis.insertAdjacentHTML("beforeend", gal.map((g, i) => {
       const n = esc(g.txt || `Trabajo ${i + 1}`);
       return `<button type="button" aria-pressed="false" data-k="app${i}" data-antes="${esc(g.antes)}" data-despues="${esc(g.despues)}" data-n="${n}" data-a=""><img src="${esc(g.despues)}" alt="" width="80" height="100" loading="lazy"><span>${n}</span></button>`;
@@ -150,29 +179,27 @@ function antesDespues() {
 // ================================================================== 3 · PRECIOS: las cifras ruedan al cambiar el tamaño
 const previos = new Map();
 function odometro(el, texto, previo) {
-  if (!el || reduce.matches || !previo || previo === texto || previo.length !== texto.length) return;
-  const nuevos = [], viejos = [];
-  const html = [...texto].map((c, i) => {
-    if (!/\d/.test(c)) return `<span>${c === " " ? "&nbsp;" : esc(c)}</span>`;
-    nuevos.push(c); viejos.push(/\d/.test(previo[i]) ? previo[i] : c);
-    return `<span class="od-c"><span class="od-t">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>`;
-  }).join("");
-  el.setAttribute("aria-label", texto);
-  el.innerHTML = `<span class="od" aria-hidden="true">${html}</span>`;
+  if (!el || reduce.matches || !previo || previo === texto) return;
+  const dig = t => (t.match(/\d/g) || []), nue = dig(texto), vie = dig(previo); if (!nue.length || !vie.length) return;
+  while (vie.length < nue.length) vie.unshift("0"); while (vie.length > nue.length) vie.shift();   // de S/ 70 a S/ 105: el 1 entra rodando desde el 0
+  const html = [...texto].map(c => /\d/.test(c) ? `<span class="od-c"><span class="od-t">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>` : `<span>${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+  el.innerHTML = `<span class="vh">${esc(texto)}</span><span class="od" aria-hidden="true">${html}</span>`;
   const tiras = $$(".od-t", el);
-  tiras.forEach((t, j) => t.style.setProperty("--n", viejos[j]));
-  requestAnimationFrame(() => requestAnimationFrame(() => tiras.forEach((t, j) => t.style.setProperty("--n", nuevos[j]))));
+  tiras.forEach((t, j) => { t.style.setProperty("--n", vie[j]); t.style.transitionDelay = j * 45 + "ms"; });
+  requestAnimationFrame(() => requestAnimationFrame(() => tiras.forEach((t, j) => t.style.setProperty("--n", nue[j]))));
 }
 function cifras() {
   ["#lista-paquetes", "#r-paquetes"].forEach(sel => {
     const caja = $(sel); if (!caja) return;
     const mirar = () => $$(".precio[data-precio]", caja).forEach(el => {
+      if (el.querySelector(".od")) return;
       const k = sel + el.dataset.precio, t = el.textContent.trim(), antes = previos.get(k);
       if (antes && antes !== t) odometro(el, t, antes);
       previos.set(k, t);
     });
     mirar(); new MutationObserver(mirar).observe(caja, { childList: true });
   });
+  document.addEventListener("ac:total", e => { const { el, antes, ahora } = e.detail; odometro(el, ahora, antes); });
 }
 
 // ================================================================== 4 · ASÍ TRABAJAMOS: videos cortos que se mueven a la vista
@@ -215,8 +242,96 @@ function proceso() {
   botonPausa();
 }
 
+// ================================================================== 5 · LA TARJETA DE REGALO
+// El regalo de la cabecera se abre y sale la tarjeta (tarjeta.js). Quien ya tiene la suya entra directo a sus sellos, y el ícono le
+// dice cuántos lleva. Si algo falla, el enlace de siempre: cliente.html.
+let modTarjeta = null;
+function pedirTarjeta() {
+  if (modTarjeta) return modTarjeta;
+  const css = new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/tarjeta.css?v=" + V; l.onload = l.onerror = ok; document.head.appendChild(l); });
+  modTarjeta = Promise.all([import("./tarjeta.js?v=" + V), css]).then(r => r[0]); modTarjeta.catch(() => { modTarjeta = null; });
+  return modTarjeta;
+}
+const fidelidad = () => { const P = window.ACWEB && window.ACWEB.P; return (P && P.fidelidad) || {}; };
+function regalo() {
+  const a = $("#mi-tarjeta"), mini = $("#mini-tj"), n = $("#mt-n"); if (!a) return;
+  const llave = leer("autocare_tarjeta");
+  if (llave && n) {   // ya es cliente: cuántos sellos lleva, de lo último que vio
+    try { const f = JSON.parse(leer("ac_p_" + llave.slice(0, 12)) || "null").v.fidelidad; if (f && f.activo && f.actuales >= 0) { n.textContent = f.disponibles ? f.disponibles : `${f.actuales}/${f.cada}`; n.classList.toggle("lista", !!f.disponibles); n.classList.remove("oculto"); a.setAttribute("aria-label", f.disponibles ? "Mis recompensas: tienes un regalo" : `Mis recompensas: ${f.actuales} de ${f.cada} sellos`); } } catch (e) { }
+  }
+  if (mini) {
+    const pintar = () => { const F = fidelidad(), cada = Math.min(12, Number(F.cada) || 8), van = Number(F.regalo) || 2; $("#mini-s").innerHTML = Array.from({ length: cada }, (_, i) => `<i class="${i < van ? "si" : i === cada - 1 ? "meta" : ""}" style="--k:${i}">${i === cada - 1 ? '<svg viewBox="0 0 24 24"><path d="M4 11h16v8.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19.500zM3 7h18v3H3z" fill="#D0FF14"/><path d="M12 7v14M12 7C11 4 7.500 2.500 6.500 4.500S9 7 12 7zm0 0c1-3 4.500-4.500 5.500-2.500S15 7 12 7z" fill="none" stroke="#0A0A0A" stroke-width="1.300"/></svg>' : ""}</i>`).join(""); mini.classList.toggle("oculto", F.activo === false); };
+    pintar(); document.addEventListener("ac:datos", pintar); ver(mini, () => mini.classList.add("ya"), .6);
+  }
+  const abrir = async (e, origen) => {
+    if (llave) { if (origen !== a) location.href = a.href; return; }         // ya tiene su tarjeta: va a verla
+    if (e.metaKey || e.ctrlKey || e.shiftKey || fidelidad().activo === false) { if (origen !== a) location.href = a.href; return; }
+    e.preventDefault(); if (document.querySelector("dialog[open]")) return;
+    origen.classList.add("abre");
+    try {
+      const F = fidelidad(), [m] = await Promise.all([pedirTarjeta(), pausa(reduce.matches ? 0 : 300)]);
+      const wa = $("#wa-cierre"), num = wa && !wa.classList.contains("oculto") ? (wa.href.match(/wa\.me\/(\d+)/) || [])[1] : "";
+      m.abrirRegalo({ origen, datos: F, tarjeta: a.getAttribute("href"), regalar: num ? `https://wa.me/${num}?text=${encodeURIComponent("Hola, quiero regalar un lavado. ¿Cómo hacemos?")}` : "",
+        alReservar: () => { const b = $("#cta-heroe"); if (b) b.click(); } });
+    } catch (x) { origen.classList.remove("abre"); location.href = a.href; }
+  };
+  a.addEventListener("click", e => abrir(e, a)); if (mini) mini.addEventListener("click", e => abrir(e, mini));
+  // se baja cuando la página ya cargó (con ahorro de datos, recién al tocar)
+  if (!ahorro && !llave) cargado.then(() => setTimeout(() => pedirTarjeta().then(m => m.prepararEspuma()).catch(() => { }), 2500));
+  // la reserva hecha: su tarjeta, con los sellos que ganará, y una salpicadura desde el visto
+  document.addEventListener("ac:reservado", async e => {
+    const caja = $("#listo-tj"), F = e.detail.F || {};
+    try {
+      const m = await pedirTarjeta(), ok = $("#r-listo .ok-ani");
+      if (ok) { const r = ok.getBoundingClientRect(), c = $("#r-listo").getBoundingClientRect(); $("#r-listo").style.position = "relative"; setTimeout(() => m.salpicar($("#r-listo"), r.left - c.left + r.width / 2, r.top - c.top + r.height / 2, 34, 1.3), 260); }
+      if (caja) { caja.innerHTML = m.tarjetaHtml({ nombre: e.detail.nombre || "", actuales: Number(F.regalo) || 2, cada: F.cada, premio: F.premio }); const v = m.vivirTarjeta(caja, {}); setTimeout(() => v && v.empezar(), reduce.matches ? 0 : 750); }
+    } catch (x) { if (caja) caja.remove(); }
+  });
+}
+
+// ================================================================== 6 · TÍTULOS, FILAS Y PASOS: entran una vez, al verse
+function titulos() {
+  if (reduce.matches || !("IntersectionObserver" in window)) return;
+  $$(".seccion h2, .cierre-t").forEach(t => {   // el jalador los destapa
+    const s = document.createElement("span"); s.className = "jt"; s.append(...t.childNodes); t.append(s); t.classList.add("jala");
+    ver(t, () => t.classList.add("ya"), .4);
+  });
+}
+function entradas() {
+  if (reduce.matches || !("IntersectionObserver" in window)) return;
+  const entra = (el, ms, umbral, listo = () => true) => {
+    if (!el) return; el.classList.add("espera");
+    const ya = () => { el.classList.remove("espera"); el.classList.add("entra"); setTimeout(() => el.classList.remove("entra"), ms); };
+    ver(el, () => { if (listo()) ya(); else { el.classList.remove("espera"); document.addEventListener("ac:datos", () => requestAnimationFrame(ya), { once: true }); } }, umbral);
+  };
+  const lista = $("#lista-paquetes"); entra(lista, 1700, .1, () => !!$(".fila", lista));
+  entra($("#reels"), 1300, .15);
+  const pr = $(".promesas"); if (pr) { $$("svg > *", pr).forEach(x => x.setAttribute("pathLength", "1")); pr.classList.add("dibuja"); $$("li", pr).forEach((li, i) => { li.style.setProperty("--k", i); ver(li, () => li.classList.add("ya"), .5); }); }
+}
+
+// ================================================================== 7 · LA HOJA DE RESERVA: se baja con el dedo y responde al elegir
+function hojaGestos() {
+  const hoja = $("#reserva"), cab = hoja && $(".hoja-cab", hoja); if (!cab) return;
+  let id = null, y0 = 0, t0 = 0, dy = 0;
+  cab.addEventListener("pointerdown", e => { if (innerWidth >= 980 || e.button || e.target.closest("button")) return; id = e.pointerId; y0 = e.clientY; t0 = performance.now(); dy = 0; hoja.classList.add("tira"); try { cab.setPointerCapture(id); } catch (x) { } });
+  cab.addEventListener("pointermove", e => { if (e.pointerId !== id) return; dy = Math.max(0, e.clientY - y0); hoja.style.transform = dy ? `translateY(${dy}px)` : ""; });
+  const fin = e => {
+    if (e.pointerId !== id) return; id = null; hoja.classList.remove("tira");
+    if (e.type === "pointerup" && (dy > 150 || (dy > 45 && dy / Math.max(1, performance.now() - t0) > .55))) { hoja.style.transform = "translateY(100%)"; setTimeout(() => { $("#h-cerrar").click(); setTimeout(() => { hoja.style.transform = ""; }, 420); }, reduce.matches ? 0 : 200); }
+    else hoja.style.transform = "";
+  };
+  cab.addEventListener("pointerup", fin); cab.addEventListener("pointercancel", fin);
+  // un golpecito en lo que se acaba de tocar (la lista se vuelve a pintar, por eso se busca de nuevo)
+  hoja.addEventListener("click", e => {
+    const b = e.target.closest("[data-s], [data-t]"); if (!b || reduce.matches) return;
+    const zona = b.closest(".combo-l, .opciones, .chips"), sel = b.dataset.s ? `[data-s="${CSS.escape(b.dataset.s)}"]` : `[data-t="${CSS.escape(b.dataset.t)}"]`; if (!zona) return;
+    const donde = zona.classList.contains("combo-l") ? "#combo-l " : zona.classList.contains("opciones") ? "#r-paquetes " : "";
+    requestAnimationFrame(() => $$(donde + sel, hoja).forEach(x => x.classList.add("golpecito")));
+  });
+}
+
 // ================================================================== arranque
 function iniciar() {
-  [portada, barra, antesDespues, cifras, proceso].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
+  [portada, barra, antesDespues, cifras, proceso, regalo, titulos, entradas, hojaGestos].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

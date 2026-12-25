@@ -1,0 +1,5 @@
+# AUTOCARE · la web pública se puede leer completa; la app y la página del cliente ya piden no salir en Google (noindex)
+User-agent: *
+Allow: /
+
+Sitemap: https://autocare-pe.pages.dev/sitemap.xml
