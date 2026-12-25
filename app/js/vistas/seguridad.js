@@ -5,7 +5,7 @@ import { api, aparato } from "../api.js";
 import { ir } from "../app.js";
 import * as C from "../candado.js";
 import { Boton, BotonAccion, Interruptor, Segmentos, Bloque, Fila, AvisoLinea, Icono, Insignia, menu, confirmar, aviso } from "../ui.js";
-import { fechaHora, hoy, isoDe, horaDe } from "../util.js";
+import { fechaHora, hoy, isoDe, horaDe, descargar, relativa } from "../util.js";
 
 const hace = ms => { if (!ms) return "sin fecha"; const m = Math.round((Date.now() - ms) / 60000); return m < 3 ? "ahora" : m < 60 ? `hace ${m} min` : m < 600 ? `hace ${Math.round(m / 60)} h` : isoDe(ms) === hoy() ? "hoy a las " + horaDe(ms) : m < 2880 ? "ayer" : `hace ${Math.round(m / 1440)} días`; };
 const esCelular = t => /iphone|android|ipad|sm-|moto|redmi|poco|xiaomi|galaxy|app instalada/i.test(t) && !/mac|windows/i.test(t);
@@ -34,6 +34,9 @@ export function Seguridad() {
     if (!v) { C.desactivar(); aviso("Bloqueo apagado en este equipo."); return; }
     try { await C.activar(); aviso("Listo: este equipo ya te pide la huella."); } catch (e) { aviso(e && e.name === "NotAllowedError" ? "No se completó. Inténtalo otra vez y pon tu huella o tu rostro." : "Este navegador no pudo encenderlo.", { error: true }); }
   };
+  // Regla 3-2-1 de las copias: una fuera de donde viven los datos. Si se pierde la cuenta de Google, se van la hoja y las copias de Drive a la vez.
+  const bajada = (D.ajuste("seguridad", {}) || {}).bajada || "";
+  const bajar = async () => { const r = await api("respaldo", {}, { espera: 120000 }); descargar("autocare-respaldo-" + hoy() + ".json", JSON.stringify(r.respaldo)); D.fijarAjuste("seguridad", Object.assign({}, D.ajuste("seguridad", {}), { bajada: hoy() })); aviso("Copia descargada. Guárdala en tu laptop y no la mandes por WhatsApp: tiene los datos de tus clientes."); };
   const l = (s && s.sesiones) || [], otros = l.filter(x => !x.esta && x.mia).length;
   return html`<div class="columnas mitad">
     <div>
@@ -57,7 +60,8 @@ export function Seguridad() {
     <div>
       ${admin && html`<${Bloque} clase="seg" titulo="Copias de seguridad" sub="Una copia completa cada noche en tu Google Drive, solo si algo cambió.">
         <div class="grupo"><${Fila} icono="cloud" titulo=${s && s.respaldo ? (s.respaldo.ultimo ? "Última copia: " + hace(s.respaldo.ultimo) : "La primera sale esta noche") : viejo ? "Se enciende con la versión nueva del servidor" : "Revisando…"} multi sub="En tu Drive: AUTOCARE → Respaldos. Se guardan las últimas 30."
-          der=${s && s.respaldo && html`<${BotonAccion} chico accion=${async () => { await api("respaldoDrive", {}, { espera: 120000 }); await cargar(); aviso("Copia guardada en tu Drive."); }}>Copiar ya<//>`} /></div><//>`}
+          der=${s && s.respaldo && html`<${BotonAccion} chico accion=${async () => { await api("respaldoDrive", {}, { espera: 120000 }); await cargar(); aviso("Copia guardada en tu Drive."); }}>Copiar ya<//>`} />
+          <${Fila} icono="download" multi titulo=${bajada ? "Copia en tu laptop: " + relativa(bajada) : "Todavía no tienes una copia fuera de Google"} sub="Baja una al mes. Si perdieras tu cuenta de Google, las de Drive se irían con ella." der=${html`<${BotonAccion} chico tipo=${bajada ? "fantasma" : ""} accion=${bajar}>Bajar<//>`} /></div><//>`}
       <${Bloque} clase="seg" titulo="Tu clave" sub="Tres o cuatro palabras que solo tú juntarías. No la repitas en otro sitio."><${Boton} icono="shield-check" onClick=${() => ir("config/cuenta")}>Cambiar mi clave<//><//>
       ${admin && html`<${Bloque} clase="seg" titulo="Verificación en dos pasos" sub=${faltan ? `Lo que más protege tu negocio, y solo lo puedes hacer tú. ${faltan === 1 ? "Falta 1 cuenta." : "Faltan " + faltan + " cuentas."}` : "Todas tus cuentas están protegidas."}>
         <div class="grupo">${CUENTAS.map(c => html`<label class="fila compacta" style="cursor:pointer"><span class="cuerpo"><span class="t">${c.n}${c.k === "google" && !hechas.google ? html` <${Insignia} c="rojo">Empieza por esta<//>` : null}</span><span class="s multi">${c.d}${c.u && html` <a class="enlace" href=${c.u} target="_blank" rel="noopener" onClick=${e => e.stopPropagation()}>Abrir</a>`}</span></span>

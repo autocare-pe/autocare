@@ -133,6 +133,8 @@ export function loQueToca() {
   if (v("contenido") && D.tengoArea("marketing")) { const c = D.lista("contenido").filter(x => x.fecha === H && !["publicado"].includes(x.estado))[0]; if (c) pon({ k: "post:" + c.id, p: 50, i: "instagram", t: "Hoy toca publicar", d: c.titulo, a: [btnDecir("Ver qué publicar", "¿qué publico hoy?")] }); }
   if (v("productos")) { const l = N.stockBajo(); if (l.length) pon({ k: "stock:" + l.length, p: 45, i: "package", t: `${plural(l.length, "producto")} por acabarse`, d: l.slice(0, 3).map(x => x.nombre).join(", "), a: [btnDecir("Ver qué comprar", "¿qué falta comprar?")] }); }
   if (v("clientes")) { const l = Array.from(N.perfiles().values()).filter(p => p.seg === "toca").length; if (l) pon({ k: "volver:" + l, p: 42, i: "repeat", t: `A ${plural(l, "cliente")} ya ${l === 1 ? "le" : "les"} toca volver`, d: "Es la venta más fácil", a: [btnDecir("Escribirles", "¿a quién le toca volver?")] }); }
+  // una copia al mes fuera de Google, cuando ya hay datos que cuidar
+  if (D.esAdmin() && D.lista("clientes").length >= 5) { const b = (D.ajuste("seguridad", {}) || {}).bajada || ""; if (!b || b < sumarDias(H, -35)) pon({ k: "copia:" + H.slice(0, 7), p: 30, i: "shield-check", t: "Baja tu copia del mes", d: "Una fuera de Google, por si acaso", a: [btnIr("Abrir Seguridad", "config/seguridad", "shield-check")] }); }
   return out.sort((a, b) => b.p - a.p);
 }
 function queHago() {
