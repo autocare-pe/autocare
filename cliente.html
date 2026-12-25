@@ -237,7 +237,8 @@ async function girar(b, id) {
 }
 function errorCarga(e) {
   if (/no es válido|cambió/i.test(e.message)) { recordar(""); t = ""; return entrada("Este enlace ya no funciona (quizá lo cambiamos por tu seguridad). Pide el nuevo aquí abajo."); }
-  if ($(".esqueleto")) $("#app").innerHTML = `<div class="aviso rojo">${h(e.message)}</div><p style="margin-top:16px"><button class="btn" onclick="location.reload()">Intentar de nuevo</button></p>`;
+  if ($(".esqueleto")) $("#app").innerHTML = `<div class="aviso rojo">${h(e.message)}</div><p style="margin-top:16px"><button class="btn" id="otra-vez">Intentar de nuevo</button></p>`;
+  const otra = $("#otra-vez"); if (otra) otra.onclick = () => location.reload();
 }
 const vistos = {};
 async function cargar({ animar = true } = {}) {

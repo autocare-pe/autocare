@@ -2,25 +2,26 @@
 import { html, useState, useEffect } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
-import { api } from "../api.js";
+import { api, fijarEquipo } from "../api.js";
 import { ir, usarTitulo } from "../app.js";
 import { aplicarTema, aplicarMov } from "../main.js";
 import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b } from "../ui.js";
 import { soles, duracion, hoy, descargar, copiar, fechaHora, DIAS } from "../util.js";
 import { CATEGORIAS_SERVICIO, MODULOS, AREAS, PARTES, CALIDAD, estadoDe } from "../esquema.js";
 import { CampoFotos } from "../piezas.js";
+import { Seguridad } from "./seguridad.js";
 
 export default function Config({ ruta }) {
   D.useDatos();
   usarTitulo("Configuración");
   const admin = D.esAdmin(), cfg = D.puede("config", 2);
   const tabs = [cfg && { v: "negocio", n: "Negocio" }, cfg && { v: "servicios", n: "Servicios y precios" }, cfg && { v: "web", n: "Mi web" }, cfg && { v: "horario", n: "Horario y reservas" },
-    admin && { v: "usuarios", n: "Usuarios" }, admin && { v: "integraciones", n: "Avisos y redes" }, { v: "cuenta", n: "Mi cuenta" }].filter(Boolean);
+    admin && { v: "usuarios", n: "Usuarios" }, admin && { v: "integraciones", n: "Avisos y redes" }, { v: "seguridad", n: "Seguridad" }, { v: "cuenta", n: "Mi cuenta" }].filter(Boolean);
   const t = tabs.some(x => x.v === ruta.partes[0]) ? ruta.partes[0] : tabs[0].v;
   return html`<header class="pagina-cab"><div><h1>Configuración</h1><p>Lo que cambies aquí se guarda en tu hoja y lo usa tu web.</p></div></header>
     <${Pestanas} valor=${t} cambiar=${v => ir("config/" + v, true)} opciones=${tabs} />
     ${t === "negocio" && html`<${Negocio} />`}${t === "servicios" && html`<${Servicios} />`}${t === "web" && html`<${MiWeb} />`}${t === "horario" && html`<${Horario} />`}
-    ${t === "usuarios" && html`<${Usuarios} />`}${t === "integraciones" && html`<${Integraciones} />`}${t === "cuenta" && html`<${Cuenta} />`}`;
+    ${t === "usuarios" && html`<${Usuarios} />`}${t === "integraciones" && html`<${Integraciones} />`}${t === "seguridad" && html`<${Seguridad} />`}${t === "cuenta" && html`<${Cuenta} />`}`;
 }
 
 // ---------------------------------------------------------------- negocio y fidelidad
@@ -330,7 +331,7 @@ function Cuenta() {
   const cambiarSecc = v => { setSecc(v); try { localStorage.setItem("autocare.secciones", v); } catch (e) { } D.avisarCambio(); aviso(v === "todas" ? "Ahora ves todas las secciones en el menú." : "Menú por etapas: ves lo que toca ahora; lo demás está en «Ver todas las secciones»."); };
   const cambiarClave = async () => {
     if (f.nueva !== f.nueva2) throw new Error("Las dos claves nuevas no coinciden.");
-    await api("miClave", { actual: f.actual, nueva: f.nueva }); set({ actual: "", nueva: "", nueva2: "" }); aviso("Clave cambiada.");
+    const r = await api("miClave", { actual: f.actual, nueva: f.nueva }); if (r.equipo) fijarEquipo(r.equipo); set({ actual: "", nueva: "", nueva2: "" }); aviso("Clave cambiada. Se cerró tu sesión en los demás equipos.");
   };
   const salir = async () => {
     const p = D.hayPendientes();
@@ -346,10 +347,13 @@ function Cuenta() {
       <div class="separador"></div><h3>Cambiar mi clave</h3>
       <${Entrada} etiqueta="Clave actual" tipo="password" ...${b(f, set, "actual")} autocomplete="current-password" />
       <div class="rejilla"><${Entrada} etiqueta="Clave nueva" tipo="password" ...${b(f, set, "nueva")} autocomplete="new-password" /><${Entrada} etiqueta="Repite la nueva" tipo="password" ...${b(f, set, "nueva2")} autocomplete="new-password" /></div>
+      <p class="nota">Tres o cuatro palabras que solo tú juntarías. Más larga es más segura que más rara.</p>
       <${BotonAccion} accion=${cambiarClave}>Cambiar clave<//>
+      <div class="separador"></div>
+      <div class="btns"><${Boton} icono="shield-check" href="#/config/seguridad">Equipos conectados y bloqueo con huella<//></div>
     </div>
     <div class="panel form"><h3>Respaldo</h3>
-      <p class="tenue">Tus datos viven en tu hoja de Google. Si activas el resumen de los lunes, también se guarda un respaldo en tu Drive cada semana.</p>
+      <p class="tenue">Tus datos viven en tu hoja de Google, y cada noche se guarda una copia completa en tu Drive (lo ves en Seguridad).</p>
       ${D.esAdmin() && html`<${BotonAccion} icono="download" accion=${async () => { const r = await api("respaldo"); descargar("autocare-respaldo-" + hoy() + ".json", JSON.stringify(r.respaldo)); }}>Descargar respaldo completo<//>`}
       <${Boton} icono="download" onClick=${() => descargar("autocare-equipo-" + hoy() + ".json", JSON.stringify(D.copiaLocal()))}>Descargar copia de este equipo<//>
       ${(D.servidor() || {}).hoja && html`<${Boton} icono="external-link" href=${D.servidor().hoja}>Abrir mi hoja de Google<//>`}

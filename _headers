@@ -3,8 +3,18 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000
-  Permissions-Policy: geolocation=(), microphone=(self), camera=(self), payment=()
-  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), browsing-topics=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Ec7vFLZPFM5DCPNvtQMladhaGAnu1qj0i6FwlcXGT1k=' 'sha256-y1/QB6aW6W6hisqTvve4Bn5Z/VeZjiTYgt0F9aJM+yI=' 'sha256-N9v3EnPaUyp6HvI/g75KoK11mUw7quk1fPSwEhREnaU=' 'sha256-4zwkKyC9yS+3qEtV0+WnsSTst43AMyo8Z+IDaoNE4kY=' 'sha256-lJLfqsXbBiWX8X1/qTNOOSmoE7B9crOJ+C1crBLo5Gk=' 'sha256-mF0ZcIGPFLPAvppg74Ov2FobfE1r8uGMC048ibeUnKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
 
 /app/*
   X-Robots-Tag: noindex
+  ! X-Frame-Options
+  X-Frame-Options: DENY
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), microphone=(self), camera=(self), payment=(), usb=(), browsing-topics=()
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  Cross-Origin-Resource-Policy: same-origin
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-wRs90CRkIaaElcf56YyXAq0T0MQCt8NxzHeeBdNIQzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://*.cdninstagram.com https://*.fbcdn.net; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.met.no; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

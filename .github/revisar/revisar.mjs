@@ -139,21 +139,36 @@ function revisarCarpeta(dir) {
     const sw = readFileSync(join(dir, "app/sw.js"), "utf8");
     version = (sw.match(/VERSION\s*=\s*"([^"]+)"/) || [])[1] || "";
     if (version) ok(`Versión de la app: ${version}`); else falla("app/sw.js no dice la versión (VERSION)");
+    // la página dice su versión: así se da cuenta sola si quedó desfasada
+    const enPagina = (readFileSync(join(dir, "app/index.html"), "utf8").match(/data-version="([^"]+)"/) || [])[1] || "";
+    if (enPagina === version) ok("La página de la app y su copia sin señal tienen la misma versión"); else falla(`app/index.html dice ${enPagina || "nada"} en data-version y app/sw.js dice ${version}`);
     try {
       const lista = JSON.parse("[" + (sw.match(/ARCHIVOS\s*=\s*\[([\s\S]*?)\]/) || [])[1] + "]");
       const faltan = lista.filter(p => p !== "./" && !existsSync(resolve(dir, "app", p)));
       if (faltan.length) falla(`La app pide guardar archivos que no existen: ${faltan.join(", ")}`);
       else ok(`La app sin señal tiene sus ${lista.length} archivos`);
+      const sueltos = todos.filter(f => /^app\/js\/.*\.js$/.test(f) && !lista.includes(f.slice(4)));
+      if (sueltos.length) falla(`Archivos de la app que no se guardan para usarla sin señal: ${sueltos.join(", ")}`);
     } catch (e) { falla("No se pudo leer la lista de archivos de app/sw.js"); }
   }
 
-  // 9. Protecciones de seguridad del sitio
+  // 9. Nada de código dentro de los botones (onclick="…"): la política de seguridad lo bloquearía
+  const enLinea = [];
+  for (const f of todos.filter(f => /\.(html|js)$/.test(f) && !f.includes("vendor/"))) {
+    const t = readFileSync(join(dir, f), "utf8"), m = t.match(/<[a-z][^<>`]*\son(?:click|load|error|submit|change|input|focus|blur)\s*=\s*["'][^"'$]/i);
+    if (m) enLinea.push(`${f}: ${m[0].slice(0, 60)}`);
+  }
+  if (enLinea.length) falla(`Código dentro de una etiqueta (no va a funcionar): ${enLinea.join(" | ")}`); else ok("Ningún código suelto dentro de los botones");
+
+  // 10. Protecciones de seguridad del sitio
   if (todos.includes("_headers")) {
     const h = readFileSync(join(dir, "_headers"), "utf8");
     const faltan = ["X-Content-Type-Options", "X-Frame-Options", "Strict-Transport-Security", "Content-Security-Policy", "Referrer-Policy", "Permissions-Policy"]
       .filter(c => !new RegExp("^\\s*" + c + "\\s*:", "mi").test(h));
     if (faltan.length) falla(`_headers: faltan protecciones: ${faltan.join(", ")}`);
     else ok("Protecciones de seguridad del sitio completas");
+    if (/script-src[^;]*'unsafe-(inline|eval)'/i.test(h) || (h.match(/script-src 'self'/g) || []).length !== 2) falla("_headers: la política debe limitar los scripts en la web y en la app, sin permitir código suelto");
+    else ok("Solo corre código de este sitio, en la web y en la app");
     if (/\/app\/\*[\s\S]*?X-Robots-Tag:\s*noindex/i.test(h)) ok("La app de gestión no aparece en Google (noindex)");
     else falla("_headers: falta que /app/* no aparezca en Google (X-Robots-Tag: noindex)");
   }
@@ -194,6 +209,9 @@ async function revisarEnLinea(base, version) {
     const { r } = await traer("/app/");
     if (/noindex/i.test(r.headers.get("x-robots-tag") || "")) ok("La app de gestión sigue fuera de Google");
     else falla("La app de gestión no tiene noindex en línea");
+    // en la app rige su propia política, no la suma de las dos (se bloquearían entre sí)
+    const csp = r.headers.get("content-security-policy") || "";
+    if (/api\.met\.no/.test(csp) && (csp.match(/default-src/g) || []).length === 1) ok("La app tiene su propia política de seguridad"); else falla("La política de seguridad de la app no llegó bien en línea");
   } catch (e) { falla("La app no respondió"); }
 
   // 4. Lo de trabajo nunca queda en línea (si no existe, Cloudflare devuelve la portada)

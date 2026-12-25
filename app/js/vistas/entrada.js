@@ -1,7 +1,7 @@
 // AUTOCARE · conectar el servidor, crear el administrador, entrar y recuperar la clave
 import { html, useState, useEffect } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
-import { api, urlServidor, fijarServidor, urlValida } from "../api.js";
+import { api, urlServidor, fijarServidor, urlValida, aparato, equipoConocido } from "../api.js";
 import { Logo, Boton, Entrada as Campo, Interruptor, AvisoLinea, Capas, useFicha, b } from "../ui.js";
 
 export default function Entrada({ listo }) {
@@ -39,7 +39,7 @@ function Crear({ listo, setError }) {
     e.preventDefault(); setError("");
     if (f.clave !== f.clave2) return setError("Las dos claves no coinciden.");
     setC(true);
-    try { const r = await api("configurar", { codigo: f.codigo, nombre: f.nombre, usuario: f.usuario, clave: f.clave }, { sinSesion: true }); await D.alEntrar(r, true); listo(); }
+    try { const r = await api("configurar", { codigo: f.codigo, nombre: f.nombre, usuario: f.usuario, clave: f.clave, aparato: aparato() }, { sinSesion: true }); await D.alEntrar(r, true); listo(); }
     catch (err) { setError(err.message); } finally { setC(false); }
   };
   return html`<h1>Crea tu usuario de administrador</h1>
@@ -48,7 +48,7 @@ function Crear({ listo, setError }) {
       <${Campo} etiqueta="Código de instalación" ...${b(f, set, "codigo")} placeholder="ABC-123" autocapitalize="characters" />
       <${Campo} etiqueta="Tu nombre" ...${b(f, set, "nombre")} placeholder="Sebastián" />
       <${Campo} etiqueta="Usuario para entrar" ...${b(f, set, "usuario")} autocapitalize="off" ayuda="Sin espacios. Ejemplo: sebastian" />
-      <${Campo} etiqueta="Clave" tipo="password" ...${b(f, set, "clave")} autocomplete="new-password" ayuda="Mínimo 8 caracteres." />
+      <${Campo} etiqueta="Clave" tipo="password" ...${b(f, set, "clave")} autocomplete="new-password" ayuda="Mínimo 8 caracteres. Tres o cuatro palabras que solo tú juntarías son más seguras y fáciles de recordar." />
       <${Campo} etiqueta="Repite la clave" tipo="password" ...${b(f, set, "clave2")} autocomplete="new-password" />
       <${Boton} enviar tipo="primario" grande bloque cargando=${c}>Crear y entrar<//>
     </form>`;
@@ -59,7 +59,7 @@ function Entrar({ listo, ir, setError }) {
   const [c, setC] = useState(false);
   const enviar = async e => {
     e.preventDefault(); setError(""); setC(true);
-    try { const r = await api("entrar", { usuario: f.usuario, clave: f.clave, recordar: f.recordar }, { sinSesion: true }); await D.alEntrar(r, f.recordar); listo(); }
+    try { const r = await api("entrar", { usuario: f.usuario, clave: f.clave, recordar: f.recordar, aparato: aparato(), equipo: equipoConocido() }, { sinSesion: true }); await D.alEntrar(r, f.recordar); listo(); }
     catch (err) { setError(err.message); } finally { setC(false); }
   };
   return html`<h1>Entra a tu negocio</h1>
@@ -82,13 +82,13 @@ function Recuperar({ listo, ir, setError }) {
     e.preventDefault(); setError("");
     if (f.clave !== f.clave2) return setError("Las dos claves no coinciden.");
     setC(true);
-    try { const r = await api("recuperar", { codigo: f.codigo, clave: f.clave }, { sinSesion: true }); await D.alEntrar(r, true); listo(); }
+    try { const r = await api("recuperar", { codigo: f.codigo, clave: f.clave, aparato: aparato() }, { sinSesion: true }); await D.alEntrar(r, true); listo(); }
     catch (err) { setError(err.message); } finally { setC(false); }
   };
   return html`<h1>Cambia tu clave</h1>
     <div class="paso-guia"><b>1</b><span>En tu hoja de Google abre Extensiones → Apps Script.</span></div>
     <div class="paso-guia"><b>2</b><span>Elige la función «reiniciarAcceso» y toca Ejecutar.</span></div>
-    <div class="paso-guia"><b>3</b><span>Copia el código que aparece abajo, en el registro.</span></div>
+    <div class="paso-guia"><b>3</b><span>Copia el código que aparece abajo, en el registro. Vale una hora.</span></div>
     <form class="form" onSubmit=${enviar}>
       <${Campo} etiqueta="Código" ...${b(f, set, "codigo")} autocapitalize="characters" />
       <${Campo} etiqueta="Clave nueva" tipo="password" ...${b(f, set, "clave")} autocomplete="new-password" />

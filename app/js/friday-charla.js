@@ -112,6 +112,7 @@ export const HABILIDADES = [
   { t: "Plata", i: "banknote", l: ["¿Quién me debe?", "¿Cuánto cuesta el Impecable para SUV?", "Cobré 70 con Yape", "Gasté 25 en gasolina"] },
   { t: "Tu día", i: "sun", l: ["Empecemos el día", "¿Qué hago ahora?", "Prepara mañana", "Cierra el día"] },
   { t: "Negocio", i: "chart-column", l: ["¿Cómo vamos?", "¿Qué deja más?", "¿Qué publico hoy?", "¿Qué falta comprar?"] },
+  { t: "Seguridad", i: "shield-check", l: ["¿Quién está conectado?", "Bloquea la app", "Me robaron el celular"] },
   { t: "Yo", i: "sliders-horizontal", l: ["Activa la voz", "Sígueme", "Sal a la pantalla", "No me molestes"] }
 ];
 

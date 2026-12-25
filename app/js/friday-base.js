@@ -51,7 +51,7 @@ export function trato(u) {
 export const jefe = () => trato();
 export const Jefe = () => { const t = trato(); return t.charAt(0).toUpperCase() + t.slice(1); };
 export const nombreYo = () => primerNombre(D.yo() || {});
-export function saludoHora() { const h = new Date().getHours(); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; }
+export function saludoHora() { const h = new Date().getHours(); return h < 5 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; }
 // La meta de servicios de cada mes (la del plan de diciembre a marzo; la misma que usa el piloto)
 export const METAS_MES = { "2026-12": 15, "2027-01": 15, "2027-02": 15, "2027-03": 20 };
 export const CHISTES = [

@@ -27,7 +27,10 @@ jobs:
       PROYECTO: autocare-pe
     steps:
       - name: Traer el código
-        uses: actions/checkout@v6
+        # fijada por su huella: aunque alguien tomara el control de esa acción, aquí se sigue usando esta copia revisada (v6.1.0)
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
       - name: Comprobar que está la llave de Cloudflare
         env:
@@ -52,7 +55,8 @@ jobs:
         id: revision
         run: |
           set -euo pipefail
-          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/herramientas" acorn@8
+          npm install --silent --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/herramientas" acorn@8.19.0
+          node .github/revisar/csp.mjs "$CARPETA" --revisar
           ACORN="$RUNNER_TEMP/herramientas/node_modules/acorn" node .github/revisar/revisar.mjs carpeta "$CARPETA"
 
       - name: Publicar en Cloudflare
@@ -62,7 +66,7 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 pages deploy "$CARPETA" \
+          npx --yes wrangler@4.176.0 pages deploy "$CARPETA" \
             --project-name="$PROYECTO" \
             --branch=main \
             --commit-hash="$GITHUB_SHA" \

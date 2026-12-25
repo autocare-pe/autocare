@@ -1003,3 +1003,23 @@ details.empezar-fila[open] .pr-flecha { transform: rotate(180deg); }
 .lista-cambios { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .lista-cambios li { position: relative; padding-left: 30px; line-height: 1.45; }
 .lista-cambios li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--verde-s); color: var(--verde); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+
+/* ---------- bloqueo con huella: tapa toda la app hasta que entres ---------- */
+#candado { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: calc(24px + var(--sup)) 20px calc(24px + var(--inf)); background: var(--fondo); animation: aparece .18s ease-out; transition: opacity .24s; }
+#candado.sale { opacity: 0; pointer-events: none; }
+html[data-candado] #app, html[data-candado] .avisos { visibility: hidden; }
+.cd { width: min(360px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+.cd-marca { width: 86px; margin: 0 auto 10px; overflow: visible; }
+.cd-marca .b { fill: var(--texto); } .cd-marca .a { fill: #D0FF14; }
+html[data-tema="claro"] .cd-marca .a { fill: #7A9A00; }
+.cd h1 { font-size: 28px; font-stretch: 115%; font-weight: 760; line-height: 1.12; }
+.cd p { color: var(--texto-2); }
+.cd form { display: grid; gap: 12px; }
+.cd-clave { width: 100%; height: 52px; border-radius: 12px; border: 1px solid var(--linea-2, var(--linea)); background: var(--capa-2); color: var(--texto); font: inherit; font-size: 17px; padding: 0 16px; text-align: center; }
+.cd-clave:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.cd .enlace { min-height: 44px; }
+.cd-err { color: var(--rojo) !important; font-weight: 600; }
+.cd-salir { margin-top: 18px; color: var(--texto-3, var(--texto-2)); font-size: 14px; }
+@media (max-width: 1100px) { .seg > .bloque-cab { flex-wrap: wrap; gap: 3px 12px; } .seg > .bloque-cab p { flex: 1 0 100%; order: 3; } }
+@media (min-width: 1101px) { .seg > .bloque-cab h2 { flex: none; } }
+.seg .fila .s.multi { line-height: 1.4; }

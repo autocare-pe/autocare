@@ -286,7 +286,7 @@ export function plantilla(clave) {
 }
 /** Las versiones de un texto (separadas por una línea «---») */
 export const versiones = texto => String(texto || "").split(/\n\s*-{3,}\s*\n/).map(x => x.trim()).filter(Boolean);
-export function saludoHora(ms = Date.now()) { const h = Number(horaDe(ms).slice(0, 2)); return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; }
+export function saludoHora(ms = Date.now()) { const h = Number(horaDe(ms).slice(0, 2)); return h < 5 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches"; }
 // Turna las versiones (una distinta cada vez) para que los mensajes no suenen repetidos ni a robot
 // Elige una versión estable para esa persona y ese día (la vista previa no «salta»), pero distinta
 // entre clientes y entre visitas: así una campaña no manda 30 textos idénticos (Heath: lo inesperado se recuerda).

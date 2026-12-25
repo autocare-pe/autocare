@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Libro de Reclamaciones | AUTOCARE</title>
-<meta name="description" content="Libro de Reclamaciones virtual de AUTOCARE, conforme al Código de Protección y Defensa del Consumidor. Registra tu reclamo o queja y recibe copia en tu correo.">
+<meta name="description" content="Libro de Reclamaciones virtual de AUTOCARE, conforme al Código de Protección y Defensa del Consumidor. Registra tu reclamo o queja, recibe tu número de hoja y guarda tu copia.">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="robots" content="noindex, follow">
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
@@ -113,7 +113,7 @@
 </div></footer>
 
 <script type="module">
-import { api, CFG, h, soles } from "./assets/web.js";
+import { api, CFG, h, soles, wa } from "./assets/web.js";
 const $ = s => document.querySelector(s);
 const hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
@@ -121,9 +121,11 @@ const fLarga = f => { const [a, m, d] = f.split("-"); return `${Number(d)} de ${
 $("#lr-fecha").textContent = fLarga(hoy);
 $("#lr-menor").onchange = e => $("#lr-tutor").classList.toggle("oculto", !e.target.checked);
 
+let telNeg = CFG.WHATSAPP || "";
 // Datos del proveedor: salen de la app (Configuración › Negocio). El RUC es obligatorio en la hoja.
 api("publico").then(r => {
   const n = (r && r.negocio) || {};
+  if (n.tel) telNeg = n.tel;
   if (n.nombre) { $("#lr-nombre").textContent = n.razon || n.nombre; document.title = "Libro de Reclamaciones | " + n.nombre; }
   if (n.ruc) $("#lr-ruc").textContent = n.ruc;
   else { $("#lr-ruc").textContent = "en trámite"; $("#lr-ruc").classList.add("lr-falta"); }
@@ -142,18 +144,30 @@ $("#lr-form").onsubmit = async e => {
   d.menor = f.menor.checked; d.conforme = f.conforme.checked; d.copia = f.copia.checked;
   const b = $("#lr-enviar");
   b.disabled = true; b.textContent = "Registrando…";
+  let r = null;
+  try { r = await api("reclamo", d); }
+  catch (x) {
+    // Un dato por corregir lo dice el servidor. Si lo que falló fue la conexión o el sistema, el reclamo no se pierde: se manda por WhatsApp.
+    if (x.delServidor && !["TEMPORAL", "OCUPADO"].includes(x.codigo) && !/No conozco la acción/.test(x.message)) {
+      err.textContent = x.message; err.classList.remove("oculto"); b.disabled = false; b.textContent = "Registrar mi reclamo"; return;
+    }
+  }
   try {
-    const r = await api("reclamo", d);
-    const num = r.numero || "";
+    const num = (r && r.numero) || "", entro = !!num;
     f.classList.add("oculto");
     $("#lr-proveedor").classList.add("oculto");
     $("#lr-hoja").textContent = num;
     const L = $("#lr-listo");
     L.classList.remove("oculto");
-    L.innerHTML = `<h3>Quedó registrado.</h3>
+    const hoja = [entro ? "HOJA DE RECLAMACIÓN N° " + num : "HOJA DE RECLAMACIÓN", "Fecha: " + fLarga(hoy), "Proveedor: " + $("#lr-nombre").textContent + " · RUC " + $("#lr-ruc").textContent, "",
+      "Tipo: " + (d.tipo === "queja" ? "Queja" : "Reclamo"), "Consumidor: " + d.nombre + " · " + d.docTipo + " " + d.doc, "Domicilio: " + (d.direccion || "—"), "Contacto: " + d.tel + " · " + d.correo, d.menor ? "Representante: " + d.tutorNombre + " · " + d.tutorDoc : "",
+      "Servicio: " + d.servicio + (d.fechaServicio ? " (" + fLarga(d.fechaServicio) + ")" : "") + (d.monto ? " · S/ " + d.monto : ""), "", "Detalle: " + d.detalle, "", "Pedido: " + d.pedido].filter((x, i, l) => x || l[i - 1]).join("\n");
+    L.innerHTML = `${entro ? `<h3>Quedó registrado.</h3>
       <p class="lr-num">Hoja de Reclamación N° <b>${h(num)}</b></p>
       <p style="margin:12px 0 0;color:var(--t2)">Fecha de registro: ${h(fLarga(hoy))}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
-      ${d.copia ? `<p style="margin:10px 0 0;color:var(--t2)">Te enviamos una copia de esta hoja a tu correo. Si no llega en unos minutos, revisa la carpeta de correo no deseado.</p>` : ""}
+      <p style="margin:10px 0 0;color:var(--t2)">Guarda tu copia ahora: imprímela, guárdala en PDF o mándala a tu correo.${d.copia ? " Nosotros también te la enviaremos." : ""}</p>`
+      : `<h3>Falta un paso: mándanos tu hoja.</h3>
+      <p style="margin:12px 0 0;color:var(--t2)">El registro en línea no respondió, pero tu reclamo no se pierde. Mándalo por WhatsApp con el botón de abajo: ya está escrito. Lo registramos el mismo día y te damos tu número de hoja.</p>`}
       <table class="lr-tabla">
         <tr><th>Tipo</th><td>${d.tipo === "queja" ? "Queja" : "Reclamo"}</td></tr>
         <tr><th>Consumidor</th><td>${h(d.nombre)} · ${h(d.docTipo)} ${h(d.doc)}</td></tr>
@@ -163,7 +177,7 @@ $("#lr-form").onsubmit = async e => {
         <tr><th>Detalle</th><td>${h(d.detalle)}</td></tr>
         <tr><th>Pedido</th><td>${h(d.pedido)}</td></tr>
       </table>
-      <div class="acc"><button class="btn" type="button" id="lr-imprimir">Imprimir o guardar en PDF</button><a class="btn" href="./">Volver al inicio</a></div>`;
+      <div class="acc">${entro ? "" : `<a class="btn oro" id="lr-wa" target="_blank" rel="noopener" href="${h(wa(telNeg, hoja.length > 1700 ? hoja.slice(0, 1700) + "… (sigue)" : hoja))}">Mandarlo por WhatsApp</a>`}<button class="btn" type="button" id="lr-imprimir">Imprimir o guardar en PDF</button><a class="btn" id="lr-correo" href="${h("mailto:" + encodeURIComponent(d.correo) + "?subject=" + encodeURIComponent("Mi hoja de reclamación" + (entro ? " N° " + num : "") + " · AUTOCARE") + "&body=" + encodeURIComponent(hoja))}">Mandarla a mi correo</a><a class="btn" href="./">Volver al inicio</a></div>`;
     $("#lr-imprimir").onclick = () => window.print();
     L.scrollIntoView({ block: "start" });
   } catch (x) {

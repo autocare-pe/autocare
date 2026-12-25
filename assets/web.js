@@ -6,7 +6,7 @@ export async function api(a, d = {}) {
   if (!CFG.API) throw new Error("La web aún no está conectada a su servidor.");
   const r = await fetch(CFG.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a, d }) });
   const j = await r.json();
-  if (!j.ok) throw new Error(j.error || "No se pudo completar.");
+  if (!j.ok) throw Object.assign(new Error(j.error || "No se pudo completar."), { codigo: j.codigo || "", delServidor: true });
   return j;
 }
 export const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

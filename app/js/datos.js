@@ -3,7 +3,7 @@
 // a tu hoja de Google en segundo plano. Si no hay señal, los cambios esperan en una cola y salen solos.
 
 import { useState, useEffect } from "../vendor/preact-htm.js";
-import { api, token, fijarToken } from "./api.js";
+import { api, token, fijarToken, fijarEquipo, aparato, pasajero } from "./api.js";
 import { ENT, AJUSTES_MOD, AREAS, ENT_PRACTICA } from "./esquema.js";
 import { nuevoId, llave } from "./util.js";
 
@@ -122,9 +122,13 @@ export async function iniciar() {
   return estado.cargado;
 }
 
+// Una vez por apertura le dice al servidor en qué equipo está, para la lista de «Equipos con la app abierta»
+let presentado = false;
+const quienSoy = d => { if (presentado) return d; presentado = true; return Object.assign({ aparato: aparato() }, d); };
 // Después de entrar: si es otra persona, borramos lo de la anterior
 export async function alEntrar(respuesta, recordar) {
   fijarToken(respuesta.token, recordar);
+  if (respuesta.equipo) fijarEquipo(respuesta.equipo);
   // misma persona en el mismo equipo y ya tiene sus datos guardados: entra al instante y se pone al día por detrás
   // (antes esperaba la descarga completa del servidor, que en Google puede tardar varios segundos)
   const mismo = !!(YO && respuesta.usuario && YO.id === respuesta.usuario.id && REV > 0);
@@ -141,7 +145,7 @@ function clavesPendientes() {
 }
 
 export async function cargarTodo() {
-  const j = await api("todo");
+  const j = await api("todo", quienSoy({}));
   const pend = new Map(), borr = new Set();
   COLA.forEach(o => {
     if (o.op === "up") pend.set(o.e + "/" + o.r.id, o.r);
@@ -172,7 +176,7 @@ export async function cargarTodo() {
 
 export async function traerCambios() {
   if (!REV) { await cargarTodo(); return true; }
-  const j = await api("cambios", { desde: REV });
+  const j = await api("cambios", quienSoy({ desde: REV }));
   estado.ultima = Date.now();
   if (j.reiniciar) { await cargarTodo(); return true; }   // hubo una limpieza grande: recargamos todo
   if (j.sinCambios) { if (estado.sync === "sinred") fijarSync("ok"); return false; }
@@ -302,7 +306,7 @@ export function fijarAjuste(k, v) {
 }
 
 // ---------------------------------------------------------------- envío al servidor
-let tEnvio = null, tReintento = null, enviando = false, reintentos = 0, trayendo = false;
+let tEnvio = null, tReintento = null, enviando = false, reintentos = 0, trayendo = false, tropiezos = 0;
 function programarEnvio(ms = 700) { clearTimeout(tEnvio); tEnvio = setTimeout(enviar, ms); }
 function fijarSync(s, err = "") { if (estado.sync !== s || estado.error !== err) { estado.sync = s; estado.error = err; notificar(); } }
 function programarReintento() {
@@ -333,10 +337,13 @@ export async function enviar() {
       catch (err) {
         lote.forEach(o => EN_VUELO.delete(o.n));
         if (err.codigo === "RED" || err.codigo === "SESION" || err.codigo === "SIN_URL") throw err;
+        // Google ocupado o con una falla del momento: se espera y se reintenta. Antes el cambio se descartaba y se perdía.
+        if (pasajero(err) && ++tropiezos < 12) throw err;
         rechazados = true;
         await aislar(lote);
         continue;
       }
+      tropiezos = 0;
       lote.forEach(o => EN_VUELO.delete(o.n));
       const listos = new Set(lote.map(o => o.n));
       COLA = COLA.filter(o => !listos.has(o.n));
@@ -346,7 +353,7 @@ export async function enviar() {
     reintentos = 0;
     fijarSync("ok");
   } catch (err) {
-    fijarSync(err.codigo === "RED" ? "sinred" : "error", err.message);
+    fijarSync(err.codigo === "RED" ? "sinred" : pasajero(err) ? "enviando" : "error", err.message);
     if (err.codigo !== "SESION") programarReintento();
   } finally {
     enviando = false; estado.pendientes = COLA.length; estado.fotos = FOTOS.size; notificar();
@@ -361,7 +368,7 @@ async function aislar(lote) {
       aplicarAsignados(j.asignados || {});
       COLA = COLA.filter(x => x.n !== o.n);
     } catch (err) {
-      if (err.codigo === "RED" || err.codigo === "SESION") throw err;
+      if (err.codigo === "RED" || err.codigo === "SESION" || err.codigo === "OCUPADO") throw err;
       COLA = COLA.filter(x => x.n !== o.n);
       alRechazo(o, err.message);
     }
@@ -526,6 +533,7 @@ async function subirFotos() {
         VISTA[j.id] = f.data;
       } catch (err) {
         if (err.codigo === "RED" || err.codigo === "SESION" || err.codigo === "SIN_URL") throw err;
+        if (pasajero(err) && ++tropiezos < 12) throw err;     // la foto se queda en el equipo hasta que suba
         alRechazo({ e: "fotos", op: "foto" }, err.message);
       }
     }
@@ -577,8 +585,18 @@ export async function salir() {
   try { await api("salir", {}, { espera: 8000 }); } catch (e) { }
   await borrarLocal(true);
 }
+/** A este equipo le quitaron el acceso (se perdió, o esa persona ya no trabaja aquí): no queda nada guardado */
+export async function borrarTodo() {
+  await borrarLocal(true); fijarEquipo("");
+  [localStorage, sessionStorage].forEach(s => { try { Object.keys(s).filter(k => k.startsWith("autocare.") && k !== "autocare.tema" && k !== "autocare.mov").forEach(k => s.removeItem(k)); } catch (e) { } });
+  try { if (db) { db.close(); db = null; } indexedDB.deleteDatabase(DB_NOMBRE); } catch (e) { }
+}
 export async function borrarLocal(conToken) {
-  if (conToken) fijarToken("");
+  if (conToken) {
+    fijarToken("");
+    // restos con nombres de clientes o tareas que otra persona no debería encontrar
+    ["autocare.esquema", "autocare.friday.tiempos", "autocare.friday.visto"].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
+  }
   Object.keys(L).forEach(e => delete L[e]);
   Object.keys(ARR).forEach(e => delete ARR[e]);
   AJ = {}; YO = null; SRV = null; REV = 0; COLA = []; REAL = {}; FOTOS.clear();

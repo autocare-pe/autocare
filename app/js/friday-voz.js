@@ -86,7 +86,7 @@ export function apagarNombre() { gusto("siempre", false); clearTimeout(reintento
 export const pausarNombre = () => { pausado = true; if (nombre) try { nombre.abort(); } catch (e) { } };
 export const reanudarNombre = () => { pausado = false; if (gustos().siempre) { clearTimeout(reintento); reintento = setTimeout(oirNombre, 700); } };
 export async function oirNombre() {
-  if (nombre || pausado || rec || !gustos().siempre || document.hidden) return; if (!idioma && (await puedeNombre()) !== "listo") return;
+  if (nombre || pausado || rec || !gustos().siempre || document.hidden || document.documentElement.dataset.candado) return; if (!idioma && (await puedeNombre()) !== "listo") return;
   const r = new Oido(); nombre = r; r.lang = idioma; r.continuous = true; r.interimResults = true; try { r.processLocally = true; } catch (e) { }
   try { if (window.SpeechRecognitionPhrase) r.phrases = [new SpeechRecognitionPhrase("Friday", 6)]; } catch (e) { }
   r.onstart = () => decir("nombre", { si: true });
@@ -95,4 +95,6 @@ export async function oirNombre() {
   r.onerror = e => { if (/not-allowed|service|language/.test(e.error)) { gusto("siempre", false); } }; r.onend = () => otra(500);
   try { r.start(); } catch (e) { otra(3000); }
 }
+// con el candado puesto no oye ni habla; al abrirlo, vuelve a estar atenta
+addEventListener("autocare:candado", () => { if (document.documentElement.dataset.candado) { callar(); try { nombre && nombre.abort(); } catch (e) { } try { dejarDeOir(); } catch (e) { } } else if (gustos().siempre) { pausado = false; setTimeout(oirNombre, 600); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && gustos().siempre) { pausado = false; oirNombre(); } else if (document.hidden && nombre) try { nombre.abort(); } catch (e) { } });

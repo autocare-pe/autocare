@@ -3,6 +3,7 @@
 
 const LS_URL = "autocare.servidor";
 const LS_TOKEN = "autocare.sesion";
+const LS_EQUIPO = "autocare.equipo";
 
 export class ErrorApi extends Error {
   constructor(mensaje, codigo) { super(mensaje); this.codigo = codigo || ""; }
@@ -25,6 +26,21 @@ export function fijarToken(t, recordar = true) {
     if (t) (recordar ? localStorage : sessionStorage).setItem(LS_TOKEN, t);
   } catch (e) { }
 }
+
+// Credencial de este equipo: demuestra que aquí ya entraste bien antes. No abre nada por sí sola; sirve para que, si alguien
+// se pone a adivinar tu clave desde otro lado, el bloqueo le caiga a él y no a ti.
+export function equipoConocido() { try { return localStorage.getItem(LS_EQUIPO) || ""; } catch (e) { return ""; } }
+export function fijarEquipo(v) { try { if (v) localStorage.setItem(LS_EQUIPO, v); else localStorage.removeItem(LS_EQUIPO); } catch (e) { } }
+/** Cómo se llama este equipo en la lista de «Equipos con la app abierta» */
+export function aparato() {
+  const u = navigator.userAgent, modelo = ((u.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || "").replace(/ Build.*/, "").trim();
+  const eq = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? (modelo.length > 1 ? modelo.slice(0, 24) : "Android") : /Macintosh/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /CrOS/.test(u) ? "Chromebook" : /Linux/.test(u) ? "Linux" : "Equipo";
+  const nav = /Edg/.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /CriOS|Chrome\//.test(u) ? "Chrome" : /FxiOS|Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "navegador";
+  let app = false; try { app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { }
+  return eq + " · " + nav + (app ? " (app instalada)" : "");
+}
+/** Fallas que se arreglan solas esperando: no es culpa del cambio, así que nunca se descarta por esto */
+export const pasajero = e => !!e && (["RED", "OCUPADO", "TEMPORAL"].includes(e.codigo) || /servidor est[aá] ocupado/i.test(e.message || ""));
 
 let alTerminarSesion = () => { };
 export function cuandoTermineSesion(fn) { alTerminarSesion = fn; }
@@ -51,7 +67,7 @@ export async function api(a, d = {}, opciones = {}) {
   try { j = await res.json(); }
   catch (e) { throw new ErrorApi("El servidor no respondió como se esperaba. ¿La dirección termina en /exec y está publicada para «Cualquier usuario»?", "FORMATO"); }
   if (!j.ok) {
-    if (j.codigo === "SESION" && !opciones.sinSesion) alTerminarSesion();
+    if (j.codigo === "SESION" && !opciones.sinSesion) alTerminarSesion(!!j.borrar);   // «borrar»: a este equipo le quitaron el acceso
     throw new ErrorApi(j.error || "El servidor no pudo hacerlo.", j.codigo || "SERVIDOR");
   }
   return j;

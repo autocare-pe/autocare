@@ -69,7 +69,7 @@ export function avanceDia() {
 const CV = "autocare.friday.visto"; let V = {}; try { V = JSON.parse(localStorage.getItem(CV) || "{}") || {}; } catch (e) { }
 const visto = k => !!V[k]; const marcar = k => { V[k] = Date.now(); Object.keys(V).forEach(x => { if (Date.now() - V[x] > 14 * 86400000) delete V[x]; }); try { localStorage.setItem(CV, JSON.stringify(V)); } catch (e) { } };
 const escribiendo = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/checkbox|radio|range|button/.test(a.type || "") && !a.closest(".fp"); };
-const ocupado = () => !!document.querySelector(".velo, .hoja, .dialogo, .paleta, .visor, #intro") || document.hidden;
+const ocupado = () => !!document.querySelector(".velo, .hoja, .dialogo, .paleta, .visor, #intro, #candado") || document.hidden;
 
 export default function Cuerpo({ sobre }) {
   D.useDatos();

@@ -44,7 +44,8 @@ async function trasResponder(rs, voz) {
 }
 /** Recibe lo que escribiste o dijiste y responde. */
 export async function enviar(texto, { voz } = {}) {
-  texto = String(texto || "").trim(); if (!texto) return []; const mio = ++estado.ocupada, antes = ultima(); callar();
+  // con el candado puesto no contesta nada
+  texto = String(texto || "").trim(); if (!texto || document.documentElement.dataset.candado) return []; const mio = ++estado.ocupada, antes = ultima(); callar();
   if (antes && !antes.usado && (antes.opciones || (antes.acciones || []).some(a => a && a.n === "No"))) antes.usado = texto;   // ya contestaste: esos botones quedan quietos
   pon({ de: "yo", t: texto, voz, en: Date.now() }); estado.pensando = true; estado.parcial = ""; animo("piensa"); decir("hilo", { nuevo: true }); const t0 = performance.now(); let rs;
   try { rs = await procesar(texto); if (rs.length === 1 && !rs[0]) rs = [await pensarlo(texto)]; } catch (e) { console.error("FRIDAY", e); rs = [{ texto: `Se me cruzaron los cables, ${jefe()} 😵 Dímelo de otra forma.`, animo: "alerta" }]; }
