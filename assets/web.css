@@ -307,7 +307,7 @@ details.opcional[open] > summary::after { content: " ⌄"; }
 .movilidad { display: inline-block; margin: 0 0 16px; padding: 8px 14px; border-radius: 999px; background: rgba(208, 255, 20, .12); color: #D0FF14; font-weight: 600; font-size: 14px; }
 .heroe .sub-heroe b { color: #D0FF14; font-weight: 700; }
 
-/* v13 · la tarjeta de sellos (el dibujo está en tarjeta.css) */
+/* v14 · la tarjeta de sellos (el dibujo está en tarjeta.css) */
 .mi-tj { margin: 6px 0 26px; }
 .mi-tj .tj, #tj-nueva .tj { view-transition-name: tarjeta; }
 .mi-tj-toca { margin: 26px 0 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--t2); }

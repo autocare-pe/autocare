@@ -1,4 +1,4 @@
-// AUTOCARE · web pública · diseño v13 · lo que se mueve (diseno.js)
+// AUTOCARE · web pública · diseño v14 · lo que se mueve (diseno.js)
 // Se carga después del código de la reserva y no lo toca. Si este archivo falla, la web y la reserva funcionan igual: lo que
 // empieza escondido lo esconde este archivo, nunca la hoja de estilos.
 // · La idea es una sola: aquí el movimiento limpia. El jalador destapa las fotos y los títulos, la tarjeta se lava con el dedo.
@@ -22,7 +22,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
-const V = "13";   // versión de los archivos que se bajan después (tarjeta.js y tarjeta.css)
+const V = "14";   // versión de los archivos que se bajan después (tarjeta.js y tarjeta.css)
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 function ver(el, fn, umbral = .2) {

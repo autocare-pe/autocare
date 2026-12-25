@@ -1,4 +1,4 @@
-/* AUTOCARE · web pública · diseño v13 (diseno.css). Solo para index.html; reclamos.html usa sitio.css y cliente.html, web.css.
+/* AUTOCARE · web pública · diseño v14 (diseno.css). Solo para index.html; reclamos.html usa sitio.css y cliente.html, web.css.
 
    IDEA       Pensada para el celular: 5 pantallas en vez de 17. Arriba, el auto real y un solo botón; abajo, todo lo demás corto.
               Reservar no saca de la página: una hoja de 3 pasos (servicio, día y hora, datos) con un botón abajo.
@@ -68,7 +68,7 @@ p { margin: 0; }
 .cab .logo img { height: 45px; width: auto; }
 .cab nav { display: none; }
 .cab .mi-tarjeta { margin-left: auto; display: inline-grid; place-items: center; width: 48px; height: 48px; flex: none; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-/* v13: la tarjeta de regalo. En reposo, la tapa se levanta un instante y deja ver la luz (anticipa lo que hay adentro); al tocarla se
+/* v14: la tarjeta de regalo. En reposo, la tapa se levanta un instante y deja ver la luz (anticipa lo que hay adentro); al tocarla se
    abre y de ahí sale la tarjeta (tarjeta.js). El nombre «Mis recompensas» lo leen los lectores de pantalla (aria-label). */
 .cab .mi-tarjeta { position: relative; }
 .mt-caja { position: relative; display: block; width: 40px; height: 36px; }
@@ -165,7 +165,7 @@ p { margin: 0; }
 .elige-t { font-size: .875rem; font-weight: 650; color: var(--t2); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .elige .chips, .r-tam .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.elige .chip, .r-tam .chip { padding: 0 4px; }
+.elige .chip, .r-tam .chip { padding: 0 4px; font-size: clamp(.75rem, 3.5vw, .9375rem); }
 .chip { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--linea); background: var(--blanco); color: var(--tinta); font-weight: 650; font-size: .9375rem; cursor: pointer; white-space: nowrap; transition: background-color var(--d1), border-color var(--d1); }
 .chip.si { background: var(--asfalto); border-color: var(--asfalto); color: var(--lima); }
 .filas { border-top: 1px solid var(--linea); }
@@ -330,11 +330,12 @@ p { margin: 0; }
 .opcion.si { border: 2px solid var(--asfalto); background: #FBFFE8; padding: 13.5px 13.5px 13.5px 15.5px; }
 .opcion.destacada:not(.si) { border-color: #9DBF00; background: #F6FFD2; }
 .o-cab { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.o-cab > b { font-size: 1.125rem; font-weight: 750; }
-.o-pre { margin-left: auto; display: grid; justify-items: end; }
+.o-nom { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.o-nom > b { font-size: 1.125rem; font-weight: 750; line-height: 1.2; }
+.o-pre { margin-left: auto; display: grid; justify-items: end; flex: none; white-space: nowrap; }
 .o-pre .precio { font-size: 1.5rem; line-height: 1; }
 .o-pre small { font-size: .75rem; color: var(--t2); }
-.radio { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; margin-left: 4px; }
+.radio { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; margin-left: 4px; }
 .radio svg, .caja-c svg { width: 16px; height: 16px; fill: none; stroke: transparent; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .opcion.si .radio { background: var(--asfalto); border-color: var(--asfalto); }
 .opcion.si .radio svg { stroke: var(--lima); }
@@ -409,7 +410,8 @@ p { margin: 0; }
 .por-wa[aria-pressed="true"] { width: 100%; padding: 6px 14px; border-radius: 12px; background: #FBFFE8; box-shadow: inset 0 0 0 2px var(--asfalto); min-height: 52px; }
 .por-wa[aria-pressed="true"] span { text-decoration: none; }
 .por-wa[aria-pressed="true"]::after { content: "Escribir dirección"; margin-left: auto; font-weight: 600; font-size: .8125rem; color: var(--t2); text-decoration: underline; text-underline-offset: 3px; }
-.listo-tj { margin: 24px auto 10px; max-width: 330px; }
+.avisar { margin-top: 18px; }
+.listo-tj { margin: 30px auto 14px; max-width: 330px; }
 .guardado { margin-top: 18px; }
 .guardado .enlace { padding: 6px 2px; }
 .dias { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--m)); padding: 2px var(--m) 8px; scrollbar-width: none; scroll-snap-type: x proximity; }
@@ -459,7 +461,7 @@ textarea.entrada { min-height: 76px; resize: vertical; }
 .hoja-cuerpo > .paso > .nota:last-child { margin-top: 12px; }
 .hoja-pie { border-top: 1px solid var(--linea); padding: 10px var(--m) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--blanco); }
 .pie-res { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .9375rem; font-weight: 600; margin-bottom: 8px; min-height: 22px; }
-.pie-res span { color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pie-res > span { color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pie-res b { font-size: 1.375rem; font-weight: 750; font-stretch: 68%; font-variant-numeric: tabular-nums; }
 .pie-nota { text-align: center; font-size: .8125rem; color: var(--t2); margin-top: 8px; }
 .listo { text-align: center; padding-top: 18px; }
@@ -511,7 +513,7 @@ textarea.entrada { min-height: 76px; resize: vertical; }
   .hoja-cab::before { display: none; }
   .hoja-cuerpo, .hoja-pie { padding-left: 28px; padding-right: 28px; }
 }
-/* ---------------------------------------------------------------- v13 · lo que se mueve */
+/* ---------------------------------------------------------------- v14 · lo que se mueve */
 .js .heroe h1 .ln { display: block; overflow: hidden; padding: .1em .06em .16em 0; margin: -.1em -.06em -.16em 0; }
 .js .heroe h1 .ln > span { display: inline-block; animation: linea .75s calc(.1s + var(--i) * .1s) cubic-bezier(.16, .84, .3, 1) both; }
 @keyframes linea { from { transform: translateY(112%); } to { transform: none; } }

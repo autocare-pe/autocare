@@ -48,7 +48,7 @@ function Planes() {
   return html`<${AvisoLinea} c="oro" icono="repeat">Un plan mensual convierte clientes ocasionales en ingresos fijos. Ofrécelo a quien lava 2 o más veces al mes (Clientes → Frecuentes) y en la web.<//>
     <div class="filtros" style="margin-top:14px"><span style="flex:1"></span><${Boton} tipo="primario" icono="plus" onClick=${() => setEd({})}>Nuevo plan<//></div>
     ${l.length ? html`<div class="grupo">${l.map(p => html`<${Fila} icono="crown" colorIcono=${p.activo !== false ? "oro" : ""} titulo=${p.nombre} sub=${p.incluye} multi der=${html`<b class="cifra">${soles(p.precio)}</b>${p.activo === false ? html`<${Insignia}>Pausado<//>` : null}`} onClick=${() => setEd(p)} />`)}</div>`
-      : html`<${Vacio} icono="crown" titulo="Aún no tienes planes" texto="Ejemplo: Club AUTOCARE, 2 Brillo Total al mes por S/139." />`}
+      : html`<${Vacio} icono="crown" titulo="Aún no tienes planes" texto="Ejemplo: Club Completo, 2 Completo al mes por S/ 99." />`}
     ${ed && html`<${FormPlan} p=${ed} cerrar=${() => setEd(null)} />`}`;
 }
 function FormPlan({ p, cerrar }) {
@@ -57,7 +57,7 @@ function FormPlan({ p, cerrar }) {
   return html`<${Hoja} titulo=${p.id ? "Editar plan" : "Nuevo plan"} cerrar=${cerrar} pie=${html`${p.id && html`<${Boton} tipo="fantasma peligro" icono="trash-2" titulo="Eliminar" onClick=${async () => { if (await confirmar({ titulo: "Eliminar plan", si: "Eliminar", peligro: true })) { D.borrar("planes", p.id); cerrar(); } }} />`}<${Boton} tipo="fantasma" onClick=${cerrar}>Cancelar<//><${Boton} tipo="primario" onClick=${guardar}>Guardar<//>`}>
     <div class="form"><${Entrada} etiqueta="Nombre" ...${b(f, set, "nombre")} placeholder="Club AUTOCARE" />
       <div class="rejilla"><${Dinero} etiqueta="Precio" ...${b(f, set, "precio")} /><${Numero} etiqueta="Dura (días)" decimales=${0} ...${b(f, set, "vigencia")} /></div>
-      <${Area} etiqueta="Qué incluye (lo que gana el cliente)" ...${b(f, set, "incluye")} placeholder="2 Brillo Total al mes en tu día fijo · prioridad de horario · 10% en adicionales" />
+      <${Area} etiqueta="Qué incluye (lo que gana el cliente)" ...${b(f, set, "incluye")} placeholder="2 Completo al mes en tu día fijo · prioridad de horario · 10% en adicionales" />
       <${Interruptor} etiqueta="Mostrar en la web" ...${b(f, set, "web")} /><${Interruptor} etiqueta="Destacado" ...${b(f, set, "destacado")} /><${Interruptor} etiqueta="Activo" ...${b(f, set, "activo")} /></div><//>`;
 }
 

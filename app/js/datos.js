@@ -460,6 +460,21 @@ const ARREGLOS = [
     guardar("tareas", { fecha: manana, hora: "10:00", titulo: "Comprar el Iron Blood (aros descontaminados)", tipo: "compra", prioridad: "alta", hecho: false, asignadoId: seb ? seb.id : "", origen: "app",
       como: "Auto Premium, 500 ml, unos S/ 35. Sin él no se cumplen los aros descontaminados del Impecable y de la Exposición. Cuando lo tengas, toca ✅ Hecho en Telegram o aquí." });
     return "Te dejé la tarea «Comprar el Iron Blood» para mañana a las 10: te llega por Telegram con ✅ Hecho.";
+  } },
+  // 24 dic 2026: el horario de la app y del servidor queda igual que el de la web (antes, 8 a 22 todos los días) y se cierran
+  // los dos feriados. Desde esta versión un día se cierra en Agenda › «Cerrar este día».
+  { k: "horarioReal", puede: () => puedeAjuste("horario"), hacer() {
+    const h = ajuste("horario", {}) || {}, sem = [["08:00", "18:00"]], faltan = ["2026-12-25", "2027-01-01"].filter(f => !(h.bloqueos || []).some(b => b.fecha === f));
+    fijarAjuste("horario", Object.assign({ intervalo: 30, traslado: 30, maxHoras: 8, anticipacion: 12, diasAdelante: 21 }, h, {
+      dias: { 0: [["08:00", "14:00"]], 1: [], 2: sem, 3: sem, 4: sem, 5: sem, 6: sem }, bloqueos: [...(h.bloqueos || []), ...faltan.map(fecha => ({ fecha }))] }));
+    return "Tu horario quedó igual que en la web: martes a sábado de 8 a 18, domingo de 8 a 14 y lunes descanso. El 25 de diciembre y el 1 de enero salen cerrados.";
+  } },
+  // 24 dic 2026: la web decía «Sin pagar nada ahora» y «Pagas al terminar», y a la vez pedía la mitad por Yape en el Impecable y la Exposición.
+  { k: "sinAdelanto", puede: () => puedeEditar("servicios") && puedeAjuste("reservas"), hacer() {
+    const con = lista("servicios").filter(s => s.adelanto);
+    con.forEach(s => cambiar("servicios", s.id, { adelanto: false }));
+    fijarAjuste("reservas", Object.assign({}, ajuste("reservas", {}) || {}, { adelantoDesdeMin: 600 }));
+    return "Las reservas ya no piden adelanto: se paga al terminar, como dice la web. Si lo quieren de vuelta: Configuración › Horario y reservas.";
   } }
 ];
 export function migrar() {
