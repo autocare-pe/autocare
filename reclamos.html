@@ -38,6 +38,7 @@
 <div class="lr-datos" id="lr-proveedor">
   <div><small>Proveedor</small><b id="lr-nombre">AUTOCARE</b></div>
   <div><small>RUC</small><b id="lr-ruc">—</b></div>
+  <div id="lr-dom-caja" hidden><small>Domicilio</small><b id="lr-dom"></b></div>
   <div><small>Hoja N°</small><b id="lr-hoja">la asigna el sistema</b></div>
   <div><small>Fecha</small><b id="lr-fecha">—</b></div>
 </div>
@@ -92,7 +93,7 @@
     <legend>5 · Confirmación</legend>
     <label class="check"><input type="checkbox" name="conforme" required> Declaro que la información que he registrado es verdadera y estoy de acuerdo con los términos de mi reclamo o queja. *</label>
     <label class="check" style="margin-top:12px"><input type="checkbox" name="copia" checked> Quiero recibir una copia de esta hoja en mi correo electrónico.</label>
-    <p class="nota" style="margin-top:14px">Tenemos <b>15 días hábiles improrrogables</b> para responderte por escrito, al correo que nos dejaste. Tus datos se usan solo para atender este reclamo y se conservan dos años, como exige el reglamento.</p>
+    <p class="nota" style="margin-top:14px">Tenemos <b>15 días hábiles improrrogables</b> para responderte por escrito, al correo que nos dejaste. Tus datos se usan solo para atender este reclamo y se conservan dos años, como exige el reglamento. <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Tu privacidad</a></p>
     <div id="lr-error" class="aviso rojo oculto" style="margin:14px 0" role="alert"></div>
     <button class="btn oro bloque" id="lr-enviar" type="submit" style="margin-top:16px">Registrar mi reclamo</button>
   </fieldset>
@@ -109,7 +110,7 @@
 <footer class="pie-web"><div class="envoltura">
   <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
   <span>Lavado y detailing a domicilio en Arequipa</span>
-  <span class="der"><a href="./">Inicio</a><a href="cliente.html?src=web">Mi tarjeta</a></span>
+  <span class="der"><a href="./">Inicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a></span>
 </div></footer>
 
 <script type="module">
@@ -127,6 +128,7 @@ api("publico").then(r => {
   const n = (r && r.negocio) || {};
   if (n.tel) telNeg = n.tel;
   if (n.nombre) { $("#lr-nombre").textContent = n.razon || n.nombre; document.title = "Libro de Reclamaciones | " + n.nombre; }
+  if (n.domicilio) { $("#lr-dom").textContent = n.domicilio; $("#lr-dom-caja").hidden = false; }
   if (n.ruc) $("#lr-ruc").textContent = n.ruc;
   else { $("#lr-ruc").textContent = "en trámite"; $("#lr-ruc").classList.add("lr-falta"); }
 }).catch(() => { });

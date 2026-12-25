@@ -27,13 +27,14 @@ export default function Config({ ruta }) {
 // ---------------------------------------------------------------- negocio y fidelidad
 function Negocio() {
   const n = D.ajuste("negocio", {}), fi = D.ajuste("fidelidad", {});
-  const [f, set] = useFicha(Object.assign({ nombre: "AUTOCARE", eslogan: "", tel: "", distrito: "Arequipa", zonas: "", movilidad: "", agua: false, luz: false, web: location.origin + location.pathname.replace(/\/app\/?.*$/, ""), google: "", ruc: "", pagos: "", ig: "", fb: "", tt: "", yapeNum: "", yapeTit: "" },
+  const [f, set] = useFicha(Object.assign({ nombre: "AUTOCARE", eslogan: "", tel: "", distrito: "Arequipa", zonas: "", movilidad: "", agua: false, luz: false, web: location.origin + location.pathname.replace(/\/app\/?.*$/, ""), google: "", ruc: "", razon: "", domicilio: "", pagos: "", ig: "", fb: "", tt: "", yapeNum: "", yapeTit: "" },
     n, { ig: (n.redes || {}).ig || "", fb: (n.redes || {}).fb || "", tt: (n.redes || {}).tt || "", yapeNum: (n.yape || {}).numero || "", yapeTit: (n.yape || {}).titular || "" }));
   const [F, setF] = useFicha(Object.assign({ activo: true, cada: 8, regalo: 2, bono: 1, premio: "Lavado completo", volver: 30, manual: true }, fi));
   const guardar = () => {
     const { ig, fb, tt, yapeNum, yapeTit, ...resto } = f;
     const tel = N.telLimpio(resto.tel);
     if (tel && tel.length !== 9) return aviso("El WhatsApp del negocio debe tener 9 dígitos (sin +51).", { error: true });
+    resto.ruc = String(resto.ruc || "").replace(/\D/g, ""); if (resto.ruc && !/^(10|15|16|17|20)\d{9}$/.test(resto.ruc)) return aviso("Revisa el RUC: son 11 números y empieza con 10 o 20.", { error: true });
     D.fijarAjuste("negocio", Object.assign({}, n, resto, { tel, redes: Object.assign({}, n.redes || {}, N.limpiarRedes({ ig, fb, tt })), yape: yapeNum ? { numero: N.telLimpio(yapeNum), titular: yapeTit } : null }));
     D.fijarAjuste("fidelidad", Object.assign({}, F, { manual: true, cada: Math.max(2, Number(F.cada) || 8) }));
     aviso("Datos del negocio guardados.");
@@ -60,8 +61,11 @@ function Negocio() {
       <${Entrada} etiqueta="Enlace para dejar reseña en Google" ...${b(f, set, "google")} ayuda="Google Business Profile → Pedir reseñas → copiar enlace. Se muestra a todos los clientes por igual (regla de Google)." />
       <${MasDatos} titulo="Avanzado (opcional)">
         <${Entrada} etiqueta="Dirección de tu web" ...${b(f, set, "web")} ayuda="Se usa para el enlace personal de cada cliente y los QR. Cámbiala solo si mueves tu web." />
-        <${Entrada} etiqueta="RUC (si tienes)" ...${b(f, set, "ruc")} />
       <//>
+      <div class="separador"></div>
+      <div class="titulo-seccion"><h3>Datos legales</h3><p>Salen en tu Libro de Reclamaciones y en «Tu privacidad»: la ley pide decir quién responde. Escríbelos cuando tengas tu RUC. Mientras tanto, ahí dice «en trámite».</p></div>
+      <div class="rejilla"><${Entrada} etiqueta="RUC" inputmode="numeric" ...${b(f, set, "ruc")} /><${Entrada} etiqueta="Nombre, tal como sale en el RUC" ...${b(f, set, "razon")} /></div>
+      <${Entrada} etiqueta="Domicilio fiscal" ...${b(f, set, "domicilio")} ayuda="Lo que escribas aquí se ve en tu web. Si lo dejas vacío, solo dice «Arequipa, Perú»." />
     </div>
     <div><div class="panel form"><h3>Fidelidad</h3>
       <${Interruptor} etiqueta="Tarjeta de sellos activa" ...${b(F, setF, "activo")} />

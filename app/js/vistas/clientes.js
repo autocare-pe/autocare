@@ -5,7 +5,7 @@ import { html, useState, useMemo } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo } from "../app.js";
-import { Boton, Icono, Hoja, Entrada, Area, Selector, Interruptor, Buscador, Chips, Insignia, Vacio, Fila, Tabla, Resumen, Sellos, Bloque, AvisoLinea, MasDatos, aviso, confirmar, menu, useFicha, b } from "../ui.js";
+import { Boton, Icono, Hoja, Entrada, Area, Selector, Interruptor, Segmentos, Buscador, Chips, Insignia, Vacio, Fila, Tabla, Resumen, Sellos, Bloque, AvisoLinea, MasDatos, aviso, confirmar, menu, useFicha, b } from "../ui.js";
 import { FormVehiculoRapido, enviarWa, EstadoBadge } from "../piezas.js";
 import { FilaCita } from "./agenda.js";
 import { hoy, fechaCorta, relativa, soles, nombreDe, telBonito, telNorm, coincide, copiar, n0 } from "../util.js";
@@ -57,6 +57,7 @@ function Ficha({ id }) {
     { n: "Ofrecer plan mensual", icono: "crown", f: () => enviarWa(c.tel, N.mensaje("plan", N.varsCliente(c))) },
     { n: "Invitar a recomendar", icono: "gift", f: () => enviarWa(c.tel, N.mensaje("referido", N.varsCliente(c))) },
     { n: "Pedir reseña", icono: "star", f: () => enviarWa(c.tel, N.mensaje("resena", N.varsCliente(c))) },
+    c.acepta == null && { n: "Pedir permiso para promociones", icono: "megaphone", d: "Si te dice que sí, márcalo en Editar datos", f: () => enviarWa(c.tel, N.mensaje("permiso-promos", N.varsCliente(c))) },
     { n: "Pedir permiso para la web", icono: "camera", f: () => enviarWa(c.tel, N.mensaje("fotos-web", N.varsCliente(c))) },
     { n: "Mensaje libre", icono: "message-circle", f: () => enviarWa(c.tel, "") }]);
   const portal = () => import("../app.js").then(m => m.abrir(() => import("./acceso.js"), "AccesoCliente", { id: c.id }));
@@ -110,7 +111,7 @@ function Ficha({ id }) {
 
 // ---------------------------------------------------------------- formulario
 export function FormCliente({ inicial, cerrar, alGuardar }) {
-  const [f, set] = useFicha(Object.assign({ nombre: "", apellido: "", tel: "", email: "", distrito: "", direccion: "", referencia: "", canal: "", notas: "", cumple: "", docTipo: "", docNum: "", acepta: true, estado: "activo" }, inicial || {}));
+  const [f, set] = useFicha(Object.assign({ nombre: "", apellido: "", tel: "", email: "", distrito: "", direccion: "", referencia: "", canal: "", notas: "", cumple: "", docTipo: "", docNum: "", estado: "activo" }, inicial || {}));
   const guardar = () => {
     if (!String(f.nombre).trim()) return aviso("Escribe el nombre.", { error: true });
     const t = telNorm(f.tel);
@@ -131,7 +132,8 @@ export function FormCliente({ inicial, cerrar, alGuardar }) {
         <div class="rejilla"><${Entrada} etiqueta="Referencia" ...${b(f, set, "referencia")} placeholder="Frente al parque, portón negro" /><${Entrada} etiqueta="Cumpleaños" tipo="date" ...${b(f, set, "cumple")} /></div>
         <${Area} etiqueta="Preferencias y notas" ...${b(f, set, "notas")} />
         <div class="rejilla"><${Selector} etiqueta="Documento (para boleta o factura)" vacio="Ninguno" opciones=${["DNI", "RUC", "CE"]} ...${b(f, set, "docTipo")} /><${Entrada} etiqueta="Número" ...${b(f, set, "docNum")} /></div>
-        <${Interruptor} etiqueta="Acepta recibir promociones" ayuda="Ley 29733: solo envía campañas a quien aceptó." ...${b(f, set, "acepta")} />
+        <${Segmentos} etiqueta="¿Acepta promociones por WhatsApp?" valor=${f.acepta === true ? "si" : f.acepta === false ? "no" : ""} cambiar=${v => set({ acepta: v === "si" ? true : v === "no" ? false : null, aceptaEn: v ? hoy() + " anotado en la app" : "" })} opciones=${[{ v: "si", n: "Sí" }, { v: "no", n: "No" }, { v: "", n: "Sin preguntar" }]} />
+        <p class="nota">Marca «Sí» solo si te lo dijo. Las campañas les llegan solo a ellos: la ley pide su permiso antes (Ley 29733).</p>
         ${inicial && html`<${Interruptor} etiqueta="Cliente activo" valor=${f.estado !== "inactivo"} cambiar=${v => set("estado", v ? "activo" : "inactivo")} />`}
       <//>
     </div><//>`;

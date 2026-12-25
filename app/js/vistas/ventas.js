@@ -88,7 +88,7 @@ function DetalleLead({ id, cerrar }) {
   };
   const agendar = () => {
     let c = cli || N.clientePorTel(l.tel);
-    if (!c) { const p = l.nombre.split(" "); c = N.asegurarPortal(D.guardar("clientes", { nombre: p[0], apellido: p.slice(1).join(" "), tel: telNorm(l.tel), canal: l.canal, estado: "activo", acepta: true, alta: hoy() })); }
+    if (!c) { const p = l.nombre.split(" "); c = N.asegurarPortal(D.guardar("clientes", { nombre: p[0], apellido: p.slice(1).join(" "), tel: telNorm(l.tel), canal: l.canal, estado: "activo", alta: hoy() })); }
     D.cambiar("leads", l.id, { clienteId: c.id, contactadoEn: l.contactadoEn || Date.now() });
     cerrar();
     abrir(() => import("./agenda.js"), "FormCita", { inicial: { clienteId: c.id }, alCerrar: r => { if (r && r.id) D.cambiar("leads", l.id, { etapa: "agendado", citaId: r.id }); } });

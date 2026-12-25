@@ -229,7 +229,7 @@ function FotosLivianas() {
   return html`<${Bloque} titulo="Fotos de servicios" sub="Para que el sistema se mantenga liviano"><div class="panel form">
     <${Interruptor} etiqueta="Borrar las fotos de cada servicio después de entregarlo" valor=${F.activo !== false} cambiar=${v => poner("activo", v)} />
     ${F.activo !== false && html`<${Numero} etiqueta="Días después de la entrega" decimales=${0} sufijo="días" valor=${F.dias} cambiar=${v => poner("dias", Math.max(3, v || 7))} />`}
-    <p class="nota">Se borran solas cada noche (van a la papelera de tu Drive, que se vacía a los 30 días). <b>No se borran</b> si el cliente dejó una observación, calificó con 3 o menos, hay un reclamo, marcaste «Conservar fotos» en la orden o las usas en tu web («Usar en mi web»).</p>
+    <p class="nota">Se borran solas cada noche (van a la papelera de tu Drive, que se vacía a los 30 días). <b>No se borran</b> si el cliente dejó una observación, calificó con 3 o menos, hay un reclamo, marcaste «Conservar fotos» en la orden o las usas en tu web («Usar en mi web»). Tu página «Tu privacidad» les dice a los clientes que son 7 días.</p>
     <p class="nota">Ahora: ${conFotos} ${conFotos === 1 ? "orden con fotos" : "órdenes con fotos"} · ${borradas} ya ${borradas === 1 ? "limpia" : "limpias"}.</p>
   </div><//>`;
 }

@@ -368,6 +368,15 @@ select.entrada { appearance: none; background-image: linear-gradient(45deg, tran
 .lr-pie { margin-top: 30px; font-size: 15px; color: var(--t2); line-height: 1.5; }
 .lr-pie a { color: var(--fg); }
 .lr-body { padding-bottom: 0 !important; }
+/* Tu privacidad (privacidad.html): la misma hoja, para leer de corrido */
+.pv section { margin-top: 34px; }
+.pv h2 { font-size: clamp(21px, 2.6vw, 26px); line-height: 1.15; margin-bottom: 12px; max-width: none; }
+.pv ul { display: grid; gap: 9px; margin: 0; padding-left: 20px; line-height: 1.5; list-style: disc; }
+.pv li::marker { color: var(--acento); }
+.pv section p { margin-top: 12px; line-height: 1.5; max-width: 68ch; }
+.pv h2 + p { margin-top: 0; margin-bottom: 12px; }
+.pv section a:not(.btn) { color: var(--fg); }
+.pv-acc { margin-top: 18px !important; }
 @media (max-width: 560px) { .lr-tipos { grid-template-columns: 1fr; } .lr-aviso { grid-template-columns: 1fr; gap: 12px; } }
 @media print {
   .cab, .pie-web, .lr-aviso-i, #lr-listo .acc, .lr-pie a { display: none !important; }

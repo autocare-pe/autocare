@@ -129,7 +129,7 @@ function pintar(animar = true) {
   out += `<details class="caja tarjeta datos"><summary><h2 style="display:inline">Tus datos</h2></summary><div class="campos" style="margin-top:14px"><label class="campo">Correo<input class="entrada" id="d-email" value="${h(c.email)}"></label><label class="campo">Cumpleaños (te damos un regalo)<input class="entrada" type="date" id="d-cumple" value="${h(c.cumple)}"></label>
     <label class="check todo"><input type="checkbox" id="d-acepta" ${c.acepta ? "checked" : ""}> Quiero recibir recordatorios y promociones por WhatsApp</label></div><button class="btn chico" style="margin-top:12px" id="d-guardar">Guardar mis datos</button></details>`;
   if (/iP(hone|ad)/.test(navigator.userAgent) && !navigator.standalone) out += `<p class="nota" style="text-align:center;margin-top:18px">Ten tu tarjeta siempre a mano: toca Compartir → «Agregar a pantalla de inicio».</p>`;
-  out += `<p class="nota" style="text-align:center;margin-top:14px">${n.tel ? `<a href="${wa(n.tel, "Hola, soy " + c.nombre + ".")}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> · ` : ""}<a href="./">Ver la web</a></p>`;
+  out += `<p class="nota" style="text-align:center;margin-top:14px">${n.tel ? `<a href="${wa(n.tel, "Hola, soy " + c.nombre + ".")}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> · ` : ""}<a href="./">Ver la web</a> · <a href="privacidad.html">Tu privacidad</a></p>`;
   $("#app").innerHTML = out;
   conectar(); vivo(animar);
 }
@@ -203,7 +203,8 @@ function entrada(error) {
         <input type="text" id="p-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <div id="p-error" class="aviso rojo oculto" style="margin-top:10px"></div>
         <button class="btn oro bloque" style="margin-top:12px" type="submit">Recibir mi enlace por WhatsApp</button></form>
-      <p class="nota" style="margin-top:12px">¿Tienes tu tarjeta o el sticker de tu auto? Escanea su QR o acércala a tu celular.</p></section>
+      <p class="nota" style="margin-top:12px">¿Tienes tu tarjeta o el sticker de tu auto? Escanea su QR o acércala a tu celular.</p>
+      <p class="nota" style="margin-top:12px"><a href="privacidad.html">Tu privacidad</a></p></section>
     <section class="caja tarjeta aun-no"><h2>¿Todavía no eres cliente?</h2><p class="nota">Tu primer lavado trae 2 sellos de regalo. Lava la tarjeta con el dedo y mira qué ganas al completarla.</p>
       <div id="tj-nueva">${tarjetaHtml({ actuales: 2, cada: 8, premio: "un Express gratis o 40% de descuento en la Exposición AUTOCARE" })}</div>
       <a class="btn oro bloque" href="./?src=portal#paquetes">Separar mi primera hora</a></section>`;

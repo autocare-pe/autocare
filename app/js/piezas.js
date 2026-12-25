@@ -42,7 +42,7 @@ function NuevoClienteRapido({ inicial, cancelar, listo }) {
     if (t && t.length !== 9) return aviso("El WhatsApp debe tener 9 dígitos.", { error: true });
     const existe = t && N.clientePorTel(t);
     if (existe) { aviso("Ese número ya es de " + nombreDe(existe) + ". Lo elegí."); return listo(existe); }
-    const c = D.guardar("clientes", { nombre: f.nombre.trim(), apellido: f.apellido.trim(), tel: t, distrito: f.distrito, direccion: f.direccion, canal: f.canal, estado: "activo", acepta: true, alta: hoy(), codigo: N.codigoReferido(f.nombre), token: undefined });
+    const c = D.guardar("clientes", { nombre: f.nombre.trim(), apellido: f.apellido.trim(), tel: t, distrito: f.distrito, direccion: f.direccion, canal: f.canal, estado: "activo", alta: hoy(), codigo: N.codigoReferido(f.nombre), token: undefined });
     listo(N.asegurarPortal(c));
   };
   return html`<div class="panel" style="display:flex;flex-direction:column;gap:12px">

@@ -64,10 +64,14 @@ function revisarCarpeta(dir) {
   else ok("Ninguna llave ni clave escrita en el código");
 
   // 4. Páginas y archivos principales
-  const BASE = ["index.html", "config.js", "_headers", "reclamos.html", "cliente.html", "enlaces.html", "app/index.html", "app/sw.js", "app/manifest.webmanifest", "app/js/main.js", "app/js/friday.js"];
+  const BASE = ["index.html", "config.js", "_headers", "reclamos.html", "privacidad.html", "cliente.html", "enlaces.html", "app/index.html", "app/sw.js", "app/manifest.webmanifest", "app/js/main.js", "app/js/friday.js"];
   const faltanBase = BASE.filter(f => !todos.includes(f));
   if (faltanBase.length) falla(`Faltan archivos principales: ${faltanBase.join(", ")}`);
-  else ok("Están la web, la app, FRIDAY, el libro de reclamaciones y la página del cliente");
+  else ok("Están la web, la app, FRIDAY, el libro de reclamaciones, la página de privacidad y la del cliente");
+  // la ley pide que la política de privacidad sea fácil de encontrar (Ley 29733, art. 18): pie de la web y junto a cada formulario
+  const sinEnlace = ["index.html", "reclamos.html", "cliente.html"].filter(f => todos.includes(f) && !readFileSync(join(dir, f), "utf8").includes('href="privacidad.html"'));
+  if (sinEnlace.length) falla(`Falta el enlace a «Tu privacidad» en: ${sinEnlace.join(", ")}`);
+  else ok("«Tu privacidad» está enlazada en la web, en el libro de reclamaciones y en la tarjeta del cliente");
 
   // 5. config.js: servidor con el formato de Google (sin mostrarlo) y WhatsApp de 9 dígitos
   let wa = "";

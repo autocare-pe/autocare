@@ -151,7 +151,7 @@ function pasoCita(b) {
 }
 function guardarCita(b) {
   let cli = b.clienteId ? D.uno("clientes", b.clienteId) : null, nuevo = "";
-  if (!cli) { const [nombre, ...ap] = b.nombre.split(" "); cli = N.asegurarPortal(D.guardar("clientes", { nombre, apellido: ap.join(" "), tel: b.tel || "", direccion: b.sinDir ? "" : b.direccion || "", distrito: distritoEn(b.direccion || ""), estado: "activo", acepta: true, alta: hoy() })); nuevo = cli.id; }
+  if (!cli) { const [nombre, ...ap] = b.nombre.split(" "); cli = N.asegurarPortal(D.guardar("clientes", { nombre, apellido: ap.join(" "), tel: b.tel || "", direccion: b.sinDir ? "" : b.direccion || "", distrito: distritoEn(b.direccion || ""), estado: "activo", alta: hoy() })); nuevo = cli.id; }
   const s = serviciosDe(b), total = totalCita(b), dur = durCita(b), R = Object.assign({ adelantoDesdeMin: 180, adelantoPct: 30 }, D.ajuste("reservas", {}));
   const adelanto = dur >= n0(R.adelantoDesdeMin) || s.some(x => x.adelanto) ? Math.ceil((total * n0(R.adelantoPct)) / 100 / 5) * 5 : 0;
   const r = D.guardar("citas", { fecha: b.fecha, hora: b.hora, servicios: b.servicios, tamano: b.tamano || "auto", sucio: !!b.sucio, estado: "confirmada", origen: "app", direccion: b.direccion || "", nota: b.nota || "", clienteId: cli.id, vehiculoId: b.vehiculoId || "", minutos: dur, total, adelanto, adelantoEstado: adelanto ? "pendiente" : "", _cliente: nombreDe(cli), _servicios: s.map(x => x.nombre).join(" + ") });
@@ -286,7 +286,7 @@ function clienteNuevo(txt) {
     if (!x.nombre) return pregunta(r => { const c = telEn(r); if (c.tel) x.tel = c.tel; x.nombre = nombreEn("a " + c.resto, "a"); return x.nombre ? paso() : null; }, { texto: "¿Cómo se llama?", sub: "Dime nombre, apellido y su WhatsApp." });
     if (!x.tel && !x.sin) return pregunta(r => { if (/^(sin|no tengo|no se|despues|luego)\b/.test(norm(r))) { x.sin = true; return paso(); } const c = telEn(r); if (!c.tel) return null; x.tel = c.tel; return paso(); }, { texto: `¿Cuál es el WhatsApp de ${x.nombre}?`, opciones: [{ n: "Sin número por ahora", v: "sin número" }] });
     suelta(); const ya = x.tel && N.clientePorTel(x.tel); if (ya) { recuerda(ya); return { texto: `Ese número ya es de ${nombreDe(ya)}.`, acciones: [btnIr("Ver su ficha", "clientes/" + ya.id, "user")] }; }
-    const [n1, ...ap] = x.nombre.split(" "), c = N.asegurarPortal(D.guardar("clientes", { nombre: n1, apellido: ap.join(" "), tel: x.tel || "", distrito: x.distrito || "", direccion: "", canal: x.canal || "", estado: "activo", acepta: true, alta: hoy() })); recuerda(c);
+    const [n1, ...ap] = x.nombre.split(" "), c = N.asegurarPortal(D.guardar("clientes", { nombre: n1, apellido: ap.join(" "), tel: x.tel || "", distrito: x.distrito || "", direccion: "", canal: x.canal || "", estado: "activo", alta: hoy() })); recuerda(c);
     return { ok: true, animo: "feliz", texto: `${x.nombre} ya está en tus clientes ✅`, sub: [x.tel && telBonito(x.tel), x.distrito, x.canal].filter(Boolean).join(" · "), acciones: [btnDecir("Agendarle una cita", "agenda a " + nombreDe(c), "calendar-days"), btnIr("Ver su ficha", "clientes/" + c.id, "user"), btnDeshacer(() => { D.borrar("clientes", c.id); return { texto: "Deshecho: ya no está en tus clientes." }; })] };
   };
   return paso();

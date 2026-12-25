@@ -22,7 +22,7 @@ const GRUPOS = {
 };
 function destinatariosDe(g) {
   const P = N.perfiles(), mes = hoy().slice(5, 7);
-  return D.lista("clientes").filter(c => c.acepta !== false && c.estado !== "inactivo" && telNorm(c.tel).length === 9).filter(c => {
+  return D.lista("clientes").filter(c => c.acepta === true && c.estado !== "inactivo" && telNorm(c.tel).length === 9).filter(c => {
     if (g === "todos") return true;
     if (g === "cumple") return String(c.cumple || "").slice(5, 7) === mes;
     return (P.get(c.id) || {}).seg === g;
@@ -45,9 +45,11 @@ export default function Campanas({ ruta }) {
 
 function Lista() {
   const [nueva, setNueva] = useState(null);
+  const sinPreguntar = D.lista("clientes").filter(c => c.acepta == null && c.estado !== "inactivo" && telNorm(c.tel).length === 9).length;
   const pasadas = D.lista("campanas").slice().sort((a, c) => String(c.fecha).localeCompare(String(a.fecha)));
   return html`<div class="columnas">
-    <div><${Bloque} titulo="¿A quién le escribes hoy?" sub="Cada grupo con el mensaje que le corresponde">
+    <div>${sinPreguntar > 0 && html`<div style="margin-bottom:14px"><${AvisoLinea} c="oro" icono="info" accion=${html`<${Boton} chico href="#/clientes">Ver clientes<//>`}>${sinPreguntar === 1 ? "A 1 cliente todavía no le preguntas" : `A ${sinPreguntar} clientes todavía no les preguntas`} si acepta${sinPreguntar === 1 ? "" : "n"} promociones, y por eso no sale${sinPreguntar === 1 ? "" : "n"} aquí. Se lo pides desde su ficha, en WhatsApp.<//></div>`}
+      <${Bloque} titulo="¿A quién le escribes hoy?" sub="Cada grupo con el mensaje que le corresponde">
       <div class="grupo">${Object.keys(GRUPOS).map(g => { const n = destinatariosDe(g).length; return html`<${Fila} icono=${g === "cumple" ? "cake" : g === "todos" ? "users" : "megaphone"} colorIcono=${n ? "oro" : ""} titulo=${GRUPOS[g].n} sub=${GRUPOS[g].d}
         der=${html`<b class="cifra">${n}</b>${n > 0 && html`<${Boton} chico tipo="primario" onClick=${() => setNueva(g)}>Preparar<//>`}`} />`; })}</div><//></div>
     <div><${Bloque} titulo="Campañas anteriores">${pasadas.length ? html`<div class="grupo">${pasadas.map(c => { const env = (c.destinatarios || []).filter(x => x.enviado).length; return html`<${Fila} icono="megaphone" titulo=${c.nombre} sub=${fechaCorta(c.fecha) + " · " + env + " de " + (c.destinatarios || []).length + " enviados"} der=${html`<${Insignia} c=${estadoDe("campanas", c.estado).c}>${estadoDe("campanas", c.estado).n}<//>`} href=${"#/campanas/" + c.id} flecha />`; })}</div>` : html`<p class="nota">Aún no envías campañas.</p>`}<//>
