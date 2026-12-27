@@ -41,6 +41,7 @@
   @keyframes destello { 0% { transform: translateX(-100%); } 18%, 100% { transform: translateX(100%); } }
   @keyframes marca { from { opacity: 0; transform: scale(.5) rotate(-14deg); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .gancho, .enl a, .enl .oro::after, main > img:first-child { animation: none; } }
+  .legales a { white-space: nowrap; }
 </style>
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
@@ -62,7 +63,7 @@
     <a class="btn oculto" id="e-google" href="#" target="_blank" rel="noopener">Dejar mi opinión en Google</a>
   </div>
   <p class="nota" style="margin-top:26px" id="redes"></p>
-  <p class="nota" style="margin-top:10px"><a href="reclamos.html">Libro de Reclamaciones</a> · <a href="terminos.html">Términos del servicio</a> · <a href="privacidad.html">Tu privacidad</a></p>
+  <p class="nota legales" style="margin-top:10px"><a href="reclamos.html">Libro de Reclamaciones</a> · <a href="terminos.html">Términos del servicio</a> · <a href="privacidad.html">Tu privacidad</a></p>
 </main>
 <script type="module">
 import { api, CFG, h, wa, fechaLarga, diaSem, enlace } from "./assets/web.js";
