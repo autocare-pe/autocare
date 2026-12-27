@@ -64,14 +64,23 @@ function revisarCarpeta(dir) {
   else ok("Ninguna llave ni clave escrita en el código");
 
   // 4. Páginas y archivos principales
-  const BASE = ["index.html", "config.js", "_headers", "reclamos.html", "privacidad.html", "cliente.html", "enlaces.html", "app/index.html", "app/sw.js", "app/manifest.webmanifest", "app/js/main.js", "app/js/friday.js"];
+  const BASE = ["index.html", "config.js", "_headers", "reclamos.html", "privacidad.html", "terminos.html", "cliente.html", "enlaces.html", "app/index.html", "app/sw.js", "app/manifest.webmanifest", "app/js/main.js", "app/js/friday.js"];
   const faltanBase = BASE.filter(f => !todos.includes(f));
   if (faltanBase.length) falla(`Faltan archivos principales: ${faltanBase.join(", ")}`);
-  else ok("Están la web, la app, FRIDAY, el libro de reclamaciones, la página de privacidad y la del cliente");
+  else ok("Están la web, la app, FRIDAY, el libro de reclamaciones, la privacidad, los términos y la página del cliente");
   // la ley pide que la política de privacidad sea fácil de encontrar (Ley 29733, art. 18): pie de la web y junto a cada formulario
   const sinEnlace = ["index.html", "reclamos.html", "cliente.html"].filter(f => todos.includes(f) && !readFileSync(join(dir, f), "utf8").includes('href="privacidad.html"'));
   if (sinEnlace.length) falla(`Falta el enlace a «Tu privacidad» en: ${sinEnlace.join(", ")}`);
   else ok("«Tu privacidad» está enlazada en la web, en el libro de reclamaciones y en la tarjeta del cliente");
+
+  // el Libro de Reclamaciones se enlaza en cada página pública, siempre a la vista (Ley 29571, art. 150 y 151, con el cambio de la Ley 32495)
+  const sinLibro = ["index.html", "cliente.html", "enlaces.html", "privacidad.html", "terminos.html"].filter(f => todos.includes(f) && !readFileSync(join(dir, f), "utf8").includes('href="reclamos.html"'));
+  if (sinLibro.length) falla(`Falta el enlace al Libro de Reclamaciones en: ${sinLibro.join(", ")}`); else ok("El Libro de Reclamaciones está enlazado en todas las páginas públicas");
+  if (todos.includes("index.html") && !readFileSync(join(dir, "index.html"), "utf8").includes('href="terminos.html"')) falla("Falta el enlace a los Términos del servicio en la web");
+
+  // Costos, proveedores y equipos viven en la hoja de Google: este código lo puede leer cualquiera
+  const conCostos = todos.filter(f => /^app\/js\/(?!vistas\/|esquema\.js).*\.js$/.test(f) && /\b(?:costoProm|costo)\s*:\s*[1-9]/.test(readFileSync(join(dir, f), "utf8")));
+  if (conCostos.length) falla(`Hay costos del negocio escritos en el código público: ${conCostos.join(", ")}`); else ok("Ningún costo del negocio en el código público");
 
   // 5. config.js: servidor con el formato de Google (sin mostrarlo) y WhatsApp de 9 dígitos
   let wa = "";
@@ -207,6 +216,11 @@ async function revisarEnLinea(base, version) {
     const faltan = ["x-content-type-options", "x-frame-options", "strict-transport-security", "content-security-policy"].filter(c => !r.headers.get(c));
     if (faltan.length) falla(`En línea faltan protecciones: ${faltan.join(", ")}`); else ok("Protecciones de seguridad activas en línea");
   } catch (e) { falla("La web no respondió"); }
+
+  // Las páginas que pide la ley responden
+  for (const [ruta, dice] of [["/reclamos", "Libro de Reclamaciones"], ["/privacidad", "Tu privacidad"], ["/terminos", "Términos del servicio"]]) {
+    try { const { r, t } = await traer(ruta); if (r.ok && t.includes(`<h1>${dice}</h1>`)) ok(`${dice}: responde`); else falla(`${ruta} no responde como debe (${r.status})`); } catch (e) { falla(`${ruta} no respondió`); }
+  }
 
   // 3. La app de gestión no aparece en Google
   try {
