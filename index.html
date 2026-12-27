@@ -98,7 +98,7 @@
       <summary><span><b>¿Lo quieres siempre limpio?</b><small id="planes-desde"></small></span></summary>
       <div class="lista-planes" id="lista-planes"></div>
     </details>
-    <p class="movilidad oculto" id="movilidad"></p>
+    <p class="movilidad" id="movilidad">Movilidad incluida en Cayma, Yanahuara, Sachaca, Cercado y Cerro Colorado (hasta 5 km del límite con Cayma).</p>
   </div>
 </div></section>
 
@@ -156,7 +156,7 @@
   </ul>
   <ul class="promesas">
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2.2h7L17 8.5h3v10H4v-10Z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Antes de empezar, revisamos el auto contigo y le tomamos fotos.</span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="12" rx="2.5"/><circle cx="12" cy="12.5" r="2.6"/></svg><span>Pagas al terminar, cuando ya viste el resultado: <b id="pagos">Yape, Plin o efectivo</b>. <span id="pagos-ad"></span></span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="12" rx="2.5"/><circle cx="12" cy="12.5" r="2.6"/></svg><span>Pagas al terminar, cuando ya viste el resultado: <b id="pagos">efectivo, Yape o Plin</b>. <span id="pagos-ad">Sin adelantos.</span></span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.6 7 9.4 4.1-1.8 7-5.1 7-9.4V6l-7-2.8Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg><span>Si algo no queda bien, volvemos y lo repasamos gratis.</span></li>
   </ul>
   <div class="oculto" id="opiniones">
@@ -192,8 +192,8 @@
 
 <footer class="pie-web"><div class="envoltura">
   <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
-  <span id="pie-negocio">Lavado y detailing a domicilio en Arequipa</span>
-  <span class="der"><span id="pie-redes"></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a></span>
+  <span id="pie-negocio">Lavado y detailing a domicilio en Arequipa · WhatsApp 918 091 293</span>
+  <span class="der"><span id="pie-redes"><a href="https://instagram.com/autocare.pe" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@autocaredetailingpe" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596479544246" target="_blank" rel="noopener">Facebook</a></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a></span>
 </div></footer>
 
 <aside aria-label="Reservar o escribirnos">
@@ -978,7 +978,8 @@ function pintar(datos, vivo) {
   const zs = zonas(n);
   if (zs.length) $("#zonas").innerHTML = zs.map(z => `<li>${h(z)}</li>`).join("");
   pintarDistritos(zs);
-  if (n.movilidad) { const m = $("#movilidad"); m.textContent = n.movilidad.split(". ")[0] + "."; m.classList.remove("oculto"); }
+  // El texto que ya trae la página es el mismo de la app: así nada se mueve al llegar. Si lo cambias o lo borras en la app, aquí manda la app
+  { const m = $("#movilidad"), t = n.movilidad ? n.movilidad.split(". ")[0].replace(/\.?$/, ".") : ""; if (m.textContent !== t) m.textContent = t; m.classList.toggle("oculto", !t); }
   if (P.fidelidad && P.fidelidad.premio) $("#premio").textContent = "Tu primer servicio ya trae 2 sellos de regalo. Al completar tu tarjeta: " + String(P.fidelidad.premio).replace(/^Tu regalo( a elegir)?:\s*/i, "").replace(/\bel Exposici[oó]n(?! AUTOCARE)/, "la Exposición AUTOCARE").replace(/\.?$/, ".");
   const E = P.estadisticas || {};
   const prueba = [E.calificaciones >= 5 && `★ ${String(E.promedio).replace(".", ",")} de ${E.calificaciones} clientes`, E.autos >= 10 && `${E.autos} autos atendidos`].filter(Boolean);
