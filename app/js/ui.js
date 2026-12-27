@@ -66,9 +66,9 @@ export function Numero({ etiqueta, ayuda, error, valor, cambiar, prefijo, sufijo
     if (Number(valor) !== actual) setT(valor == null || valor === "" ? "" : String(valor));
   }, [valor]);
   const al = e => {
-    let v = e.currentTarget.value.replace(",", ".").replace(/[^\d.\-]/g, "");
+    let v = e.currentTarget.value.replace(",", ".").replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1");   // sin signo menos: ni precios ni cantidades van en negativo
     setT(v);
-    if (cambiar) cambiar(v === "" || v === "-" || v === "." ? null : Math.round(Number(v) * 10 ** decimales) / 10 ** decimales);
+    if (cambiar) cambiar(v === "" || v === "." ? null : Math.round(Number(v) * 10 ** decimales) / 10 ** decimales);
   };
   const inp = html`<input id=${id} class="entrada cifra" type="text" inputmode="decimal" value=${t} onInput=${al} ...${resto} />`;
   return html`<${Campo} etiqueta=${etiqueta} ayuda=${ayuda} error=${error} id=${id} clase=${clase}>
@@ -399,7 +399,7 @@ export function celebrar(desde, fuerza = 1) {
   setTimeout(() => capa.remove(), 1800);
 }
 export function Sellos({ actuales, cada }) {
-  return html`<div class="sellos" aria-label=${`${actuales} de ${cada} sellos`}>${Array.from({ length: cada }, (_, i) => html`<span class=${clases("sello", i < actuales && "si")}>${i < actuales ? html`<${Icono} n="sparkles" />` : i === cada - 1 ? html`<${Icono} n="gift" />` : null}</span>`)}</div>`;
+  return html`<div class="sellos" role="img" aria-label=${`${actuales} de ${cada} sellos`}>${Array.from({ length: cada }, (_, i) => html`<span class=${clases("sello", i < actuales && "si")}>${i < actuales ? html`<${Icono} n="sparkles" />` : i === cada - 1 ? html`<${Icono} n="gift" />` : null}</span>`)}</div>`;
 }
 
 // ---------------------------------------------------------------- firma en pantalla

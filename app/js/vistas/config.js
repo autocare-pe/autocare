@@ -131,7 +131,7 @@ function FormServicio({ s, cerrar }) {
       <${MasDatos} titulo="Cómo se ve en tu web" abierto=${!!(f.paquete || f.descripcion)}>
         <${Interruptor} etiqueta="Es un paquete (sale en la sección de paquetes de tu web)" ...${b(f, set, "paquete")} />
         ${f.paquete && html`<${Area} etiqueta="Qué incluye (una línea por beneficio)" filas=${5} ...${b(f, set, "incluye")} ayuda="Escribe lo que gana el cliente: «Pintura brillante como nueva», no «cera carnauba»." />`}
-        <${Interruptor} etiqueta="Destacado (el que quieres que elijan)" ayuda="Arma 3 paquetes y destaca el del medio. El más caro sirve de ancla para que el del medio se vea conveniente (efecto señuelo, Dan Ariely)." ...${b(f, set, "destacado")} />
+        <${Interruptor} etiqueta="Destacado (el que quieres que elijan)" ayuda="Es el que recomiendan: sale en un recuadro en la web. Que sea el que de verdad le conviene a la mayoría." ...${b(f, set, "destacado")} />
         <${Area} etiqueta="Descripción para tu web" ...${b(f, set, "descripcion")} placeholder="Qué incluye, en palabras del cliente" />
         <${CampoFotos} etiqueta="Foto para la web (opcional)" valor=${f.fotoId ? [f.fotoId] : []} cambiar=${v => set("fotoId", v[v.length - 1] || "")} tipo="marketing" nombre=${"servicio " + f.nombre} max=${1} />
       <//>

@@ -1,100 +1,49 @@
-// AUTOCARE · configuración inicial propuesta para tu negocio (se carga una vez desde Ayuda)
-// Precios de insumos: catálogo Extreme Wash / Auto Premium 2026. Todo se puede cambiar después en la app.
+// AUTOCARE · catálogo de arranque: los mismos paquetes, adicionales y planes que muestra la web. Sirve para empezar desde cero o para
+// recuperar uno que se borró; nunca cambia los que ya tienes. Los costos, proveedores y equipos no van aquí: este archivo lo puede leer
+// cualquiera, y esos datos viven solo en tu hoja de Google.
 import * as D from "./datos.js";
 import { hoy } from "./util.js";
 
-const PRODUCTOS = [
-  { k: "shampoo", nombre: "Shampoo con cera carnauba 4 L", marca: "Extreme Wash", categoria: "Lavado", unidad: "galón", costoProm: 24, rinde: 60, minimo: 1 },
-  { k: "apc", nombre: "APC All Power (multiuso) 4 L", marca: "Extreme Wash", categoria: "Interior", unidad: "galón", costoProm: 24, rinde: 40, minimo: 1 },
-  { k: "motor", nombre: "Desengrasante de motor 4 L", marca: "Extreme Wash", categoria: "Motor", unidad: "galón", costoProm: 24, rinde: 25, minimo: 1 },
-  { k: "llantas", nombre: "Silicona brillante de llantas 4 L", marca: "Extreme Wash", categoria: "Exterior", unidad: "galón", costoProm: 24, rinde: 80, minimo: 1 },
-  { k: "tablero", nombre: "Silicona de tablero y puertas 4 L", marca: "Extreme Wash", categoria: "Interior", unidad: "galón", costoProm: 24, rinde: 100, minimo: 1 },
-  { k: "vidrios", nombre: "New Glass limpiavidrios 4 L", marca: "Auto Premium", categoria: "Vidrios", unidad: "galón", costoProm: 25, rinde: 80, minimo: 1 },
-  { k: "cera", nombre: "Shine Wax cera carnauba 500 ml", marca: "Auto Premium", categoria: "Protección", unidad: "frasco", costoProm: 25, rinde: 15, minimo: 1 },
-  { k: "aroma", nombre: "Aromas Fancy 250 ml", marca: "Auto Premium", categoria: "Interior", unidad: "frasco", costoProm: 15, rinde: 50, minimo: 1 },
-  { k: "fundas", nombre: "Fundas desechables de volante (30 u)", marca: "", categoria: "Protección", unidad: "paquete", costoProm: 11.61, rinde: 30, minimo: 1, stock: 2 }
-];
-// Paquetes con efecto señuelo: el del medio cuesta poco más que el básico y mucho menos que el premium
 const SERVICIOS = [
-  { nombre: "Esencial", categoria: "lavado", precio: 45, minutos: 90, paquete: true, orden: 1, volver: 15, porTamano: true,
-    descripcion: "Tu auto limpio por dentro y por fuera, sin moverte de casa.",
-    incluye: "Carrocería lavada a mano, sin marcas de agua\nAros y llantas limpios\nInterior aspirado\nTablero y vidrios sin polvo",
-    pasos: ["Revisión de llegada con fotos", "Prelavado con espuma", "Lavado a mano con shampoo con cera", "Aros y llantas", "Secado con microfibra", "Aspirado de asientos y alfombras", "Tablero, puertas y vidrios", "Fotos de después"],
-    receta: { shampoo: 1, llantas: 1, tablero: 1, vidrios: 1, fundas: 1 } },
-  { nombre: "Brillo Total", categoria: "proteccion", precio: 79, minutos: 120, paquete: true, destacado: true, orden: 2, volver: 21, porTamano: true,
-    descripcion: "El que deja tu auto como recién salido de la tienda.",
-    incluye: "Todo lo del Esencial +\nBrillo profundo con cera carnauba\nProtección contra sol, lluvia y polvo\nLlantas negras como nuevas\nAspirado a fondo y alfombras\nAroma a elección",
-    pasos: ["Revisión de llegada con fotos", "Prelavado con espuma", "Lavado a mano con shampoo con cera", "Aros y llantas a fondo", "Secado con microfibra", "Encerado carnauba a mano", "Silicona en llantas", "Aspirado profundo y alfombras", "Tablero, puertas y vidrios", "Aroma", "Fotos de después"],
-    receta: { shampoo: 1, llantas: 1, tablero: 1, vidrios: 1, cera: 1, aroma: 1, fundas: 1 } },
-  { nombre: "Detallado Premium", categoria: "interior", precio: 189, minutos: 270, paquete: true, orden: 3, volver: 60, porTamano: true, adelanto: true,
-    descripcion: "Renovación completa por dentro y por fuera.",
-    incluye: "Todo lo del Brillo Total +\nAsientos, techo y alfombras limpiados a fondo\nManchas difíciles tratadas\nMotor limpio y protegido\nPlásticos renovados\nOlor a nuevo",
-    pasos: ["Revisión de llegada con fotos", "Motor: desengrasante y enjuague", "Prelavado con espuma", "Lavado a mano", "Aros y llantas a fondo", "Secado", "Encerado carnauba", "Asientos y techo con APC y cepillo", "Alfombras a fondo", "Plásticos y tablero", "Vidrios", "Aroma", "Control de calidad y fotos"],
-    receta: { shampoo: 1, apc: 2, motor: 1, llantas: 1, tablero: 1, vidrios: 1, cera: 1, aroma: 1, fundas: 1 } },
-  { nombre: "Limpieza de motor", categoria: "adicional", precio: 35, minutos: 30, orden: 10, porTamano: false, receta: { motor: 1 }, descripcion: "Motor limpio y protegido, sin grasa." },
-  { nombre: "Suciedad fuerte", categoria: "adicional", precio: 30, minutos: 40, orden: 11, porTamano: true, receta: { apc: 0.5 }, descripcion: "Barro, pelos de mascota o manchas fuertes. Se confirma en el auto antes de empezar." },
-  { nombre: "Limpieza de sensores y cámaras", categoria: "adicional", precio: 15, minutos: 15, orden: 12, porTamano: false, receta: { vidrios: 0.3 }, descripcion: "Sensores de estacionamiento y cámaras limpios para que funcionen bien." }
+  { id: "99f8dfaf74a5", nombre: "Express", categoria: "lavado", precio: 39, minutos: 45, paquete: true, orden: 1, volver: 15, porTamano: true, descripcion: "Solo por fuera: lavado a mano, aros, vidrios y llantas con protector UV.",
+    incluye: "Solo por fuera: el interior no está incluido\nLavado a mano con shampoo con cera carnauba\nAros y llantas lavados con cepillo\nVidrios por fuera\nLlantas y plásticos exteriores con protector UV\nSecado con microfibra",
+    pasos: ["Revisión de llegada con fotos", "Prelavado con espuma", "Lavado a mano", "Aros y llantas", "Secado con microfibra", "Protector UV en llantas y plásticos", "Fotos de después"] },
+  { id: "4459bc99e0a6", nombre: "Completo", categoria: "lavado", precio: 55, minutos: 120, paquete: true, orden: 2, volver: 15, porTamano: true, descripcion: "Por fuera y por dentro: todo el Express más el interior aspirado y limpio.",
+    incluye: "Todo el Express: lavado a mano por fuera, aros, vidrios y protector UV\nAspirado de asientos, alfombras y maletera\nTablero, consola y puertas limpios con APC (limpiador multiuso)\nTablero y puertas con protector UV\nVidrios por dentro",
+    pasos: ["Revisión de llegada con fotos", "Todo el Express", "Aspirado de asientos, alfombras y maletera", "Tablero, consola y puertas", "Vidrios por dentro", "Fotos de después"] },
+  { id: "61beb3f1d0a3", nombre: "Impecable", categoria: "interior", precio: 70, minutos: 210, paquete: true, destacado: true, orden: 3, volver: 21, porTamano: true, descripcion: "Todo el Completo a detalle, con cera a mano, aros descontaminados y aroma.",
+    incluye: "Todo el Completo: por fuera y por dentro\nCera carnauba a mano en toda la pintura: brillo profundo\nAros descontaminados: sale el polvo de freno pegado que el lavado no quita\nDetalle fino: rieles de asiento, pedales, jaladores y tapasol\nCinturones, rejillas de aire, portavasos y marcos de puertas\nAlfombras y maletera lavadas con APC, no solo aspiradas\nAromatizante de perfumería fina",
+    pasos: ["Revisión de llegada con fotos", "Todo el Completo", "Aros descontaminados", "Cera carnauba a mano", "Detalle fino del interior", "Alfombras y maletera con APC", "Aroma", "Control de calidad y fotos"] },
+  { id: "478afcdc3f6c", nombre: "Exposición AUTOCARE", categoria: "proteccion", precio: 129, minutos: 270, paquete: true, orden: 4, volver: 60, porTamano: true, descripcion: "Para exhibir: todo el Impecable con sellado cerámico de hasta 3 meses, motor y bajos.",
+    incluye: "Todo el Impecable: detalle fino, alfombras lavadas, aros descontaminados y aroma\nSellado cerámico en vez de la cera: brillo y protección hasta por 3 meses\nMotor desengrasado y acondicionado\nPasos de rueda y bajos desengrasados (sin elevar el auto)",
+    pasos: ["Revisión de llegada con fotos", "Motor y bajos", "Todo el Impecable, sin la cera", "Sellado cerámico", "Control de calidad y fotos"] },
+  { nombre: "Interior rápido", categoria: "adicional", precio: 18, minutos: 20, orden: 10, descripcion: "Aspirado, tablero y vidrios por dentro." },
+  { nombre: "Aros descontaminados", categoria: "adicional", precio: 35, minutos: 20, orden: 11, porTamano: true, descripcion: "Saca el polvo de freno pegado que el lavado no quita: el producto se pone morado al actuar." },
+  { nombre: "Sellado cerámico", categoria: "adicional", precio: 40, minutos: 20, orden: 12, porTamano: true, descripcion: "Sellador con SiO2: protege la pintura hasta por 3 meses." },
+  { nombre: "Limpieza de motor", categoria: "adicional", precio: 35, minutos: 30, orden: 13, descripcion: "Motor desengrasado y acondicionado: limpio y sin grasa." },
+  { nombre: "Cera carnauba", categoria: "adicional", precio: 15, minutos: 30, orden: 14, porTamano: true, descripcion: "Brillo profundo, aplicada a mano." },
+  { nombre: "Aromatizante", categoria: "adicional", precio: 10, minutos: 5, orden: 15, descripcion: "Perfumería fina para la cabina, al terminar." },
+  { nombre: "Suciedad fuerte", categoria: "adicional", precio: 25, minutos: 30, orden: 16, porTamano: true, descripcion: "Barro, pelos de mascota o manchas fuertes. Se confirma en el auto antes de empezar." }
 ];
 const PLANES = [
-  { nombre: "Club AUTOCARE", tipo: "mensual", precio: 139, vigencia: 30, destacado: true,
-    incluye: "2 Brillo Total al mes en tu día fijo · prioridad de horario · 10% en adicionales · sellos dobles" },
-  { nombre: "Plan Semanal", tipo: "mensual", precio: 149, vigencia: 30,
-    incluye: "4 lavados Esencial al mes (1 por semana) · tu auto siempre limpio · prioridad de horario" }
-];
-const ACTIVOS = [
-  { nombre: "Hidrolavadora portátil", tipo: "equipo", costo: 140, vidaMeses: 24, cadaDias: 30 },
-  { nombre: "Aspiradora inalámbrica 2 en 1", tipo: "equipo", costo: 103.27, vidaMeses: 24, cadaDias: 30 },
-  { nombre: "Espumadora eléctrica (foam)", tipo: "equipo", costo: 86.74, vidaMeses: 24, cadaDias: 30 },
-  { nombre: "Kit de microfibras y toallas", tipo: "herramienta", costo: 40, vidaMeses: 6, cadaDias: 0 },
-  { nombre: "Cepillo quitapelos", tipo: "herramienta", costo: 4.75, vidaMeses: 12, cadaDias: 0 },
-  { nombre: "Auto (servicios ligeros y cerca)", tipo: "vehiculo", costo: 0, vidaMeses: 0, cadaDias: 90, notas: "Para servicios ligeros o zonas cercanas." },
-  { nombre: "Camioneta (servicios pesados o lejos)", tipo: "vehiculo", costo: 0, vidaMeses: 0, cadaDias: 90, notas: "De mi papá. Para detallados, equipos pesados o zonas lejanas." }
-];
-const POR_COMPRAR = [
-  { item: "SET 120 Extreme Wash (motor, APC, shampoo, llantas y tablero, 4 L c/u)", precio: 120, prioridad: 1, donde: "Extreme Wash · 998 396 212", revisar: "Que vengan los 5 galones sellados" },
-  { item: "New Glass limpiavidrios 4 L", precio: 25, prioridad: 1, donde: "Auto Premium (Extreme Wash)" },
-  { item: "Shine Wax cera carnauba 500 ml", precio: 25, prioridad: 1, donde: "Auto Premium (Extreme Wash)" },
-  { item: "Aromas Fancy 250 ml", precio: 15, prioridad: 2, donde: "Auto Premium (Extreme Wash)" },
-  { item: "Beats Degreaser desengrasante de aros 4 L", precio: 45, prioridad: 3, donde: "Auto Premium (Extreme Wash)", revisar: "No usar en aros pintados" }
+  { nombre: "Plan Quincenal", tipo: "mensual", precio: 65, vigencia: 30, incluye: "2 Express (lavado exterior) al mes en tu día fijo, el de tu zona · prioridad de horario · precio para auto (SUV y camioneta se ajustan)" },
+  { nombre: "Club Completo", tipo: "mensual", precio: 99, vigencia: 30, destacado: true, incluye: "2 Completo al mes" }
 ];
 
 export function yaCargada() { return !!D.ajuste("semillaCargada"); }
 export function aplicar() {
-  const n = { productos: 0, servicios: 0, planes: 0, activos: 0, porComprar: 0 };
-  const existe = (e, nombre, k = "nombre") => D.lista(e).find(x => String(x[k] || "").toLowerCase() === nombre.toLowerCase());
-  let prov = existe("proveedores", "Extreme Wash / Auto Premium");
-  if (!prov) prov = D.guardar("proveedores", { nombre: "Extreme Wash / Auto Premium", rubro: "Productos de limpieza automotriz", tel: "998396212", notas: "@Extremewash.pe · catálogo 2026" });
-  const ids = {};
-  PRODUCTOS.forEach(p => {
-    const ya = existe("productos", p.nombre);
-    if (ya) { ids[p.k] = ya.id; return; }
-    const { k, ...r } = p;
-    ids[k] = D.guardar("productos", Object.assign({ stock: 0, activo: true, proveedorId: prov.id }, r)).id; n.productos++;
-  });
-  SERVICIOS.forEach(s => {
-    if (existe("servicios", s.nombre)) return;
-    D.guardar("servicios", Object.assign({ estado: "activo", web: true }, s, {
-      pasos: (s.pasos || []).map(t => ({ t })), receta: Object.keys(s.receta || {}).map(k => ({ productoId: ids[k], usos: s.receta[k] })).filter(x => x.productoId)
-    })); n.servicios++;
-  });
-  PLANES.forEach(p => { if (!existe("planes", p.nombre)) { D.guardar("planes", Object.assign({ activo: true, web: true }, p)); n.planes++; } });
-  ACTIVOS.forEach(a => { if (!existe("activos", a.nombre)) { D.guardar("activos", Object.assign({ estado: "operativo", fechaCompra: hoy(), residual: 0 }, a)); n.activos++; } });
-  POR_COMPRAR.forEach(p => { if (!existe("porComprar", p.item, "item")) { D.guardar("porComprar", Object.assign({ tipo: "insumo", cant: 1, estado: "pendiente" }, p)); n.porComprar++; } });
-  const neg = D.ajuste("negocio", {}), vacio = k => !neg[k];
-  D.fijarAjuste("negocio", Object.assign({}, neg, {
-    nombre: neg.nombre || "AUTOCARE", eslogan: neg.eslogan || "Detailing a domicilio en Arequipa",
-    tel: neg.tel || "918091293", distrito: vacio("distrito") || neg.distrito === "Arequipa" ? "Cayma, Arequipa" : neg.distrito,
-    zonas: neg.zonas || "Cayma, Yanahuara, Cerro Colorado, Sachaca, Cercado y alrededores (otras zonas, consultar)",
-    pagos: neg.pagos || "Efectivo, Yape o Plin", yape: neg.yape || { numero: "918091293", titular: "" },
-    redes: Object.assign({ ig: "autocare.pe" }, neg.redes || {})
-  }));
+  const n = { servicios: 0, planes: 0 }, igual = (a, b) => String(a || "").trim().toLowerCase() === b.toLowerCase();
+  const falta = (e, x) => !D.lista(e).some(y => (x.id && y.id === x.id) || igual(y.nombre, x.nombre));
+  SERVICIOS.forEach(s => { if (falta("servicios", s)) { D.guardar("servicios", Object.assign({ estado: "activo", web: true }, s, { pasos: (s.pasos || []).map(t => ({ t })) })); n.servicios++; } });
+  PLANES.forEach(p => { if (falta("planes", p)) { D.guardar("planes", Object.assign({ activo: true, web: true }, p)); n.planes++; } });
+  const neg = D.ajuste("negocio", {}) || {};
+  D.fijarAjuste("negocio", Object.assign({ nombre: "AUTOCARE", eslogan: "Lavado y detailing a domicilio", tel: "918091293", distrito: "Arequipa", pagos: "Efectivo, Yape o Plin",
+    zonas: "Cayma, Yanahuara, Sachaca, Cercado y Cerro Colorado" }, Object.fromEntries(Object.entries(neg).filter(([, v]) => v !== "" && v !== null && v !== undefined))));
   if (!D.ajuste("horario")) {
-    const dias = {}; for (let d = 0; d < 7; d++) dias[d] = [["07:00", "20:00"]];
-    D.fijarAjuste("horario", { dias, intervalo: 30, traslado: 30, maxHoras: 8, anticipacion: 6, diasAdelante: 21, bloqueos: [] });
+    const sem = [["08:00", "18:00"]];
+    D.fijarAjuste("horario", { dias: { 0: [["08:00", "14:00"]], 1: [], 2: sem, 3: sem, 4: sem, 5: sem, 6: sem }, intervalo: 30, traslado: 30, maxHoras: 8, anticipacion: 12, diasAdelante: 21, bloqueos: [] });
   }
-  D.fijarAjuste("fidelidad", Object.assign({}, D.ajuste("fidelidad", {}), { activo: true, manual: true, cada: 8, regalo: 2, bono: 1,
-    premio: "Tu regalo a elegir: un Esencial gratis o 40% de descuento en el Detallado Premium" }));
-  if (!D.ajuste("contenidoMetas")) D.fijarAjuste("contenidoMetas", { porSemana: 5, reels: 3 });
+  if (!D.ajuste("fidelidad")) D.fijarAjuste("fidelidad", { activo: true, manual: true, cada: 8, regalo: 2, bono: 1, premio: "Tu regalo a elegir: un Express gratis o 40% de descuento en la Exposición AUTOCARE" });
   D.fijarAjuste("semillaCargada", { fecha: hoy(), n });
   return n;
 }

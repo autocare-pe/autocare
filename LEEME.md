@@ -38,12 +38,24 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | `assets/tarjeta.css` y `assets/tarjeta.js` | La tarjeta de regalo: espuma, sellos y dorso con el premio. La usan la web y `cliente.html` |
 | `cliente.html` | Mis recompensas: la tarjeta de sellos y el historial de cada cliente |
 | `enlaces.html` | La página de enlaces para Instagram, TikTok y los QR |
+| `reclamos.html`, `privacidad.html`, `terminos.html` | Lo que pide la ley: libro de reclamaciones, datos personales y términos del servicio. El RUC, el nombre legal y el domicilio salen solos de la app (Configuración › Negocio › Datos legales) |
+| `assets/casa.js` | Si alguien llega a la copia que publica GitHub, lo pasa a la dirección buena |
 
 Al cambiar un archivo de `assets/`, sube el número `?v=` donde se carga (y la constante `V` de `diseno.js`): así los celulares bajan el nuevo.
+
+## Precios
+
+Los precios salen de la app. El precio especial del Express (lanzamiento y día de zona) lo pone el servidor y la web lo lee de ahí:
+la reserva siempre queda anotada con el precio del servidor, diga lo que diga el navegador.
+
+## Medir anuncios
+
+Si algún día se enciende un píxel en `config.js`, la web pregunta antes de cargarlo. Ese mismo día hay que contarlo en `privacidad.html`.
 
 ## Qué NO va aquí
 
 - Claves, llaves o tokens. La llave de Cloudflare está guardada en Settings › Secrets and variables › Actions (nombre CLOUDFLARE), y nadie la ve.
+- Costos, proveedores, márgenes o la estrategia del negocio, ni en comentarios: este código lo puede leer cualquiera.
 - El plan con datos (`.json`), el código del servidor de Google (`.gs`), respaldos, Excel o calendarios.
 
 La revisión automática frena la publicación si aparece cualquiera de estos archivos.

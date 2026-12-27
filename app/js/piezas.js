@@ -84,7 +84,7 @@ export function FormVehiculoRapido({ clienteId, cancelar, listo, inicial }) {
 }
 
 // ---------------------------------------------------------------- servicios
-export function ElegirServicios({ valor = [], cambiar, tamano, etiqueta = "Servicios" }) {
+export function ElegirServicios({ valor = [], cambiar, tamano, etiqueta = "Servicios", precio = s => N.precioCon(s, tamano) }) {
   const servs = N.serviciosActivos();
   const grupos = {};
   servs.forEach(s => (grupos[s.categoria || "lavado"] = grupos[s.categoria || "lavado"] || []).push(s));
@@ -97,8 +97,8 @@ export function ElegirServicios({ valor = [], cambiar, tamano, etiqueta = "Servi
       ${grupos[g].map(s => html`<button type="button" class="fila compacta" onClick=${() => tocar(s.id)}>
         <span class=${clases("marca-check", valor.includes(s.id) && "si")}>${valor.includes(s.id) && html`<${Icono} n="check" />`}</span>
         <span class="cuerpo"><span class="t">${s.nombre}</span><span class="s">${duracion(s.minutos || 60)}${s.adelanto ? " · pide adelanto" : ""}</span></span>
-        <span class="der"><b class="cifra">${soles(N.precioCon(s, tamano))}</b></span></button>`)}`)}</div>
-    ${elegidos.length > 0 && html`<div class="par total"><span>${elegidos.length === 1 ? "1 servicio" : elegidos.length + " servicios"} · ${duracion(N.minutosCon(elegidos, tamano))}</span><b>${soles(elegidos.reduce((a, s) => a + N.precioCon(s, tamano), 0))}</b></div>`}
+        <span class="der"><b class="cifra">${soles(precio(s))}</b></span></button>`)}`)}</div>
+    ${elegidos.length > 0 && html`<div class="par total"><span>${elegidos.length === 1 ? "1 servicio" : elegidos.length + " servicios"} · ${duracion(N.minutosCon(elegidos, tamano))}</span><b>${soles(elegidos.reduce((a, s) => a + precio(s), 0))}</b></div>`}
   <//>`;
 }
 

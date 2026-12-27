@@ -200,7 +200,9 @@ export function FormCita({ inicial = {}, cerrar }) {
   const cat = D.lista("servicios"), elegidos = cat.filter(s => (f.servicios || []).includes(s.id));
   // Auto muy sucio o con mascota: no se cobra más, pero se reserva más tiempo para que no se cruce con la siguiente cita
   const dur = elegidos.length ? N.minutosCon(elegidos, f.tamano) + (f.sucio ? 30 : 0) : n0(f.minutos) || 60;
-  const total = elegidos.reduce((a, s) => a + N.precioCon(s, f.tamano), 0);
+  // Lo que se le dijo al reservar se respeta mientras no cambie el tamaño; lo que se agrega va al precio de ese día y ese distrito
+  const conPrecio = Object.assign({}, f, { precios: (inicial.tamano || "auto") === (f.tamano || "auto") ? inicial.precios : null }), precioDe = s => N.precioCita(s, conPrecio);
+  const total = elegidos.reduce((a, s) => a + precioDe(s), 0);
   const R = Object.assign({ adelantoDesdeMin: 180, adelantoPct: 30 }, D.ajuste("reservas", {}));
   const pideAdelanto = dur >= n0(R.adelantoDesdeMin) || elegidos.some(s => s.adelanto);
   const sugerido = pideAdelanto ? Math.ceil((total * n0(R.adelantoPct)) / 100 / 5) * 5 : 0;
@@ -226,7 +228,7 @@ export function FormCita({ inicial = {}, cerrar }) {
     }
     const cli = D.uno("clientes", f.clienteId);
     const adelanto = f.adelanto === undefined || f.adelanto === null ? sugerido : n0(f.adelanto);
-    const r = D.guardar("citas", Object.assign({}, inicial, f, { hora, minutos: dur, total, adelanto, adelantoEstado: adelanto ? f.adelantoEstado || "pendiente" : "", _cliente: nombreDe(cli), _servicios: elegidos.map(s => s.nombre).join(" + ") }));
+    const r = D.guardar("citas", Object.assign({}, inicial, f, { hora, minutos: dur, total, precios: Object.fromEntries(elegidos.map(s => [s.id, precioDe(s)])), adelanto, adelantoEstado: adelanto ? f.adelantoEstado || "pendiente" : "", _cliente: nombreDe(cli), _servicios: elegidos.map(s => s.nombre).join(" + ") }));
     if (!editando) N.asegurarPortal(cli);
     aviso(editando ? "Cita actualizada." : "Cita agendada para " + relativa(r.fecha) + (r.hora ? " a las " + r.hora : "") + ".",
       !editando && cli && cli.tel ? { accion: { n: "Avisar por WhatsApp", f: () => enviarWa(cli.tel, N.mensaje(adelanto ? "adelanto" : "confirmar", N.varsCita(r))) } } : {});
@@ -237,7 +239,7 @@ export function FormCita({ inicial = {}, cerrar }) {
       <${ElegirCliente} valor=${f.clienteId} cambiar=${elegirCliente} />
       <${ElegirVehiculo} clienteId=${f.clienteId} valor=${f.vehiculoId} cambiar=${(id, v) => set({ vehiculoId: id, tamano: (v && v.tamano) || f.tamano })} />
       <${Segmentos} etiqueta="Tamaño del vehículo" valor=${f.tamano} cambiar=${v => set("tamano", v)} opciones=${N.tamanos().map(t => ({ v: t.id, n: t.n.split(" ")[0] }))} />
-      <${ElegirServicios} valor=${f.servicios} cambiar=${v => set("servicios", v)} tamano=${f.tamano} />
+      <${ElegirServicios} valor=${f.servicios} cambiar=${v => set("servicios", v)} tamano=${f.tamano} precio=${precioDe} />
       ${elegidos.length > 0 && html`<${Interruptor} etiqueta="Auto muy sucio o con mascota (+30 min)" valor=${!!f.sucio} cambiar=${v => set("sucio", v)} ayuda="No se cobra más: solo se reserva más tiempo para no cruzarse con la siguiente cita." />`}
       <div class="campo"><span class="etq">Fecha</span>
         <div class="dias-rapidos">${dias.map(d => html`<button type="button" class=${clases("dia-rapido", d === f.fecha && "activo", !N.capacidadDia(d) && "lleno")} onClick=${() => set("fecha", d)}><small>${DIAS_CORTOS[diaSemana(d)]}</small><b>${Number(d.slice(8))}</b></button>`)}</div>

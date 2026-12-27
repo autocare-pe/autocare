@@ -113,7 +113,7 @@ function PasoServicios({ listo }) {
   const poner = (s, k, v) => setCambios(Object.assign({}, cambios, { [s.id]: Object.assign({}, cambios[s.id], { [k]: v }) }));
   const ok = () => { Object.keys(cambios).forEach(id => D.cambiar("servicios", id, cambios[id])); aviso("Precios guardados."); listo(); };
   const sugeridos = async () => { const m = await import("../semilla.js"); const r = m.aplicar(); aviso(`Listo: ${r.servicios} servicios sugeridos. Ajusta los precios a tu gusto.`); };
-  if (!servs.length) return html`<p>Aún no tienes servicios. Puedes empezar con los paquetes sugeridos (Esencial, Brillo Total y Detallado Premium, más adicionales) y ajustar los precios.</p>
+  if (!servs.length) return html`<p>Aún no tienes servicios. Puedes empezar con los paquetes de la web (Express, Completo, Impecable y Exposición, más adicionales) y ajustar los precios.</p>
     <div class="btns"><${Boton} tipo="primario" grande icono="sparkles" onClick=${sugeridos}>Cargar paquetes sugeridos<//><${Boton} href="#/config/servicios">Crear los míos<//></div>`;
   return html`<p class="nota">Revisa el precio (para auto o sedán) y cuánto demora cada uno. SUV y camioneta suben solos. Para fotos, pasos y más detalles: Configuración → Servicios.</p>
     <div class="grupo">${servs.map(s => html`<div class="fila servicio-rapido"><span class="cuerpo"><span class="t">${s.nombre}</span><span class="s">${s.paquete ? "Paquete" : "Adicional"}</span></span>

@@ -219,6 +219,12 @@ function BannerPractica() {
   if (!D.enPractica()) return null;
   return html`<a class="banner-practica" href="#/datos"><${Icono} n="flask-conical" t=${16} /><span><b>Modo práctica</b><span class="solo-ancho"> · lo que crees se borra junto después</span></span><span class="ir">Mis datos ›</span></a>`;
 }
+// GitHub publica por su cuenta otra copia de la app, sin las protecciones de Cloudflare. Si alguien la abre, se le dice cuál es la buena.
+function BannerCopia() {
+  if (!/(^|\.)github\.io$/.test(location.hostname)) return null;
+  const p = D.estado.pendientes + D.estado.fotos;
+  return html`<a class="banner-practica" href="https://autocare-pe.pages.dev/app/"><${Icono} n="circle-alert" t=${16} /><span><b>Esta es la copia antigua.</b> ${p ? "Espera a que diga «Guardado» y abre la buena." : "Abre la app buena y agrégala a tu pantalla de inicio."}</span><span class="ir">Abrir ›</span></a>`;
+}
 function Barra({ titulo, abrirPaleta, modulo }) {
   const [borde, setBorde] = useState(false);
   useEffect(() => { const f = () => setBorde(window.scrollY > 4); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
@@ -330,6 +336,7 @@ export function App() {
     <div class="principal">
       <${Barra} titulo=${titulo || (item ? item.n : "")} abrirPaleta=${() => setPaleta(true)} modulo=${ruta.modulo} />
       <${BarraMovil} titulo=${titulo || (item ? item.n : "AUTOCARE")} abrirPaleta=${() => setPaleta(true)} modulo=${ruta.modulo} />
+      <${BannerCopia} />
       <${BannerPractica} />
       <main class="contenido" id="contenido">
         ${permitido && !ruta.partes.length && html`<${PrimeraVez} key=${ruta.modulo} modulo=${ruta.modulo} />`}

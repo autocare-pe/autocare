@@ -74,7 +74,7 @@ export function nombreEn(txt, previas = "a|para|con|de|cliente|clienta|es") {
 }
 const serviciosDe = b => (b.servicios || []).map(id => D.uno("servicios", id)).filter(Boolean);
 const durCita = b => { const s = serviciosDe(b); return s.length ? N.minutosCon(s, b.tamano || "auto") + (b.sucio ? 30 : 0) : 60; };
-const totalCita = b => suma(serviciosDe(b), s => N.precioCon(s, b.tamano || "auto"));
+const totalCita = b => suma(serviciosDe(b), s => N.precioCita(s, b));
 /** Llena el borrador con todo lo que diga la frase. Devuelve true si encontró algo. */
 function llenarCita(b, txt, campo) {
   let algo = false; const pone = (k, v) => { if (v) { b[k] = v; algo = true; } };
@@ -154,7 +154,7 @@ function guardarCita(b) {
   if (!cli) { const [nombre, ...ap] = b.nombre.split(" "); cli = N.asegurarPortal(D.guardar("clientes", { nombre, apellido: ap.join(" "), tel: b.tel || "", direccion: b.sinDir ? "" : b.direccion || "", distrito: distritoEn(b.direccion || ""), estado: "activo", alta: hoy() })); nuevo = cli.id; }
   const s = serviciosDe(b), total = totalCita(b), dur = durCita(b), R = Object.assign({ adelantoDesdeMin: 180, adelantoPct: 30 }, D.ajuste("reservas", {}));
   const adelanto = dur >= n0(R.adelantoDesdeMin) || s.some(x => x.adelanto) ? Math.ceil((total * n0(R.adelantoPct)) / 100 / 5) * 5 : 0;
-  const r = D.guardar("citas", { fecha: b.fecha, hora: b.hora, servicios: b.servicios, tamano: b.tamano || "auto", sucio: !!b.sucio, estado: "confirmada", origen: "app", direccion: b.direccion || "", nota: b.nota || "", clienteId: cli.id, vehiculoId: b.vehiculoId || "", minutos: dur, total, adelanto, adelantoEstado: adelanto ? "pendiente" : "", _cliente: nombreDe(cli), _servicios: s.map(x => x.nombre).join(" + ") });
+  const r = D.guardar("citas", { fecha: b.fecha, hora: b.hora, servicios: b.servicios, tamano: b.tamano || "auto", sucio: !!b.sucio, estado: "confirmada", origen: "app", direccion: b.direccion || "", nota: b.nota || "", clienteId: cli.id, vehiculoId: b.vehiculoId || "", minutos: dur, total, precios: Object.fromEntries(s.map(x => [x.id, N.precioCita(x, b)])), adelanto, adelantoEstado: adelanto ? "pendiente" : "", _cliente: nombreDe(cli), _servicios: s.map(x => x.nombre).join(" + ") });
   N.asegurarPortal(cli); recuerda(cli, r);
   const msg = N.mensaje(adelanto ? "adelanto" : "confirmar", N.varsCita(r));
   return { ok: true, animo: "feliz", texto: uno([`Agendado, ${jefe()} ✅`, "Quedó en la agenda ✅", `Hecho, ${jefe()} ✅`]) + ` ${primerNombre(cli)}, ${cuando(r.fecha, r.hora)}.`, sub: nuevo ? "También lo registré como cliente." : "", mensaje: cli.tel ? msg : "",
@@ -361,7 +361,7 @@ function cumples() {
 // ---------------------------------------------------------------- precios y cobros
 function cotizar(txt) {
   const s = serviciosEn(txt), t = tamanoEn(txt);
-  if (!s.length) { const l = N.serviciosActivos(); return { texto: "Tus precios (auto o sedán):", filas: l.map(x => ({ t: `${x.nombre}: ${soles(x.precio)}`, d: duracion(n0(x.minutos)) + (x.porTamano ? " · sube con el tamaño" : "") })), acciones: [btnIr("Cambiar precios", "config/servicios", "settings")] }; }
+  if (!s.length) { const l = N.serviciosActivos(); return { texto: "Tus precios (auto o sedán):", filas: l.map(x => ({ t: `${x.nombre}: ${soles(N.precioCon(x, "auto"))}`, d: (N.porqueEspecial(x) ? N.porqueEspecial(x) + " · " : "") + duracion(n0(x.minutos)) + (x.porTamano ? " · sube con el tamaño" : "") })), acciones: [btnIr("Cambiar precios", "config/servicios", "settings")] }; }
   const tams = t ? [t] : N.tamanos().map(x => x.id), total = id => suma(s, x => N.precioCon(x, id)), nom = s.map(x => x.nombre).join(" + "), cs = clientesEn(txt), c = cs.length === 1 ? cs[0] : null;
   const msg = id => `${N.saludoHora()}${c ? ", " + primerNombre(c) : ""}. ${nom}${id !== "auto" ? " para " + nomTam(id) : ""}: ${soles(total(id))}. Vamos hasta tu casa u oficina con agua y todo incluido, y demora unos ${duracion(N.minutosCon(s, id))}. ¿Qué día te queda bien? 🚗`;
   if (t) return { texto: `${nom} para ${nomTam(t)}: ${soles(total(t))}.`, sub: `Demora ${duracion(N.minutosCon(s, t))}.` + (s.length > 1 ? " " + s.map(x => `${x.nombre} ${soles(N.precioCon(x, t))}`).join(" + ") + "." : ""), mensaje: c || telEn(txt).tel ? msg(t) : "", acciones: [c && c.tel ? btnWa(c.tel, msg(t), "Mandárselo") : telEn(txt).tel ? btnWa(telEn(txt).tel, msg(t), "Mandárselo") : { n: "Copiar para WhatsApp", i: "copy", primario: true, f: () => { copiar(msg(t)); return { ok: true, texto: "Copiado. Pégalo en el chat.", mensaje: msg(t) }; } }, btnDecir("Agendar", `agenda una cita de ${s.map(x => x.nombre).join(" y ")} para ${{ suv: "SUV", pickup: "camioneta", van: "van" }[t] || "auto"}`, "calendar-days")] };

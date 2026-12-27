@@ -10,19 +10,38 @@ export const negocio = () => D.ajuste("negocio", {});
 export const nombreNegocio = () => negocio().nombre || "AUTOCARE";
 export function tamanos() { const t = D.ajuste("tamanos"); return t && t.length ? t : TAMANOS; }
 export const tamanoDe = id => tamanos().find(t => t.id === id) || tamanos()[0];
-export function precioCon(s, tam) {
-  const p = n0(s && s.precio), t = tamanos().find(x => x.id === tam);
+// Precio especial del Express: el mismo que muestra la web y que pone el servidor al reservar (CONFIG.EXPRESS). Hasta «hasta» es para
+// todos; después, solo el día en que se atiende cada zona. Vale la fecha del servicio.
+const EXPRESS = { especial: 35, hasta: "2027-01-31", zonas: { 2: ["Cayma", "Yanahuara"], 3: ["Cerro Colorado"], 4: ["Sachaca", "Cercado"], 5: ["Cayma", "Yanahuara"] } };
+const reglaExpress = () => (((D.servidor() || {}).tarifas || {}).express) || EXPRESS;
+const plano = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function porqueEspecial(s, fecha, distrito) {
+  const E = reglaExpress(), f = fecha || hoy(), d = plano(distrito);
+  if (!s || !s.paquete || !/express/i.test(s.nombre || "") || !(n0(s.precio) > n0(E.especial))) return "";
+  if (f <= E.hasta) return "precio de lanzamiento";
+  return d && (E.zonas[diaSemana(f)] || []).some(z => d.includes(plano(z))) ? "día de su zona" : "";
+}
+/** Precio para un tamaño, un día (hoy, si no se dice) y un distrito */
+export function precioCon(s, tam, fecha, distrito) {
+  const p = porqueEspecial(s, fecha, distrito) ? n0(reglaExpress().especial) : n0(s && s.precio), t = tamanos().find(x => x.id === tam);
   if (!s || !s.porTamano || !t || !n0(t.pct)) return p;
   return Math.round((p * (1 + n0(t.pct) / 100)) / 5) * 5;
+}
+/** Precio de un servicio en una cita: el que quedó anotado al reservar («precios») o, si no hay, el que toca ese día en ese distrito */
+export function precioCita(s, c) {
+  const g = c && c.precios ? c.precios[s.id] : undefined;
+  if (g !== undefined && g !== null) return n0(g);
+  const partes = String((c || {}).direccion || "").split(","), cli = c && D.uno("clientes", c.clienteId);
+  return precioCon(s, (c && c.tamano) || "auto", c && c.fecha, partes.length > 1 ? partes.pop() : (cli && cli.distrito) || partes[0]);
 }
 export function minutosCon(servs, tam) {
   const t = tamanos().find(x => x.id === tam);
   return servs.reduce((a, s) => a + (n0(s.minutos) || 60), 0) + (t ? n0(t.min) : 0);
 }
 export const serviciosActivos = () => D.lista("servicios").filter(s => (s.estado || "activo") === "activo").sort((a, b) => (a.orden || 999) - (b.orden || 999) || n0(a.precio) - n0(b.precio));
-export function itemsDeServicios(ids, tam) {
+export function itemsDeServicios(ids, tam, cita) {
   const cat = porId(D.lista("servicios"));
-  return (ids || []).map(id => cat[id]).filter(Boolean).map(s => ({ servicioId: s.id, nombre: s.nombre, precio: precioCon(s, tam), minutos: n0(s.minutos) || 60, cant: 1 }));
+  return (ids || []).map(id => cat[id]).filter(Boolean).map(s => ({ servicioId: s.id, nombre: s.nombre, precio: cita ? precioCita(s, cita) : precioCon(s, tam), minutos: n0(s.minutos) || 60, cant: 1 }));
 }
 export const totalItems = (items, descuento) => Math.max(0, suma(items, i => n0(i.precio) * (i.cant === undefined ? 1 : n0(i.cant))) - n0(descuento));
 export const nombresItems = items => (items || []).map(i => i.nombre + (n0(i.cant) > 1 ? " ×" + i.cant : "")).join(" + ");
@@ -35,6 +54,14 @@ export function limpiarRedes(r = {}) {
   return { ig: usuario(r.ig, "instagram"), tt: usuario(r.tt, "tiktok"), fb };
 }
 export const telLimpio = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 11 && d.startsWith("51")) d = d.slice(2); return d; };
+
+// ---------------------------------------------------------------- reservas de la web sin confirmar
+// El servidor deja de separar horas cuando hay unas 24 horas de trabajo reservadas en el último día sin que nadie confirme (así una broma
+// con números inventados no llena la agenda). Aquí se avisa, porque los clientes empiezan a llegar por WhatsApp.
+export function webEnPausa() {
+  const l = D.lista("citas").filter(c => c.origen === "web" && c.estado === "solicitada" && c.fecha >= hoy() && Date.now() - n0(c.creado) < 86400000);
+  return suma(l, c => n0(c.minutos) || 60) + 120 > 1440 ? l.length : 0;
+}
 
 // ---------------------------------------------------------------- horario y agenda
 export function horario() {

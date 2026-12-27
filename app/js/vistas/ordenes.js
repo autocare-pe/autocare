@@ -68,7 +68,7 @@ function pasosDe(items) {
 }
 export function crearOrdenDesdeCita(c) {
   const cli = D.uno("clientes", c.clienteId), veh = D.uno("vehiculos", c.vehiculoId);
-  const items = N.itemsDeServicios(c.servicios, c.tamano);
+  const items = N.itemsDeServicios(c.servicios, c.tamano, c);   // con el precio que se le dijo al reservar
   const o = D.guardar("ordenes", base(cli, veh, items, { citaId: c.id, tamano: c.tamano || (veh && veh.tamano) || "auto", notas: c.nota || "" }));
   D.cambiar("citas", c.id, { estado: "en_curso", ordenId: o.id });
   return o;

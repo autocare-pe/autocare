@@ -47,7 +47,7 @@ const TEMAS = [
     S("Cada lunes (15 minutos)", "Plan y revisión → Revisión semanal: mira tus números, escribe qué salió bien, qué salió mal y una sola cosa que harás distinto. Luego revisa el Tablero.")] },
   { id: "inicio", t: "Primeros pasos (una sola vez)", i: "flag", c: [
     S("Pon tu negocio en marcha", "Configuración → Negocio → «Paso a paso» (o la tarjeta de Inicio): 8 pasos en orden, solo con lo esencial (negocio, contacto y pagos, redes, precios, horario, avisos, tu socia y una práctica). Puedes saltar cualquiera y todo se cambia después."),
-    S("Carga tu configuración inicial", "Con el botón de arriba se cargan tus paquetes, adicionales, plan mensual, productos de Extreme Wash con su costo por uso, equipos, vehículos y la tarjeta de 8 sellos. Después ajusta lo que quieras."),
+    S("Carga tu catálogo inicial", "Con el botón de arriba se cargan los paquetes, adicionales y planes que muestra la web, si te falta alguno. Los productos, proveedores y equipos se anotan aparte, en Inventario y Activos: viven solo en tu hoja de Google."),
     S("Revisa tus datos", "Configuración → Negocio: WhatsApp, Yape, zonas y redes. Configuración → Servicios y precios: revisa precios y tiempos. Configuración → Mi web: sube tu portada, antes y después y productos."),
     S("Activa los avisos", "Configuración → Avisos y redes: conecta tu bot de Telegram y activa las tareas automáticas (agenda de mañana, resumen del lunes, aviso antes de cada cita)."),
     S("Pon tus metas", "Tablero → Metas. Empieza con metas alcanzables en 3 meses.")] },
@@ -141,7 +141,7 @@ const TEMAS = [
     S("DURANTE · James Oldroyd — Harvard Business Review (2011)", "Idea: quien responde en la primera hora tiene casi 7 veces más probabilidad de concretar que quien tarda más.", "En AUTOCARE: Telegram te avisa cada consulta; responde con una respuesta rápida desde Ventas."),
     S("DURANTE · Chris Voss — Never Split the Difference", "Idea: nombra lo que siente la otra persona («parece que…»), pregunta con «qué» o «cómo», y haz preguntas fáciles de responder con «no».", "En AUTOCARE: nuevas respuestas rápidas «Lo voy a pensar», «¿Me haces descuento?» y «Otro lo hace más barato» (Campañas → Respuestas rápidas)."),
     S("DURANTE · Alex Hormozi — $100M Offers", "Idea: el valor sube con el resultado soñado y la seguridad de lograrlo, y baja con el tiempo y el esfuerzo que cuesta. No bajes el precio: sube el valor.", "En AUTOCARE: a domicilio (cero esfuerzo), garantía de repaso y fotos (seguridad) y la próxima hora libre visible (cero espera)."),
-    S("DURANTE · Dan Ariely — Predictably Irrational", "Idea: el efecto señuelo; una opción de referencia hace que la del medio parezca la mejor compra.", "En AUTOCARE: 4 paquetes, con el Impecable recomendado junto al Completo."),
+    S("DURANTE · Dan Ariely — Predictably Irrational", "Idea: la gente compara; una opción sola no dice si es cara o barata.", "En AUTOCARE: los 4 paquetes se ven juntos, con lo que trae cada uno punto por punto."),
     S("DURANTE · Robert Cialdini — Influence", "Idea: prueba social, autoridad, reciprocidad y compromiso.", "En AUTOCARE: reseñas reales, marcas de tus productos, un detalle de regalo y pedir que confirme su cita (compromiso)."),
     S("DURANTE · Clayton Christensen — Competing Against Luck", "Idea: la gente «contrata» un servicio para lograr un avance en su vida. No compra un lavado: compra orgullo, higiene o vender mejor su auto.", "En AUTOCARE: en su tarjeta el cliente marca qué le importa. Lo ves en su ficha y en la orden: háblale de eso."),
     S("DESPUÉS · Joey Coleman — Never Lose a Customer Again", "Idea: entre 20% y 70% de los clientes nuevos se pierden en los primeros 100 días. Los que pasan del día 101 se quedan años.", "En AUTOCARE: día 0, su tarjeta y sus fotos. Día 2: «¿quedó como esperabas?» y la reseña. Día 21: «le toca». Pide referidos solo después de un buen resultado."),
@@ -176,14 +176,14 @@ export default function Ayuda() {
   const [q, setQ] = useState(""), [abierto, setAbierto] = useState("practica");
   const sem = D.ajuste("semillaCargada");
   const cargar = async () => {
-    if (!(await confirmar({ titulo: "Cargar configuración inicial", texto: "Se agregan tus paquetes, adicionales, planes, productos, equipos y reglas de sellos. No borra nada de lo que ya tienes.", si: "Cargar" }))) return;
+    if (!(await confirmar({ titulo: "Cargar configuración inicial", texto: "Se agregan los paquetes, adicionales y planes de la web que te falten. No cambia ni borra nada de lo que ya tienes.", si: "Cargar" }))) return;
     const m = await import("../semilla.js"); const n = m.aplicar();
-    aviso(`Listo: ${n.servicios} servicios, ${n.planes} planes, ${n.productos} productos, ${n.activos} activos.`);
+    aviso(n.servicios + n.planes ? `Listo: ${n.servicios} servicios y ${n.planes} planes.` : "No faltaba nada: ya tienes todo el catálogo.");
   };
   const temas = TEMAS.map(t => Object.assign({}, t, { c: t.c.filter(x => !q || coincide(t.t + " " + x.t + " " + x.p.join(" "), q)) })).filter(t => t.c.length);
   return html`<header class="pagina-cab"><div><h1>Ayuda</h1><p>Todo lo que necesitas para usar, actualizar y hacer crecer AUTOCARE.</p></div></header>
     ${D.esAdmin() && html`<div style="margin-bottom:18px">${sem ? html`<${AvisoLinea} c="verde" icono="circle-check">Configuración inicial cargada el ${sem.fecha}. Puedes volver a cargarla: solo agrega lo que falte.<//>`
-      : html`<${AvisoLinea} c="oro" icono="sparkles" accion=${html`<${Boton} tipo="primario" chico onClick=${cargar}>Cargar ahora<//>`}><b>Empieza aquí:</b> carga tu configuración inicial (paquetes, plan mensual, productos de Extreme Wash, equipos y tarjeta de 8 sellos).<//>`}</div>`}
+      : html`<${AvisoLinea} c="oro" icono="sparkles" accion=${html`<${Boton} tipo="primario" chico onClick=${cargar}>Cargar ahora<//>`}><b>Empieza aquí:</b> carga tu catálogo (paquetes, adicionales, planes y tarjeta de 8 sellos).<//>`}</div>`}
     ${D.puede("config", 2) && html`<div style="margin-bottom:18px"><${Fila} icono="flag" colorIcono="oro" titulo="Pon tu negocio en marcha" sub="El paso a paso de la configuración, en orden y solo con lo esencial" href="#/arranque" flecha /></div>`}
     <div class="filtros"><${Buscador} valor=${q} cambiar=${setQ} placeholder="Buscar en la ayuda" /></div>
     ${temas.map(t => html`<section class="bloque"><button class="fila" style="border:1px solid var(--linea);border-radius:16px;background:var(--capa)" onClick=${() => setAbierto(abierto === t.id && !q ? "" : t.id)}>
