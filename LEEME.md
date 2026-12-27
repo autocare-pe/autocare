@@ -25,6 +25,7 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | Web para clientes | Cloudflare (autocare-pe.pages.dev) | Precios, reservas, WhatsApp |
 | App de gestión y FRIDAY | Cloudflare (autocare-pe.pages.dev/app) | Agenda, tareas, finanzas, piloto automático |
 | Datos y servidor | Google (la hoja y Apps Script) | Guarda todo y manda los avisos |
+| IA de FRIDAY | Cloudflare (`functions/api/friday.js`) | Escribe textos, da ideas y entiende frases raras. Gratis, con tope diario; solo para quien entró a la app |
 | Avisos | Telegram | Tareas, citas y recordatorios |
 | Código | GitHub (aquí) | Historial de cambios y publicación automática |
 
@@ -35,7 +36,8 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | `config.js` | Número de WhatsApp, día de descanso, fechas cerradas (`CERRADO`) y horario que ofrece la web |
 | `index.html` | La página y la reserva en 3 pasos. Los precios y los paquetes salen de la app |
 | `assets/diseno.css` y `assets/diseno.js` | Cómo se ve y lo que se mueve: el jalador del antes y después, los títulos, la hoja de reserva |
-| `assets/tarjeta.css` y `assets/tarjeta.js` | La tarjeta de regalo: espuma, sellos y dorso con el premio. La usan la web y `cliente.html` |
+| `assets/sellos.css` y `assets/sellos.js` | La tarjeta de sellos: un autito salta de lavado en lavado hasta el regalo. La usan la web y `cliente.html`. Cuántos sellos y qué se gana sale de la app (Recompensas) |
+| `assets/precios.js` | Los precios del día. Lo llena solo GitHub al publicar (y cada madrugada), para que se vean al instante |
 | `cliente.html` | Mis recompensas: la tarjeta de sellos y el historial de cada cliente |
 | `enlaces.html` | La página de enlaces para Instagram, TikTok y los QR |
 | `reclamos.html`, `privacidad.html`, `terminos.html` | Lo que pide la ley: libro de reclamaciones, datos personales y términos del servicio. El RUC, el nombre legal y el domicilio salen solos de la app (Configuración › Negocio › Datos legales) |

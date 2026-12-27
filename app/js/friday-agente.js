@@ -13,7 +13,7 @@ import { enviarWa } from "./piezas.js";
 import { METODOS, CANALES } from "./esquema.js";
 import { hoy, sumarDias, fechaLarga, fechaCorta, diasEntre, soles, n0, norm, nombreDe, primerNombre, telBonito, telNorm, duracion, minutos, hhmm, suma, capital, recorta, mapa, abrir, plural, copiar } from "./util.js";
 import { uno, jefe, fechaDe, horaDeFrase, minutosDe, cuando, decirFecha, diaCorto, ahoraMin, serviciosEn, tamanoEn, telEn, placaEn, montoEn, metodoEn, clientesEn, palabras, raiz, puntaje, yoId, PARADA, nomTam, conMetodo } from "./friday-base.js";
-import { entenderCharla, responderCharla, armarNota } from "./friday-charla.js";
+import { entenderCharla, responderCharla, armarNota, esLibre } from "./friday-charla.js";
 import { MAS, loQueToca, cuenta } from "./friday-mas.js";
 
 // ---------------------------------------------------------------- de qué venían hablando
@@ -124,7 +124,7 @@ function pasoCita(b) {
   if (b.autos) return pregunta(sigue("auto"), { texto: `¿Cuál de los autos de ${primerNombre({ nombre: b.nombre })}?`, opciones: b.autos.map(v => ({ n: N.nombreVehiculo(v), v: N.nombreVehiculo(v) })) });
   if (!b.servicios.length) {
     const l = N.serviciosActivos().filter(s => s.categoria !== "adicional").slice(0, 5);
-    return pregunta(sigue("servicio"), { texto: "¿Qué servicio le hacemos?", opciones: l.map(s => ({ n: `${s.nombre} · ${soles(N.precioCon(s, b.tamano || "auto"))}`, v: s.nombre })) });
+    return pregunta(sigue("servicio"), { texto: "¿Qué servicio le hacemos?", opciones: l.map(s => ({ n: `${s.nombre} · ${soles(N.precioCon(s, b.tamano || "auto", b.fecha))}`, v: s.nombre })) });
   }
   const dur = durCita(b), H = hoy();
   if (!b.fecha) { const ds = diasConEspacio(b, H); return pregunta(sigue("fecha"), ds.length ? { texto: "¿Qué día?", sub: `Dura ${duracion(dur)}. Estos días tienen espacio:`, opciones: ds.map(d => ({ n: `${diaCorto(d.f)} · desde ${d.l[0]}`, v: decirFecha(d.f) })) } : { texto: `No encuentro espacio para ${duracion(dur)} en las próximas 3 semanas. ¿Qué día quieres probar?` }); }
@@ -267,10 +267,22 @@ function rutaDe(txt) {
 }
 
 // ---------------------------------------------------------------- horas libres
+/** «entre las 08:00 y las 17:00», «de 08:00 a 10:30 o de 15:00 a 17:00»: se entiende más rápido que «hay 19 horas libres» */
+function tramos(l) {
+  const T = []; l.forEach(h => { const m = minutos(h), u = T[T.length - 1]; if (u && m - u[1] <= 30) u[1] = m; else T.push([m, m]); });
+  if (T.length === 1) return T[0][0] === T[0][1] ? `a las ${hhmm(T[0][0])}` : `entre las ${hhmm(T[0][0])} y las ${hhmm(T[0][1])}`;
+  const p = T.map(([a, b]) => (a === b ? `a las ${hhmm(a)}` : `de ${hhmm(a)} a ${hhmm(b)}`)); return p.slice(0, -1).join(", ") + " o " + p[p.length - 1];
+}
 function horasLibres(txt) {
   const s = serviciosEn(txt), t = tamanoEn(txt) || "auto", dur = s.length ? N.minutosCon(s, t) : 60, f = fechaDe(txt).fecha, n = norm(txt);
   const parte = /\b(por|en) la manana\b/.test(n) ? "am" : /\btarde\b/.test(n) ? "pm" : "", nom = s.length ? ` para ${s.map(x => x.nombre).join(" + ")}` : "";
-  if (f) { const l = N.slotsDia(f, dur); if (l.length) return { texto: `${capital(cuando(f))}${nom} hay ${plural(l.length, "hora libre", "horas libres")}:`, opciones: repartir(dePartes(l, parte), 8).map(h => ({ n: h, v: `agenda una cita ${decirFecha(f)} a las ${h}${s.length ? " para " + s[0].nombre : ""}` })), sub: s.length ? `Dura ${duracion(dur)}. Toca una para agendar.` : "Contando 1 hora de trabajo. Toca una para agendar." };
+  if (f) {
+    const l = N.slotsDia(f, dur), d = parte && l.filter(h => (parte === "am" ? h < "12:00" : h >= "12:00")), v = d && d.length ? d : l;
+    if (l.length) {
+      const texto = `${capital(cuando(f))}${d && d.length ? (parte === "am" ? " en la mañana" : " en la tarde") : ""}${nom} puedes empezar ${tramos(v)}.`;
+      return { texto, voz: texto, opciones: repartir(v, 8).map(h => ({ n: h, v: `agenda una cita ${decirFecha(f)} a las ${h}${s.length ? " para " + s[0].nombre : ""}` })),
+        sub: `${d && !d.length ? (parte === "am" ? "En la mañana ya no hay espacio. " : "En la tarde ya no hay espacio. ") : ""}${s.length ? `Dura ${duracion(dur)}.` : "Contando 1 hora de trabajo."} Toca una hora para agendar.` };
+    }
     const p = N.proximoLibre(dur, f); return { texto: `${capital(cuando(f))} ${N.capacidadDia(f) ? "ya no queda espacio" : "está cerrado"}${nom}.`, sub: p ? `Lo más cercano: ${cuando(p.fecha, p.hora)}.` : "" }; }
   const ds = []; for (let i = 0; i < 14 && ds.length < 5; i++) { const d = sumarDias(hoy(), i), l = N.slotsDia(d, dur); if (l.length) ds.push({ d, l }); }
   return ds.length ? { texto: `Tus próximos espacios${nom}:`, filas: ds.map(x => ({ t: capital(cuando(x.d)), d: repartir(x.l, 5).join(" · "), i: "calendar-days", toca: () => procesarSync(`agenda una cita ${decirFecha(x.d)}${s.length ? " para " + s[0].nombre : ""}`) })) } : { texto: "No veo espacios en las próximas dos semanas." };
@@ -339,7 +351,7 @@ function escribir(txt) {
 function leadNuevo(txt) {
   if (!D.puedeEditar("leads")) return noPuedo("anotar consultas");
   const t = telEn(txt), s = serviciosEn(txt), canal = CANALES.find(c => norm(txt).includes(norm(c))) || "WhatsApp", nombre = nombreEn(t.resto, "de|a|para|cliente|consulta") || "Interesado";
-  const l = D.guardar("leads", { fecha: hoy(), nombre, tel: t.tel || "", canal, interes: s.map(x => x.nombre).join(" + ") || recorta(t.resto.replace(/^.*?\b(quiere|pregunta(?: por)?|interesad[oa] en)\b\s*/i, ""), 60), valor: s.length ? suma(s, x => x.precio) : null, etapa: "nuevo", notas: "", origen: "Manual" });
+  const l = D.guardar("leads", { fecha: hoy(), nombre, tel: t.tel || "", canal, interes: s.map(x => x.nombre).join(" + ") || recorta(t.resto.replace(/^.*?\b(quiere|pregunta(?: por)?|interesad[oa] en)\b\s*/i, ""), 60), valor: s.length ? suma(s, x => N.precioBase(x)) : null, etapa: "nuevo", notas: "", origen: "Manual" });
   return { ok: true, texto: `Anoté la consulta de ${nombre} ✅`, sub: "Respóndele en la primera hora: es cuando más se concreta.", acciones: [t.tel && btnDecir("Mandarle los precios", "mándale los precios a " + t.tel, "message-circle"), btnIr("Ver consultas", "ventas"), btnDeshacer(() => { D.borrar("leads", l.id); return { texto: "Deshecho." }; })].filter(Boolean) };
 }
 function notaCliente(txt, c) {
@@ -363,9 +375,10 @@ function cotizar(txt) {
   const s = serviciosEn(txt), t = tamanoEn(txt);
   if (!s.length) { const l = N.serviciosActivos(); return { texto: "Tus precios (auto o sedán):", filas: l.map(x => ({ t: `${x.nombre}: ${soles(N.precioCon(x, "auto"))}`, d: (N.porqueEspecial(x) ? N.porqueEspecial(x) + " · " : "") + duracion(n0(x.minutos)) + (x.porTamano ? " · sube con el tamaño" : "") })), acciones: [btnIr("Cambiar precios", "config/servicios", "settings")] }; }
   const tams = t ? [t] : N.tamanos().map(x => x.id), total = id => suma(s, x => N.precioCon(x, id)), nom = s.map(x => x.nombre).join(" + "), cs = clientesEn(txt), c = cs.length === 1 ? cs[0] : null;
+  const esp = s.find(x => N.enLanzamiento(x)), lanza = esp ? ` Precio de lanzamiento hasta el 31 de enero; después, ${soles(esp.precio)} el auto.` : "";
   const msg = id => `${N.saludoHora()}${c ? ", " + primerNombre(c) : ""}. ${nom}${id !== "auto" ? " para " + nomTam(id) : ""}: ${soles(total(id))}. Vamos hasta tu casa u oficina con agua y todo incluido, y demora unos ${duracion(N.minutosCon(s, id))}. ¿Qué día te queda bien? 🚗`;
-  if (t) return { texto: `${nom} para ${nomTam(t)}: ${soles(total(t))}.`, sub: `Demora ${duracion(N.minutosCon(s, t))}.` + (s.length > 1 ? " " + s.map(x => `${x.nombre} ${soles(N.precioCon(x, t))}`).join(" + ") + "." : ""), mensaje: c || telEn(txt).tel ? msg(t) : "", acciones: [c && c.tel ? btnWa(c.tel, msg(t), "Mandárselo") : telEn(txt).tel ? btnWa(telEn(txt).tel, msg(t), "Mandárselo") : { n: "Copiar para WhatsApp", i: "copy", primario: true, f: () => { copiar(msg(t)); return { ok: true, texto: "Copiado. Pégalo en el chat.", mensaje: msg(t) }; } }, btnDecir("Agendar", `agenda una cita de ${s.map(x => x.nombre).join(" y ")} para ${{ suv: "SUV", pickup: "camioneta", van: "van" }[t] || "auto"}`, "calendar-days")] };
-  return { texto: `${nom}:`, filas: tams.map(id => ({ t: `${N.tamanoDe(id).n}: ${soles(total(id))}`, d: duracion(N.minutosCon(s, id)) })), sub: s[0].incluye ? "Incluye: " + String(s[0].incluye).split("\n").filter(Boolean).slice(0, 5).join(", ") + "." : "", acciones: [{ n: "Copiar para WhatsApp", i: "copy", primario: true, f: () => { copiar(msg("auto")); return { ok: true, texto: "Copiado. Pégalo en el chat.", mensaje: msg("auto") }; } }, btnDecir("Agendar", "agenda una cita de " + s.map(x => x.nombre).join(" y "), "calendar-days")] };
+  if (t) return { texto: `${nom} para ${nomTam(t)}: ${soles(total(t))}.`, sub: `Demora ${duracion(N.minutosCon(s, t))}.${lanza}` + (s.length > 1 ? " " + s.map(x => `${x.nombre} ${soles(N.precioCon(x, t))}`).join(" + ") + "." : ""), mensaje: c || telEn(txt).tel ? msg(t) : "", acciones: [c && c.tel ? btnWa(c.tel, msg(t), "Mandárselo") : telEn(txt).tel ? btnWa(telEn(txt).tel, msg(t), "Mandárselo") : { n: "Copiar para WhatsApp", i: "copy", primario: true, f: () => { copiar(msg(t)); return { ok: true, texto: "Copiado. Pégalo en el chat.", mensaje: msg(t) }; } }, btnDecir("Agendar", `agenda una cita de ${s.map(x => x.nombre).join(" y ")} para ${{ suv: "SUV", pickup: "camioneta", van: "van" }[t] || "auto"}`, "calendar-days")] };
+  return { texto: `${nom}:`, filas: tams.map(id => ({ t: `${N.tamanoDe(id).n}: ${soles(total(id))}`, d: duracion(N.minutosCon(s, id)) })), sub: s[0].incluye ? "Incluye: " + String(s[0].incluye).split("\n").filter(Boolean).slice(0, 5).join(", ") + "." + lanza : lanza.trim(), acciones: [{ n: "Copiar para WhatsApp", i: "copy", primario: true, f: () => { copiar(msg("auto")); return { ok: true, texto: "Copiado. Pégalo en el chat.", mensaje: msg("auto") }; } }, btnDecir("Agendar", "agenda una cita de " + s.map(x => x.nombre).join(" y "), "calendar-days")] };
 }
 function registrarPago(txt) {
   if (!D.puedeEditar("pagos")) return noPuedo("registrar cobros");
@@ -373,7 +386,7 @@ function registrarPago(txt) {
   const seguir = (c, o) => {
     const x = { metodo: metodo0, monto: monto0 || (o ? N.saldoOrden(o).saldo : 0) };
     const paso = () => {
-      if (!(x.monto > 0)) return pregunta(r => { const m = montoEn(r); if (!m) return null; x.monto = m; return paso(); }, { texto: "¿Cuánto cobraste?", opciones: o ? [] : N.serviciosActivos().slice(0, 4).map(s => ({ n: soles(s.precio), v: s.precio + " soles" })) });
+      if (!(x.monto > 0)) return pregunta(r => { const m = montoEn(r); if (!m) return null; x.monto = m; return paso(); }, { texto: "¿Cuánto cobraste?", opciones: o ? [] : N.serviciosActivos().slice(0, 4).map(s => ({ n: soles(N.precioBase(s)), v: N.precioBase(s) + " soles" })) });
       if (!x.metodo) return pregunta(r => { const m = metodoEn(r); if (!m) return null; x.metodo = m; return paso(); }, { texto: `¿Cómo te pagó los ${soles(x.monto)}?`, opciones: Object.keys(METODOS).map(k => ({ n: METODOS[k], v: METODOS[k] })) });
       const saldo = o ? N.saldoOrden(o).saldo : 0;
       const ok = () => { suelta(); const r = N.avisarCobro(D.guardar("pagos", { fecha: hoy(), _cliente: c ? nombreDe(c) : (o && o._cliente) || "", concepto: o ? "Orden " + (o.numero || "") : "Cobro", monto: x.monto, metodo: x.metodo, referencia: "", ordenId: o ? o.id : "", clienteId: c ? c.id : (o && o.clienteId) || "", citaId: o ? o.citaId || "" : "" })); const queda = o ? N.saldoOrden(o).saldo : 0; return { ok: true, animo: "feliz", texto: `Cobro registrado: ${soles(x.monto)} ${conMetodo(x.metodo)} 💰`, sub: queda > 0 ? `Todavía debe ${soles(queda)}.` : o ? "La orden quedó pagada completa." : "", acciones: [btnDeshacer(() => { D.borrar("pagos", r.id); return { texto: "Deshecho: borré ese cobro." }; }), btnDecir("¿Cuánto llevo hoy?", "¿cuánto cobré hoy?")] }; }, no = () => { suelta(); return { texto: "No registré nada 👌" }; };
@@ -529,6 +542,8 @@ const ORDENES = "anota|apunta|recu[eé]rdame|agenda|ag[eé]ndame|reserva|registr
 const partir = t => t.split(new RegExp("\\s*(?:;|,?\\s+(?:y|e)\\s+(?:luego\\s+|despu[eé]s\\s+|tambi[eé]n\\s+)?|,\\s*(?:luego|despu[eé]s)\\s+)(?=(?:" + ORDENES + ")\\b)", "i")).map(x => x.trim()).filter(Boolean);
 /** Si la respuesta trae un botón principal, un «sí» vale como tocarlo; y un «no», como el botón «No». */
 const alcance = r => { if (r && r.then) return r.then(alcance); if (r && !CTX.si) { const a = (r.acciones || []).filter(Boolean), p = a.find(x => x.primario && x.f), n = a.find(x => x.n === "No" && x.f); CTX.toque = p ? p.f : null; CTX.nones = n ? n.f : null; } return r; };
+// Reglas que se fijan en una o dos palabras. Si la frase pide crear o aconsejar («un guion para un video de 15 segundos»), no van.
+const SUELTAS = new Set(["tiempo", "enlaces", "quehago", "ruta", "posponer", "hecho", "llegue", "camino", "pago"]);
 /** Devuelve la respuesta (o una promesa) o null si no lo entendió. */
 export const procesarSync = texto => alcance(interpretar(texto));
 const GRACIAS = /^((muchas|muchisimas|mil|ok|listo|perfecto|ya|genial|excelente|bravo) )*(gracias|grax|gracia)( (friday|jefa|amiga|por todo|por la ayuda|bro|hermana))*$/;
@@ -543,7 +558,8 @@ function interpretar(texto) {
   if (CTX.espera) { const r = CTX.espera(t); if (r) return r; if (NO.test(n)) { suelta(); return { texto: "Listo, lo dejamos ahí 👌" }; } }
   if (/^(si|sip|claro)$/.test(n)) return { texto: `¿Sí a qué, ${jefe()}? 😄 Dime y lo hago.` };
   if (NO.test(n)) return { texto: uno(["Listo, no hay nada a medias 👌", `Ok, ${jefe()} 👌`]) };
-  for (const h of [...HABLA, ...MAS]) { let va = false; try { va = h.si(n, t); } catch (e) { console.error("FRIDAY", h.id, e); } if (va) { const r = h.f(t, n); if (r) { CTX.ultima = h.id; return r; } } }
+  const libre = esLibre(texto);
+  for (const h of [...HABLA, ...MAS]) { if (libre && SUELTAS.has(h.id)) continue; let va = false; try { va = h.si(n, t); } catch (e) { console.error("FRIDAY", h.id, e); } if (va) { const r = h.f(t, n); if (r) { CTX.ultima = h.id; return r; } } }
   const x = entenderCharla(texto);
   if (x.tipo === "nose") return null;
   if (x.tipo === "nota" && x.cliente) recuerda(x.cliente);

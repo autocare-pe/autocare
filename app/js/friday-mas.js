@@ -102,7 +102,7 @@ export function calcular(expr) {
 export function cuenta(txt, n, soloVarios) {
   // «3 impecables y 2 express»
   const partes = [...n.matchAll(/\b(\d{1,3}|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+([a-z ]+?)(?=\s+(?:y|mas|\+)\s+|\s*$)/g)].map(m => ({ k: numeroDe(m[1]), s: serviciosEn(m[2])[0] }));
-  if (partes.length && partes.every(p => p.s && p.k) && /^(cuanto|calcula|suma|si hago|si vendo|total)\b/.test(n)) { if (soloVarios && partes.length < 2 && partes[0].k < 2) return null; const total = suma(partes, p => p.k * p.s.precio); return { texto: `${partes.map(p => `${p.k} ${p.s.nombre}`).join(" + ")} = ${soles(total)}`, sub: "Con precio de auto o sedán." }; }
+  if (partes.length && partes.every(p => p.s && p.k) && /^(cuanto|calcula|suma|si hago|si vendo|total)\b/.test(n)) { if (soloVarios && partes.length < 2 && partes[0].k < 2) return null; const total = suma(partes, p => p.k * N.precioBase(p.s)); return { texto: `${partes.map(p => `${p.k} ${p.s.nombre}`).join(" + ")} = ${soles(total)}`, sub: "Con precio de auto o sedán." }; }
   if (soloVarios) return null;
   let e = n.replace(/^(cuanto (es|son|sale|da|seria)|calcula(me)?|suma(me)?|resultado de)\s*/, "").replace(/\bs\/\.?\s*/g, "").replace(/\bsoles?\b/g, "").replace(/\b(mas|y)\b/g, "+").replace(/\bmenos\b/g, "-").replace(/\b(por|x)\b/g, "*").replace(/\b(entre|dividido( entre| por)?)\b/g, "/").replace(/\b(por ciento|porciento)\b/g, "%").replace(/(\d)\s*%\s*de(l)?\s+/g, "$1%*").replace(/×/g, "*").replace(/÷/g, "/").replace(/[a-z]+/g, w => (numeroDe(w) ? String(numeroDe(w)) : w)).trim();
   if (!/^[\d+\-*/().,%\s]+$/.test(e) || !/[+\-*/%]/.test(e)) return null;
@@ -183,6 +183,19 @@ async function contenido(txt, n) {
   const tx = c.caption || m.textoSugerido(c.pilar, c); return { texto: `${c.fecha === hoy() ? "Hoy toca" : capital(cuando(c.fecha)) + " toca"}: ${c.titulo}`, sub: [c.formato, c.hora && "a las " + c.hora, ((ESTADOS.contenido || {})[c.estado] || {}).n].filter(Boolean).join(" · "), mensaje: tx, acciones: [{ n: "Copiar texto", i: "copy", primario: true, f: () => { copiar(tx); return { ok: true, texto: "Copiado." }; } }, btnIr("Abrir el calendario", "contenido", "calendar-days"), btnDecir("Dame otras ideas", "ideas para publicar")] };
 }
 
+// ---------------------------------------------------------------- qué se hace con un texto que escribió
+/** Los botones de una respuesta pensada: copiar, dejarla en el calendario de contenido o mandarla por WhatsApp. */
+export function paraUsar(frase, texto) {
+  const n = norm(frase), red = /\b(posts?|publicacion|publicaciones|caption|guion|guiones|reels?|historias?|instagram|insta|tik ?tok|facebook|anuncios?|video|sorteo|concurso|volante)\b/.test(n), men = !red && /\b(mensajes?|whatsapp|estado|invitar|invitacion|carta|respuesta|responde|respondo|contesto|digo|decirle|escribirle|pido|pedirle|disculpa|disculpas)\b/.test(n), l = [{ n: "Copiar", i: "copy", primario: true, f: () => { copiar(texto); return { ok: true, texto: "Copiado. Pégalo donde quieras." }; } }];
+  if (red && D.puedeEditar("contenido")) l.push({ n: "Guardar en el calendario", i: "calendar-days", f: () => {
+    const lleno = f => D.lista("contenido").some(c => c.fecha === f && c.estado !== "publicado"); let f = sumarDias(hoy(), 1); for (let i = 0; i < 30 && lleno(f); i++) f = sumarDias(f, 1);
+    const c = D.guardar("contenido", { fecha: f, hora: "19:00", titulo: capital(texto.split(/[\n.!?]/)[0].slice(0, 60).trim() || "Idea de FRIDAY"), pilar: /antes y despues/.test(n) ? "antesdespues" : /\b(promo|promocion|oferta|descuento|sorteo|precio)/.test(n) ? "oferta" : "educativo", formato: /\b(guion|guiones|reels?|video|tik ?tok)\b/.test(n) ? "reel" : /\bhistorias?\b/.test(n) ? "historia" : "post", estado: "idea", redes: /\btik ?tok\b/.test(n) ? ["tiktok"] : ["instagram", "facebook"], caption: texto, origen: "friday" });
+    return { ok: true, animo: "feliz", texto: `Guardado para ${cuando(f)}, a las 7 p. m.`, sub: "Es una idea: ponle tu foto y prográmala cuando te guste.", acciones: [btnIr("Abrirlo", "contenido/" + c.id, "calendar-days"), { n: "Deshacer", i: "rotate-ccw", f: () => { D.borrar("contenido", c.id); return { texto: "Listo, lo quité del calendario." }; } }] }; } });
+  if (men) l.push({ n: "Enviar por WhatsApp", i: "message-circle", f: () => { abrir("https://wa.me/?text=" + encodeURIComponent(texto)); return { ok: true, texto: "Te abrí WhatsApp: elige a quién y envíalo 📲" }; } });
+  if (red || men || /\b(frases?|nombres?|eslogan|slogan|textos?|promo|promocion|ideas?)\b/.test(n)) l.push(btnDecir("Otra versión", "otra versión, diferente"));
+  return l;
+}
+
 // ---------------------------------------------------------------- preguntas sobre el negocio
 function dato(txt, n) {
   if (/\bcuantos clientes\b/.test(n)) { const l = D.lista("clientes").filter(c => !c.prueba && c.estado !== "inactivo"), mes = l.filter(c => String(c.alta || "") >= inicioMes(hoy())).length; return { texto: `Tienes ${plural(l.length, "cliente")}.`, sub: mes ? `${mes} ${mes === 1 ? "llegó" : "llegaron"} este mes.` : "", acciones: [btnIr("Ver clientes", "clientes", "users")] }; }
@@ -205,7 +218,7 @@ export const MAS = [
   { id: "quehago", si: n => /^(que hago|que hacemos|que me toca|por donde (empiezo|empezamos)|que sigue|que falta|que es lo (mas importante|primero|urgente)|que tengo que hacer|en que me enfoco|hay algo (nuevo|pendiente|urgente))( ahora| hoy| primero| despues)?( hacer)?$/.test(n) || /\bvender mas\b/.test(n), f: queHago },
   { id: "clima", si: n => /\b(clima|pronostico|llover|lluvia|lluvias|llueve|llovera|temperatura|va a hacer (sol|frio|calor)|hara (sol|frio|calor)|que tiempo (hace|hara))\b/.test(n) && !/^(anota|recuerda|apunta|escribe)/.test(n), f: verClima },
   { id: "cuenta", si: n => /^(cuanto (es|son|da|seria)|calcula|calculame|suma|sumame|si hago|si vendo|resultado de)\b/.test(n) || /^[\d\s+\-*/x().,%]+$/.test(n) && /\d\s*[+\-*/x%]\s*\d/.test(n) || /^\d+ ?% de /.test(n), f: cuenta },
-  { id: "dato", si: n => /\b(cuantos clientes|mejor(es)? clientes?|(compra|gasta) mas|mas (vendo|vendido|vendemos|piden|pedido|se vende)|servicio estrella|que hora es|que (dia|fecha) (es|estamos)|cuanto falta para)\b/.test(n) && !/\bmeta\b/.test(n), f: dato },
+  { id: "dato", si: n => /\b(cuantos clientes|mejor(es)? clientes?|(compra|gasta) mas|mas (vendo|vendido|vendemos|piden|pedido|se vende)|servicio estrella|que hora es(?! (buena|mejor|ideal|recomendable))|que (dia|fecha) (es|estamos)(?! (bueno|mejor|ideal|recomendable))|cuanto falta para)\b/.test(n) && !/\bmeta\b/.test(n), f: dato },
   { id: "contenido", si: n => /\b(que (publico|publicamos|subo|posteo|toca publicar)|ideas? (para|de) (publicar|contenido|subir|instagram|tiktok|redes|posts?|historias?|reels?))\b/.test(n), f: contenido },
   { id: "enlaces", si: n => /^(abre|abrir|abreme|copia|copiar|copiame|dame|pasame|cual es|comparte|ve a|entra a|ver)\b.*\b(instagram|insta|facebook|face|tik ?tok|google|maps|web|pagina|sitio|link|enlace|enlaces|yape|plin|whatsapp)\b/.test(n) && !/\b(configuracion|ajustes|fotos|horario|datos)\b/.test(n), f: enlaces },
   // tu seguridad

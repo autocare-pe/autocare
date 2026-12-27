@@ -1,36 +1,59 @@
 /* =====================================================================
-   AUTOCARE · FRIDAY: el logo vivo, sus globos, la mesa de mando y la ventanita de la laptop.
-   Usa los mismos colores y letra de la app (variables de app.css). Lo llamativo es solo el logo: lo demás, sobrio.
+   AUTOCARE · FRIDAY: su cara, sus globos, la mesa de mando y la ventanita de la laptop.
+   Usa los mismos colores y letra de la app (variables de app.css). Lo llamativo es solo su cara: lo demás, sobrio.
    ===================================================================== */
 
-/* ---------------------------------------------------------------- el logo vivo */
-.orbe { position: relative; display: grid; place-items: center; width: var(--t); height: var(--t); flex: none; perspective: 340px; }
+/* ---------------------------------------------------------------- su cara: el frente de un autito blanco */
+.orbe { position: relative; display: grid; place-items: center; width: var(--t); height: var(--t); flex: none; perspective: 340px; --mx: 0; --my: 0; --niv: 0; }
 .orbe canvas { position: absolute; left: 50%; top: 50%; width: calc(var(--t) * 1.7); height: calc(var(--t) * 1.7); transform: translate(-50%, -50%); pointer-events: none; }
 .orbe-giro, .orbe-esfera { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; transform-style: preserve-3d; }
-.orbe-giro { animation: orbe-respira 4.6s ease-in-out infinite; }
-.orbe-esfera { position: relative; background: radial-gradient(circle at 34% 22%, #4C4C47 0, #252523 27%, #0D0D0D 62%, #000 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .34), inset 0 calc(var(--t) * -.1) calc(var(--t) * .24) rgba(0, 0, 0, .7); }
-.orbe-esfera::before { content: ""; position: absolute; left: 6%; right: 6%; top: 1%; height: 48%; border-radius: 50%; background: radial-gradient(ellipse 46% 52% at 50% 22%, rgba(255, 255, 255, .34), rgba(255, 255, 255, .1) 55%, rgba(255, 255, 255, 0) 100%); }
-.orbe-esfera::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(ellipse 62% 36% at 50% 100%, rgba(208, 255, 20, .5), rgba(208, 255, 20, 0)); opacity: .5; transition: opacity .3s; }
-/* se dibuja al doble y se achica: así no se ve pixelado al inclinarse */
-.orbe-marca { width: 116%; height: auto; flex: none; overflow: visible; transform: translateZ(calc(var(--t) * .2)) scale(.5); filter: drop-shadow(0 calc(var(--t) * .04) calc(var(--t) * .06) rgba(0, 0, 0, .85)); transition: opacity .4s; }
-.orbe-marca .b { fill: #fff; } .orbe-marca .v { fill: #D0FF14; }
-.orbe[data-animo="oye"] .orbe-esfera::after, .orbe[data-animo="habla"] .orbe-esfera::after, .orbe[data-animo="feliz"] .orbe-esfera::after { opacity: 1; }
+.orbe-giro { transform-origin: 50% 82%; }
+.orbe-esfera { position: relative; background: radial-gradient(circle at 50% 12%, #3A3C33 0, #1D1E1A 46%, #0D0E0B 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+.cr { display: block; width: 86%; height: auto; margin-top: 3%; overflow: visible; }
+.cr-n, .cr-faro { fill: #0A0A0A; }
+.cr-cuerpo, .cr-esp { fill: #fff; stroke: #0A0A0A; stroke-width: 4; stroke-linejoin: round; } .cr-esp { stroke-width: 3.6; transform-box: fill-box; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.cr-esp.i { transform-origin: 100% 60%; } .cr-esp.d { transform-origin: 0 60%; }
+.cr-reflejo { fill: #fff; opacity: .16; } .cr-capo { fill: none; stroke: #0A0A0A; stroke-opacity: .16; stroke-width: 2.4; stroke-linecap: round; }
+.cr-led { fill: #D0FF14; } .cr-brillo { fill: #fff; }
+.cr-luz { transform: translate(calc(var(--mx) * 4px), calc(var(--my) * 3px)); } .cr-ojo.d .cr-luz { transform: translate(calc(var(--mx) * -4px), calc(var(--my) * 3px)); }
+.cr-parp { transform-box: fill-box; transform-origin: 50% 55%; transition: transform .07s linear; } .orbe.parp .cr-parp { transform: scaleY(.08); }
+.cr-feliz, .cr-dorm, .cr-b, .cr-pluma { fill: none; stroke-linecap: round; opacity: 0; }
+.cr-feliz { stroke: #D0FF14; stroke-width: 4.2; } .cr-dorm { stroke: #D0FF14; stroke-width: 3.2; }
+.cr-b { stroke: #0A0A0A; stroke-width: 3.8; } .cr-b.normal { opacity: 1; } .cr-b.oh { stroke-width: 3.4; }
+.cr-pluma { stroke: #D0FF14; stroke-width: 3; transform-box: view-box; transform-origin: 60px 42.2px; transform: rotate(-52deg); }
+.cr-parr { opacity: 0; } .cr-onda { fill: #D0FF14; transform-box: fill-box; transform-origin: 50% 50%; }
+.cr-placa rect { fill: #D0FF14; stroke: #0A0A0A; stroke-width: 2.6; } .cr-placa text { font: 850 9.2px Archivo, sans-serif; fill: #0A0A0A; }
+/* escucha: levanta los espejos y abre los ojos */
+.orbe[data-animo="oye"] .cr-esp.i { transform: translate(-1.5px, -3px) rotate(-16deg); } .orbe[data-animo="oye"] .cr-esp.d { transform: translate(1.5px, -3px) rotate(16deg); }
+.orbe[data-animo="oye"] .cr-parp { transform: scale(1.22); } .orbe.parp[data-animo="oye"] .cr-parp { transform: scaleY(.08); }
 .orbe[data-animo="oye"] .orbe-giro { animation: orbe-atenta .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-.orbe[data-animo="piensa"] .orbe-giro { animation: orbe-piensa 1.5s ease-in-out infinite alternate; }
-.orbe[data-animo="piensa"] .orbe-marca .v { animation: orbe-luz .75s ease-in-out infinite alternate; }
+/* piensa: pasa la plumilla por el parabrisas */
+.orbe[data-animo="piensa"] .cr-pluma { opacity: 1; animation: cr-limpia .72s ease-in-out infinite alternate; }
+.orbe[data-animo="piensa"] .cr-b.normal { opacity: 0; } .orbe[data-animo="piensa"] .cr-b.seria { opacity: 1; }
+.orbe[data-animo="piensa"] .cr-luz { transform: translate(0, -3px); }
+/* habla: la parrilla es la boca y se mueve con su voz */
+.orbe[data-animo="habla"] .cr-b.normal { opacity: 0; } .orbe[data-animo="habla"] .cr-parr { opacity: 1; }
+.orbe[data-animo="habla"] .cr-onda { animation: cr-voz .34s calc(var(--k) * -.13s) ease-in-out infinite alternate; }
 .orbe[data-animo="habla"] .orbe-giro { animation: orbe-habla .42s ease-in-out infinite alternate; }
-.orbe[data-animo="feliz"] .orbe-giro { animation: orbe-vuelta .95s cubic-bezier(.35, .05, .2, 1) both; }
+/* contenta: ojos de risa y un salto */
+.orbe[data-animo="feliz"] :is(.cr-luz, .cr-b.normal), .orbe[data-animo="duerme"] :is(.cr-luz, .cr-b.normal), .orbe[data-animo="alerta"] .cr-b.normal { opacity: 0; }
+.orbe[data-animo="feliz"] :is(.cr-feliz, .cr-b.grande) { opacity: 1; }
+.orbe[data-animo="feliz"] .orbe-giro { animation: orbe-salta .62s cubic-bezier(.3, .6, .4, 1) 2; }
+/* algo urge: faros en ámbar, como las intermitentes */
+.orbe[data-animo="alerta"] .cr-led { fill: #FFB020; animation: cr-inter .42s steps(2, jump-none) 6 alternate; } .orbe[data-animo="alerta"] .cr-b.oh { opacity: 1; }
 .orbe[data-animo="alerta"] .orbe-giro { animation: orbe-ojo .55s ease-in-out 2; }
-.orbe[data-animo="alerta"] .orbe-esfera::after { opacity: 1; background: radial-gradient(ellipse 62% 36% at 50% 100%, rgba(255, 176, 32, .6), rgba(255, 176, 32, 0)); }
-.orbe[data-animo="duerme"] .orbe-marca { opacity: .42; }
-.orbe[data-animo="duerme"] .orbe-giro { animation-duration: 7s; }
-@keyframes orbe-respira { 50% { transform: scale(1.028); } }
-@keyframes orbe-atenta { from { transform: scale(.9); } to { transform: scale(1.06); } }
-@keyframes orbe-habla { from { transform: scale(1); } to { transform: scale(1.035); } }
-@keyframes orbe-piensa { from { transform: rotateY(-32deg); } to { transform: rotateY(32deg); } }
-@keyframes orbe-luz { from { opacity: .25; } }
-@keyframes orbe-vuelta { 0% { transform: rotateY(0) scale(1); } 45% { transform: rotateY(200deg) scale(1.12); } 100% { transform: rotateY(360deg) scale(1); } }
-@keyframes orbe-ojo { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-11deg) scale(1.05); } 75% { transform: rotate(11deg) scale(1.05); } }
+.orbe[data-animo="duerme"] .cr-dorm { opacity: .7; } .orbe[data-animo="duerme"] .cr-b.chica { opacity: 1; }
+.orbe[data-animo="duerme"] .orbe-giro { animation: orbe-respira 5s ease-in-out infinite; }
+/* un guiño al tocarla */
+.orbe.guina .cr-ojo.d .cr-luz { opacity: 0; } .orbe.guina .cr-ojo.d .cr-feliz { opacity: 1; }
+@keyframes orbe-respira { 50% { transform: scale(1.03, .97); } }
+@keyframes orbe-atenta { from { transform: scale(.92); } to { transform: scale(1.05); } }
+@keyframes orbe-habla { from { transform: scale(1); } to { transform: scale(1.02, .985); } }
+@keyframes orbe-salta { 0%, 100% { transform: none; } 16% { transform: scale(1.08, .86); } 46% { transform: translateY(-22%) scale(.96, 1.05); } 78% { transform: scale(1.05, .93); } }
+@keyframes orbe-ojo { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) scale(1.05); } 75% { transform: rotate(9deg) scale(1.05); } }
+@keyframes cr-limpia { from { transform: rotate(-52deg); } to { transform: rotate(52deg); } }
+@keyframes cr-voz { from { transform: scaleY(.32); } to { transform: scaleY(calc(.6 + var(--niv) * .75)); } }
+@keyframes cr-inter { to { fill: #6B4A0C; } }
 
 /* ---------------------------------------------------------------- flotando por la app */
 .fc { position: fixed; z-index: 33; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
@@ -91,6 +114,7 @@
 .fp-ella > * { max-width: 100%; }
 @keyframes fp-dice { from { opacity: 0; transform: translateY(6px); } }
 .fp-t { font-size: 16.5px; font-weight: 640; line-height: 1.38; white-space: pre-line; overflow-wrap: anywhere; }
+.fp-l { font-size: 15.5px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .fp-s { font-size: 14.5px; line-height: 1.45; color: var(--texto-2); overflow-wrap: anywhere; }
 .fp-nota { font-size: 13px; line-height: 1.4; color: var(--texto-3); }
 .fp-entendi { display: flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--texto-2); } .fp-entendi svg { color: var(--oro-texto); flex: none; }
@@ -158,4 +182,4 @@ html[data-friday="abierta"] .barra .btn-friday { display: none; }
 .fv .fp-entrada { margin: 10px 12px 12px; } .fv .fp-b { min-height: 40px; font-size: 14px; }
 
 /* quieta para quien prefiere menos movimiento */
-:root[data-mov="suave"] :is(.orbe-giro, .orbe-marca .v, .fc-orbe, .fc-globo, .fp, .fp-ella) { animation: none !important; } :root[data-mov="suave"] .fc.salta { transition: none; }
+:root[data-mov="suave"] :is(.orbe-giro, .cr-pluma, .cr-onda, .cr-led, .fc-orbe, .fc-globo, .fp, .fp-ella) { animation: none !important; } :root[data-mov="suave"] .fc.salta { transition: none; }

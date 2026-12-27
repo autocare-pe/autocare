@@ -103,7 +103,7 @@ textarea.entrada { height: auto; min-height: 84px; padding: 12px 14px; resize: v
 .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin-top: 10px; } .fotos img { aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .tarjeta { margin-bottom: 14px; }
 .tarjeta h2 { font-size: 20px; font-weight: 720; margin-bottom: 12px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html:not(.con-mov) { scroll-behavior: auto; } }
 .reserva > * { min-width: 0; }
 /* ---------- marca y secciones nuevas ---------- */
 .logo img { height: 30px; width: auto; display: block; }
@@ -225,7 +225,7 @@ details.opcional[open] > summary::after { content: " ⌄"; }
 .premio-ganado span { font-size: 14.5px; }
 .premio-ganado.nada { background: #ECEFEA; }
 @keyframes aparecer { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .premio-ganado { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.con-mov) .premio-ganado { animation: none; } }
 
 /* ===================== Página del cliente: un momento por pantalla y movimiento con propósito =====================
    Val Head (Designing Interface Animation): animar para orientar y dar respuesta, no para adornar.
@@ -304,21 +304,22 @@ details.opcional[open] > summary::after { content: " ⌄"; }
 @keyframes estampa { 0% { transform: scale(1.8) rotate(-18deg); opacity: 0; } 70% { transform: scale(.92) rotate(3deg); opacity: 1; } 100% { transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .entra, .hallazgo, .hecho-m.nuevo, .estrellas button.si, .sello.si, .sk, .etiqueta-m::before { animation: none !important; }
-  .hecho-m.nuevo .check-anim circle, .hecho-m.nuevo .check-anim path { animation: none; stroke-dashoffset: 0; }
-  .btn, .puntos i, .estrellas button { transition: none; }
+  html:not(.con-mov) .entra, html:not(.con-mov) .hallazgo, html:not(.con-mov) .hecho-m.nuevo, html:not(.con-mov) .estrellas button.si, html:not(.con-mov) .sello.si, html:not(.con-mov) .sk, html:not(.con-mov) .etiqueta-m::before { animation: none !important; }
+  html:not(.con-mov) .hecho-m.nuevo .check-anim circle, html:not(.con-mov) .hecho-m.nuevo .check-anim path { animation: none; stroke-dashoffset: 0; }
+  html:not(.con-mov) .btn, html:not(.con-mov) .puntos i, html:not(.con-mov) .estrellas button { transition: none; }
 }
 
 /* movilidad incluida, a la vista junto a los precios (el "envío gratis" se dice, no se esconde) */
 .movilidad { display: inline-block; margin: 0 0 16px; padding: 8px 14px; border-radius: 999px; background: rgba(208, 255, 20, .12); color: #D0FF14; font-weight: 600; font-size: 14px; }
 .heroe .sub-heroe b { color: #D0FF14; font-weight: 700; }
 
-/* v14 · la tarjeta de sellos (el dibujo está en tarjeta.css) */
+/* v17 · la tarjeta de sellos (el dibujo está en sellos.css) */
 .mi-tj { margin: 6px 0 26px; }
-.mi-tj .tj, #tj-nueva .tj { view-transition-name: tarjeta; }
-.mi-tj-toca { margin: 26px 0 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--t2); }
-.mi-tj .ts-txt, .mi-tj .ts-premio { text-align: center; }
+.mi-tj .ts-txt { margin-top: 18px; text-align: center; }
+.ts-premio { margin: 14px 0 10px; text-align: center; font-weight: 650; }
+.mi-tj .vale, #vales-nueva .vale { background: #D0FF14; } .mi-tj .vale small, #vales-nueva .vale small { color: #2A3012; }
+.mi-tj .vale.falta, #vales-nueva .vale.falta { background: rgba(255, 255, 255, .09); color: rgba(255, 255, 255, .7); }
+.mi-tj .tj-caja, #tj-nueva .tj-caja { box-shadow: 0 0 0 1px #34362E, 0 18px 30px -18px rgba(0, 0, 0, .8); }
 .aun-no { overflow: hidden; }
-#tj-nueva { margin: 26px 0 38px; }
-#tj-nueva .tj { width: min(94%, 360px); }
+#tj-nueva { margin: 6px 0 14px; } #vales-nueva { margin-bottom: 18px; }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

@@ -27,32 +27,35 @@
 <link rel="preload" href="assets/archivo-v.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="stylesheet" href="assets/diseno.css?v=16">
-<link rel="stylesheet" href="assets/movimiento.css?v=16">
+<link rel="stylesheet" href="assets/diseno.css?v=17">
+<link rel="stylesheet" href="assets/movimiento.css?v=17">
+<link rel="stylesheet" href="assets/sellos.css?v=17">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
-<script>document.documentElement.className = "js";</script>
+<script defer src="assets/precios.js"></script>
+<script>document.documentElement.classList.add("js");</script>
 <!-- Ficha para Google y para los asistentes de IA. La web la actualiza sola con los datos de la app; esto es lo que lee quien no ejecuta JavaScript. -->
 <script type="application/ld+json" id="ld-negocio">{"@context":"https://schema.org","@type":"AutoWash","name":"AUTOCARE","description":"Lavado y detailing de autos a domicilio en Arequipa. Llegamos donde estés.","url":"https://autocare-pe.pages.dev/","image":"https://autocare-pe.pages.dev/assets/medios/compartir-v5.jpg","telephone":"+51918091293","priceRange":"S/ 35 – S/ 129","currenciesAccepted":"PEN","areaServed":[{"@type":"City","name":"Cayma, Arequipa"},{"@type":"City","name":"Yanahuara, Arequipa"},{"@type":"City","name":"Sachaca, Arequipa"},{"@type":"City","name":"Cercado, Arequipa"},{"@type":"City","name":"Cerro Colorado, Arequipa"}],"address":{"@type":"PostalAddress","addressLocality":"Arequipa","addressRegion":"Arequipa","addressCountry":"PE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"08:00","closes":"18:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"08:00","closes":"14:00"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Por qué cuesta más que un car wash?","acceptedAnswer":{"@type":"Answer","text":"Porque vamos hasta ti con agua, energía y productos, y lavamos a mano, panel por panel. Tú no manejas, no haces cola ni esperas."}},{"@type":"Question","name":"¿Necesito darles agua o luz?","acceptedAnswer":{"@type":"Answer","text":"No. Llevamos agua, energía y todos los productos. Solo necesitamos espacio alrededor del auto."}},{"@type":"Question","name":"¿Cuánto demora?","acceptedAnswer":{"@type":"Answer","text":"El Express (lavado exterior) toma unos 45 minutos; el Completo, unas dos horas; el Impecable, unas tres horas y media, y la Exposición AUTOCARE, unas cuatro horas y media."}},{"@type":"Question","name":"¿Qué diferencia hay entre el Completo y el Impecable?","acceptedAnswer":{"@type":"Answer","text":"El Completo deja el auto limpio por fuera y por dentro: aspirado, tablero, consola y puertas con APC, y vidrios. El Impecable hace todo eso a detalle (rieles, pedales, jaladores, tapasol, cinturones y rejillas), lava las alfombras y la maletera con APC, descontamina los aros (saca el polvo de freno pegado que el lavado no quita), encera toda la pintura a mano con carnauba y perfuma la cabina. Por eso es el que recomendamos: sale más a cuenta que sumarle esos extras al Completo."}},{"@type":"Question","name":"¿El Express incluye el interior?","acceptedAnswer":{"@type":"Answer","text":"No: el Express es el lavado exterior. Para el interior, súmale el Interior rápido (aspirado, tablero y vidrios por dentro) o elige el Completo, que trae los dos."}},{"@type":"Question","name":"¿Cómo pago?","acceptedAnswer":{"@type":"Answer","text":"Al terminar, cuando ya viste el resultado. No pedimos adelanto."}},{"@type":"Question","name":"¿Puedo cambiar o cancelar mi cita?","acceptedAnswer":{"@type":"Answer","text":"Sí. Escríbenos por WhatsApp y la movemos sin costo. Solo te pedimos avisar con algunas horas de anticipación."}},{"@type":"Question","name":"¿Y si no quedo conforme?","acceptedAnswer":{"@type":"Answer","text":"Revisamos el auto contigo antes de empezar. Si algo no queda bien, volvemos y lo repasamos sin costo."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Por qué cuesta más que un car wash?","acceptedAnswer":{"@type":"Answer","text":"Porque vamos hasta ti con agua, energía y productos, y lavamos a mano, panel por panel. Tú no manejas, no haces cola ni esperas."}},{"@type":"Question","name":"¿Necesito darles agua o luz?","acceptedAnswer":{"@type":"Answer","text":"No. Llevamos agua, energía y todos los productos. Solo necesitamos espacio alrededor del auto."}},{"@type":"Question","name":"¿Cuánto demora?","acceptedAnswer":{"@type":"Answer","text":"El Express (lavado exterior) toma unos 45 minutos; el Completo, unas dos horas; el Impecable, unas tres horas y media, y la Exposición AUTOCARE, unas cuatro horas y media."}},{"@type":"Question","name":"¿Qué diferencia hay entre el Completo y el Impecable?","acceptedAnswer":{"@type":"Answer","text":"El Completo deja el auto limpio por fuera y por dentro: aspirado, tablero, consola y puertas con APC, y vidrios. El Impecable hace todo eso a detalle (rieles, pedales, jaladores, tapasol, cinturones y rejillas), lava las alfombras y la maletera con APC, descontamina los aros (saca el polvo de freno pegado que el lavado no quita), encera toda la pintura a mano con carnauba y perfuma la cabina. Por eso es el que recomendamos: sale más a cuenta que sumarle esos extras al Completo."}},{"@type":"Question","name":"¿Cómo gano un lavado gratis?","acceptedAnswer":{"@type":"Answer","text":"Con 7 lavados. Cada lavado es un sello y el primero vale por dos. Con la tarjeta llena eliges: un Express gratis o 40 % de descuento en la Exposición AUTOCARE."}},{"@type":"Question","name":"¿El Express incluye el interior?","acceptedAnswer":{"@type":"Answer","text":"No: el Express es el lavado exterior. Para el interior, súmale el Interior rápido (aspirado, tablero y vidrios por dentro) o elige el Completo, que trae los dos."}},{"@type":"Question","name":"¿Cómo pago?","acceptedAnswer":{"@type":"Answer","text":"Al terminar, cuando ya viste el resultado. No pedimos adelanto."}},{"@type":"Question","name":"¿Puedo cambiar o cancelar mi cita?","acceptedAnswer":{"@type":"Answer","text":"Sí. Escríbenos por WhatsApp y la movemos sin costo. Solo te pedimos avisar con algunas horas de anticipación."}},{"@type":"Question","name":"¿Y si no quedo conforme?","acceptedAnswer":{"@type":"Answer","text":"Revisamos el auto contigo antes de empezar. Si algo no queda bien, volvemos y lo repasamos sin costo."}}]}</script>
 </head>
 <body>
 <div class="recomendado oculto" id="recomendado"></div>
 <header class="cab"><div class="envoltura">
   <a class="logo" href="#" aria-label="AUTOCARE, inicio"><img src="assets/logo-chico-borde.svg" alt="AUTOCARE" width="171" height="45"></a>
   <nav aria-label="Secciones"><a href="#paquetes">Precios</a><a href="#resultados">Antes y después</a><a href="#preguntas">Preguntas</a></nav>
-  <a class="mi-tarjeta" id="mi-tarjeta" href="cliente.html?src=web" aria-label="Mis recompensas" title="Mis recompensas"><span class="mt-caja" aria-hidden="true"><span class="mt-ico"><svg viewBox="0 0 40 36"><path class="mt-luz" d="M8 17 1-9h38l-7 26z" fill="url(#mt-g)"/><defs><linearGradient id="mt-g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F4FFC2" stop-opacity=".95"/><stop offset="1" stop-color="#D0FF14" stop-opacity="0"/></linearGradient></defs><g><rect x="5" y="15.5" width="30" height="18.5" rx="3.8" fill="#D0FF14" stroke="#0A0A0A" stroke-width="2"/><rect x="16.8" y="15.5" width="6.4" height="18.5" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.3"/></g><g class="mt-tapa"><rect x="2" y="9.6" width="36" height="8.6" rx="2.9" fill="#D0FF14" stroke="#0A0A0A" stroke-width="2"/><rect x="16.8" y="9.6" width="6.4" height="8.6" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.3"/><path d="M20 10c-1.7-4.7-7.6-7.7-9.4-4.6-1.5 2.7 3.4 4.6 9.4 4.6zM20 10c1.7-4.7 7.6-7.7 9.4-4.6 1.5 2.7-3.4 4.6-9.4 4.6z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="10" r="2.6" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.6"/></g><path class="mt-brillo" d="M34 .5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width=".9" stroke-linejoin="round"/></svg></span></span><span class="mt-n oculto" id="mt-n"></span></a>
+  <a class="mi-tarjeta" id="mi-tarjeta" href="#sellos"><span class="mt-caja" aria-hidden="true"><svg viewBox="0 0 40 38"><g class="mt-base"><rect x="6" y="17" width="28" height="18" rx="3.400" fill="#fff" stroke="#0A0A0A" stroke-width="2.200"/><path d="M16.800 17h6.400v18h-6.400z" fill="#0A0A0A"/></g><g class="mt-tapa"><path d="M20 10.500c-1.700-4.700-7.600-7.700-9.400-4.600-1.500 2.700 3.400 4.600 9.400 4.600zM20 10.500c1.700-4.700 7.600-7.700 9.400-4.600 1.500 2.700-3.400 4.600-9.400 4.600z" fill="none" stroke="#0A0A0A" stroke-width="2.600" stroke-linejoin="round"/><rect x="3" y="10.500" width="34" height="8.500" rx="2.800" fill="#fff" stroke="#0A0A0A" stroke-width="2.200"/><path d="M16.800 10.500h6.400V19h-6.400z" fill="#0A0A0A"/></g></svg></span><span class="mt-t" id="mt-t">Gana un lavado</span></a>
   <a class="btn prim chico cab-cta" href="#paquetes" data-reserva>Quiero mi auto impecable</a>
 </div></header>
 
 <main>
 <!-- ============================================================ 1 · PORTADA
-     El auto listo primero (la foto) y, apenas carga la página, su historia en unos 15 segundos: antes, lavado, después, con fundidos. Todo es la misma Honda Pilot.
+     Lo primero que se ve es el auto listo (la foto es el primer cuadro del video): 2 segundos, y recién ahí su historia: antes, lavado y después.
+     Son 11 segundos que terminan donde empezaron, así que no se nota el corte. Todo es la misma Honda Pilot.
      La barra de arriba es la de las historias de Instagram y TikTok, de donde llega la mayoría. Un solo botón. -->
 <section class="heroe" id="heroe">
   <div class="h-media" id="h-media">
     <video class="h-video" id="h-video" muted playsinline loop preload="none" poster="assets/medios/portada-1080.webp" aria-label="Honda Pilot plateada recién lavada por AUTOCARE, estacionada frente a unos edificios" tabindex="-1"
-      data-av1="assets/medios/heroe.av1.mp4" data-hevc="assets/medios/heroe.hevc.mp4" data-mp4="assets/medios/heroe.mp4" data-cortes="0,5.08,10.76"></video>
+      data-av1="assets/medios/heroe.av1.mp4" data-hevc="assets/medios/heroe.hevc.mp4" data-mp4="assets/medios/heroe.mp4" data-cortes="2.25,4.35,7.55"></video>
     <div class="h-historia" aria-hidden="true">
       <div class="h-barras"><i></i><i></i><i></i></div>
       <div class="h-etis"><span>Antes</span><span>Lavado</span><span>Después</span></div>
@@ -102,7 +105,24 @@
   </div>
 </div></section>
 
-<!-- ============================================================ 3 · ANTES Y DESPUÉS
+<!-- ============================================================ 3 · GANA UN LAVADO: la tarjeta de sellos
+     Se entiende sin leer: el autito salta de sello en sello (cada salto, un lavado) y al llenar la tarjeta salen los vales del regalo.
+     La cuenta es la de la app: 8 sellos y el primer lavado trae 2, así que son 7 lavados. Si la regla cambia en la app, aquí cambia sola. -->
+<section class="seccion sellos-f" id="sellos"><div class="envoltura sl-g">
+  <div class="sl-txt">
+    <h2><span class="sl-1"><span class="sl-n" id="sl-n">7</span> lavado<span id="sl-s">s</span></span> <span class="sl-2">y te regalamos uno</span></h2>
+    <p class="sub">Cada lavado es un sello<span id="sl-doble"> y el primero vale por dos</span>.</p>
+  </div>
+  <div class="sl-tj" id="sl-tj"></div>
+  <div class="sl-pie">
+    <div class="sl-elige"><p id="sl-elige">Con la tarjeta llena, eliges:</p><button type="button" class="sl-otra" id="sl-otra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 4 13.500"/></svg><span>Otra vez</span></button></div>
+    <div class="vales" id="sl-vales"><span class="vale"><b>Un Express gratis</b><small>Lavado exterior a domicilio</small></span><i class="vale-o">o</i><span class="vale"><b>40 % de descuento</b><small>en la Exposición AUTOCARE</small></span></div>
+    <a class="btn prim grande bloque" href="#paquetes" data-reserva>Separar mi primer lavado</a>
+    <p class="sl-mas"><a class="enlace" href="cliente.html?src=web">Ya tengo mi tarjeta</a><a class="enlace" id="sl-regalar" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20regalar%20un%20lavado.%20%C2%BFC%C3%B3mo%20hacemos%3F" target="_blank" rel="noopener">Regalar un lavado</a></p>
+  </div>
+</div></section>
+
+<!-- ============================================================ 4 · ANTES Y DESPUÉS
      Una foto grande a la vez y un botón Antes / Después. Todo es real y del mismo día: maletera e interior de la Honda Pilot;
      aro = la rueda trasera del Civic blanco (antes IMG_9940; después IMG_9950 en 0,33 s, la misma rueda, llevada al mismo
      tamaño y lugar); exterior = su faro trasero (antes IMG_9941; después IMG_9953, el cuadro más nítido, alineado con 3 puntos
@@ -116,13 +136,13 @@
   <figure class="ad" id="ad">
     <div class="ad-marco" id="ad-marco" data-estado="antes">
       <picture class="ad-antes">
-        <source type="image/avif" srcset="assets/medios/maletera-antes-720.avif 720w, assets/medios/maletera-antes-1080.avif 1080w, assets/medios/maletera-antes-1440.avif 1440w" sizes="(min-width: 980px) 480px, 100vw">
-        <img src="assets/medios/maletera-antes-720.webp" srcset="assets/medios/maletera-antes-720.webp 720w, assets/medios/maletera-antes-1080.webp 1080w, assets/medios/maletera-antes-1440.webp 1440w" sizes="(min-width: 980px) 480px, 100vw" alt="Maletera de una Honda Pilot con polvo y restos en la alfombra, antes del servicio" width="1080" height="1350" loading="lazy" decoding="async">
+        <source type="image/avif" srcset="assets/medios/aro-antes-720.avif 720w, assets/medios/aro-antes-1080.avif 1080w, assets/medios/aro-antes-1440.avif 1440w" sizes="(min-width: 980px) 480px, 100vw">
+        <img src="assets/medios/aro-antes-720.webp" srcset="assets/medios/aro-antes-720.webp 720w, assets/medios/aro-antes-1080.webp 1080w, assets/medios/aro-antes-1440.webp 1440w" sizes="(min-width: 980px) 480px, 100vw" alt="Aro de un Honda Civic blanco con polvo de freno, antes del servicio" width="1080" height="1350" loading="lazy" decoding="async">
       </picture>
       <span class="ad-l ad-l-a" aria-hidden="true">Antes</span>
       <div class="ad-capa"><picture class="ad-despues">
-        <source type="image/avif" srcset="assets/medios/maletera-despues-720.avif 720w, assets/medios/maletera-despues-1080.avif 1080w, assets/medios/maletera-despues-1440.avif 1440w" sizes="(min-width: 980px) 480px, 100vw">
-        <img src="assets/medios/maletera-despues-720.webp" srcset="assets/medios/maletera-despues-720.webp 720w, assets/medios/maletera-despues-1080.webp 1080w, assets/medios/maletera-despues-1440.webp 1440w" sizes="(min-width: 980px) 480px, 100vw" alt="La misma maletera aspirada y limpia, después del servicio" width="1080" height="1350" loading="lazy" decoding="async">
+        <source type="image/avif" srcset="assets/medios/aro-despues-720.avif 720w, assets/medios/aro-despues-1080.avif 1080w, assets/medios/aro-despues-1440.avif 1440w" sizes="(min-width: 980px) 480px, 100vw">
+        <img src="assets/medios/aro-despues-720.webp" srcset="assets/medios/aro-despues-720.webp 720w, assets/medios/aro-despues-1080.webp 1080w, assets/medios/aro-despues-1440.webp 1440w" sizes="(min-width: 980px) 480px, 100vw" alt="El mismo aro, blanco otra vez y con la llanta negra, después del servicio" width="1080" height="1350" loading="lazy" decoding="async">
       </picture><span class="ad-l ad-l-d" aria-hidden="true">Después</span></div>
       <span class="ad-jal" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i></span>
       <p class="vh" id="ad-et" aria-live="polite"></p>
@@ -130,17 +150,17 @@
         <button type="button" data-v="antes" aria-pressed="true">Antes</button><button type="button" data-v="despues" aria-pressed="false">Después</button>
       </div>
     </div>
-    <figcaption class="ad-pie"><b id="ad-nombre">Maletera</b><span id="ad-auto">Honda Pilot</span></figcaption>
+    <figcaption class="ad-pie"><b id="ad-nombre">Aro</b><span id="ad-auto">Honda Civic</span></figcaption>
   </figure>
   <div class="ad-minis" id="ad-minis" role="group" aria-label="Elegir otra parte del auto">
-    <button type="button" aria-pressed="true" data-k="maletera" data-n="Maletera" data-a="Honda Pilot" data-xa="Maletera de una Honda Pilot con polvo y restos en la alfombra, antes del servicio" data-xd="La misma maletera aspirada y limpia, después del servicio"><span class="mi-esq"><img src="assets/medios/maletera-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Maletera</span></button>
-    <button type="button" aria-pressed="false" data-k="aro" data-n="Aro" data-a="Honda Civic" data-xa="Aro de un Honda Civic blanco con polvo de freno, antes del servicio" data-xd="El mismo aro, blanco otra vez y con la llanta negra, después del servicio"><span class="mi-esq"><img src="assets/medios/aro-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Aro</span></button>
+    <button type="button" aria-pressed="true" data-k="aro" data-n="Aro" data-a="Honda Civic" data-xa="Aro de un Honda Civic blanco con polvo de freno, antes del servicio" data-xd="El mismo aro, blanco otra vez y con la llanta negra, después del servicio"><span class="mi-esq"><img src="assets/medios/aro-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Aro</span></button>
     <button type="button" aria-pressed="false" data-k="consola" data-n="Interior" data-a="Honda Pilot" data-xa="Consola de una Honda Pilot con tickets, cables y polvo, antes del servicio" data-xd="La misma consola limpia y vacía, después del servicio"><span class="mi-esq"><img src="assets/medios/consola-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Interior</span></button>
     <button type="button" aria-pressed="false" data-k="exterior" data-n="Exterior" data-a="Honda Civic" data-xa="Faro trasero y parachoques de un Honda Civic blanco con polvo, antes del servicio" data-xd="El mismo faro y parachoques, limpios y con brillo, después del servicio"><span class="mi-esq"><img src="assets/medios/exterior-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Exterior</span></button>
+    <button type="button" aria-pressed="false" data-k="maletera" data-n="Maletera" data-a="Honda Pilot" data-xa="Maletera de una Honda Pilot con polvo y restos en la alfombra, antes del servicio" data-xd="La misma maletera aspirada y limpia, después del servicio"><span class="mi-esq"><img src="assets/medios/maletera-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Maletera</span></button>
   </div>
 </div></section>
 
-<!-- ============================================================ 4 · ASÍ TRABAJAMOS
+<!-- ============================================================ 5 · ASÍ TRABAJAMOS
      Cuatro videos cortos de servicios reales, en fila de lado como en las historias. Se bajan al acercarse y solo
      se mueven a la vista; un botón los pausa (WCAG 2.2.2) y se respeta «reducir movimiento». -->
 <section class="seccion noche proceso" id="trabajamos"><div class="envoltura">
@@ -167,33 +187,46 @@
   <div class="oculto" id="videos-sec"><h3 class="op-t">Míralo en acción</h3><div class="videos" id="videos"></div></div>
 </div></section>
 
-<!-- ============================================================ 5 · PREGUNTAS Y ZONAS -->
-<section class="seccion clara preguntas" id="preguntas"><div class="envoltura pq-g">
-  <div class="faq">
-    <h2>Preguntas comunes</h2>
-    <details><summary>¿Por qué cuesta más que un car wash?</summary><p>Porque vamos hasta ti con agua, energía y productos, y lavamos a mano, panel por panel. Tú no manejas, no haces cola ni esperas: 7 de cada 10 arequipeños ya pierden casi un mes al año en el tráfico (MTC, citado por <a href="https://elbuho.pe/?p=361103" target="_blank" rel="noopener">El Búho</a>, 2024). Además revisamos el auto contigo, pagas al terminar y, si algo no queda bien, volvemos gratis.</p></details>
-    <details><summary>¿Necesito darles agua o luz?</summary><p id="faq-agua">No. Llevamos agua, energía y todos los productos. Solo necesitamos espacio alrededor del auto.</p></details>
-    <details><summary>¿Cuánto demora?</summary><p>El Express (lavado exterior) toma unos 45 minutos; el Completo, unas dos horas; el Impecable, unas tres horas y media, y la Exposición AUTOCARE, unas cuatro horas y media. Tú sigues con tu día mientras trabajamos.</p></details>
-    <details><summary>¿Qué diferencia hay entre el Completo y el Impecable?</summary><p>El Completo deja el auto limpio por fuera y por dentro: aspirado, tablero, consola y puertas con APC (limpiador multiuso), y vidrios. El Impecable hace todo eso a detalle (rieles, pedales, jaladores, tapasol, cinturones y rejillas), lava las alfombras y la maletera con APC, descontamina los aros (saca el polvo de freno pegado que el lavado no quita), encera toda la pintura a mano con carnauba y perfuma la cabina. Por eso es el que recomendamos: sale más a cuenta que sumarle esos extras al Completo.</p></details>
-    <details><summary>¿El Express incluye el interior?</summary><p id="faq-express">No: el Express es el lavado exterior. Para el interior, súmale el Interior rápido (aspirado, tablero y vidrios por dentro) o elige el Completo, que trae los dos.</p></details>
-    <details><summary>¿Cómo pago?</summary><p id="faq-pago">Efectivo, Yape, Plin o transferencia, al terminar, cuando ya viste el resultado. No pedimos adelanto.</p></details>
-    <details><summary>¿A qué zonas van? ¿Cobran movilidad?</summary><div><p id="faq-zonas">Atendemos en Arequipa. Escríbenos tu distrito y te confirmamos.</p><ul class="zonas" id="zonas"><li>Cayma</li><li>Yanahuara</li><li>Sachaca</li><li>Cercado</li><li>Cerro Colorado</li></ul></div></details>
-    <details><summary>¿Puedo cambiar o cancelar mi cita?</summary><p>Sí, sin costo. Escríbenos por WhatsApp y la movemos. Solo te pedimos avisar con algunas horas de anticipación para darle la hora a alguien más.</p></details>
-    <details><summary>¿Y si no quedo conforme?</summary><p>Revisamos el auto contigo antes de empezar. Si algo no queda bien, volvemos y lo repasamos sin costo.</p></details>
-  </div>
-  <div class="cierre">
-    <p class="cierre-t">¿Listo para verlo impecable?</p>
-    <a class="btn prim grande" href="#paquetes" data-reserva>Quiero mi auto impecable</a>
-    <a class="btn borde" id="wa-cierre" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener">Escribir por WhatsApp</a>
-    <button type="button" class="mini-tj" id="mini-tj"><span class="mini-s" id="mini-s" aria-hidden="true"></span><span class="sellos" id="premio">Tu primer servicio ya trae 2 sellos de regalo en tu tarjeta.</span><b class="mini-ir">Abrir la tarjeta</b></button>
+<!-- ============================================================ 6 · PREGUNTAS: un chat
+     Las preguntas y respuestas son esta lista; diseno.js la convierte en una conversación de tocar y leer. Sin JavaScript, queda la lista. -->
+<section class="seccion clara preguntas" id="preguntas"><div class="envoltura">
+  <div class="faq" id="faq">
+    <h2>¿Qué quieres saber?</h2>
+    <details data-c="¿Por qué cuesta más?"><summary>¿Por qué cuesta más que un car wash?</summary><p>Porque vamos hasta ti con agua, energía y productos, y lavamos a mano, panel por panel. Tú no manejas, no haces cola ni esperas: 7 de cada 10 arequipeños ya pierden casi un mes al año en el tráfico (MTC, citado por <a href="https://elbuho.pe/?p=361103" target="_blank" rel="noopener">El Búho</a>, 2024). Además revisamos el auto contigo, pagas al terminar y, si algo no queda bien, volvemos gratis.</p></details>
+    <details data-c="¿Ponen el agua y la luz?"><summary>¿Necesito darles agua o luz?</summary><p id="faq-agua">No. Llevamos agua, energía y todos los productos. Solo necesitamos espacio alrededor del auto.</p></details>
+    <details data-c="¿Cuánto demora?"><summary>¿Cuánto demora?</summary><p>El Express (lavado exterior) toma unos 45 minutos; el Completo, unas dos horas; el Impecable, unas tres horas y media, y la Exposición AUTOCARE, unas cuatro horas y media. Tú sigues con tu día mientras trabajamos.</p></details>
+    <details data-c="¿Completo o Impecable?"><summary>¿Qué diferencia hay entre el Completo y el Impecable?</summary><p>El Completo deja el auto limpio por fuera y por dentro: aspirado, tablero, consola y puertas con APC (limpiador multiuso), y vidrios. El Impecable hace todo eso a detalle (rieles, pedales, jaladores, tapasol, cinturones y rejillas), lava las alfombras y la maletera con APC, descontamina los aros (saca el polvo de freno pegado que el lavado no quita), encera toda la pintura a mano con carnauba y perfuma la cabina. Por eso es el que recomendamos: sale más a cuenta que sumarle esos extras al Completo.</p></details>
+    <details data-c="¿Cómo gano un lavado gratis?" data-sellos><summary>¿Cómo gano un lavado gratis?</summary><p id="faq-sellos">Con 7 lavados. Cada lavado es un sello y el primero vale por dos. Con la tarjeta llena eliges: un Express gratis o 40 % de descuento en la Exposición AUTOCARE. Tu tarjeta va con tu número, no tienes que cargar nada.</p></details>
+    <details data-c="¿El Express limpia adentro?"><summary>¿El Express incluye el interior?</summary><p id="faq-express">No: el Express es el lavado exterior. Para el interior, súmale el Interior rápido (aspirado, tablero y vidrios por dentro) o elige el Completo, que trae los dos.</p></details>
+    <details data-c="¿Cómo pago?"><summary>¿Cómo pago?</summary><p id="faq-pago">Efectivo, Yape, Plin o transferencia, al terminar, cuando ya viste el resultado. No pedimos adelanto.</p></details>
+    <details data-c="¿Llegan a mi zona?"><summary>¿A qué zonas van? ¿Cobran movilidad?</summary><div><p id="faq-zonas">Atendemos en Arequipa. Escríbenos tu distrito y te confirmamos.</p><ul class="zonas" id="zonas"><li>Cayma</li><li>Yanahuara</li><li>Sachaca</li><li>Cercado</li><li>Cerro Colorado</li></ul></div></details>
+    <details data-c="¿Puedo cambiar la fecha?"><summary>¿Puedo cambiar o cancelar mi cita?</summary><p>Sí, sin costo. Escríbenos por WhatsApp y la movemos. Solo te pedimos avisar con algunas horas de anticipación para darle la hora a alguien más.</p></details>
+    <details data-c="¿Y si algo no queda bien?"><summary>¿Y si no quedo conforme?</summary><p>Revisamos el auto contigo antes de empezar. Si algo no queda bien, volvemos y lo repasamos sin costo.</p></details>
   </div>
 </div></section>
+
+<!-- ============================================================ 7 · CIERRE: de noche, se prenden los faros
+     Honda Civic blanco (IMG_9695), con la placa tapada. La foto es real; «apagado» es la misma foto con los faros oscurecidos.
+     Tocar el auto hace un guiño de luces. -->
+<section class="cierre-n" id="cierre">
+  <div class="nc-foto" id="nc-foto"><div class="nc-marco">
+    <picture><source media="(min-width: 980px)" type="image/avif" srcset="assets/medios/noche-h.avif"><source media="(min-width: 980px)" srcset="assets/medios/noche-h.webp"><source type="image/avif" srcset="assets/medios/noche-v.avif"><img src="assets/medios/noche-v.webp" alt="Honda Civic blanco estacionado de noche en una calle adoquinada, con los faros prendidos" width="1080" height="1998" loading="lazy" decoding="async"></picture>
+    <picture class="nc-off" aria-hidden="true"><source media="(min-width: 980px)" srcset="assets/medios/noche-h-off.webp"><img src="assets/medios/noche-v-off.webp" alt="" loading="lazy" decoding="async"></picture>
+    <i class="nc-luz a" aria-hidden="true"></i><i class="nc-luz b" aria-hidden="true"></i><i class="nc-piso" aria-hidden="true"></i>
+  </div><span class="nc-sombra" aria-hidden="true"></span></div>
+  <div class="envoltura nc-txt">
+    <div class="nc-a"><h2>¿Tú también volteas a mirarlo después de estacionarlo?</h2>
+    <p class="sub">Te entendemos. Por eso lo lavamos a mano, panel por panel.</p></div>
+    <div class="nc-b"><a class="btn prim grande bloque" href="#paquetes" data-reserva>Quiero mi auto impecable</a>
+    <a class="btn borde bloque" id="wa-cierre" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
+  </div>
+</section>
 </main>
 
 <footer class="pie-web"><div class="envoltura">
   <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
   <span id="pie-negocio">Lavado y detailing a domicilio en Arequipa · WhatsApp 918 091 293</span>
-  <span class="der"><span id="pie-redes"><a href="https://instagram.com/autocare.pe" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@autocaredetailingpe" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596479544246" target="_blank" rel="noopener">Facebook</a></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a></span>
+  <span class="der"><span id="pie-redes"><a href="https://instagram.com/autocare.pe" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@autocaredetailingpe" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596479544246" target="_blank" rel="noopener">Facebook</a></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a><button type="button" class="pie-mov oculto" id="pie-mov">Ver con animaciones</button></span>
 </div></footer>
 
 <aside aria-label="Reservar o escribirnos">
@@ -980,7 +1013,6 @@ function pintar(datos, vivo) {
   pintarDistritos(zs);
   // El texto que ya trae la página es el mismo de la app: así nada se mueve al llegar. Si lo cambias o lo borras en la app, aquí manda la app
   { const m = $("#movilidad"), t = n.movilidad ? n.movilidad.split(". ")[0].replace(/\.?$/, ".") : ""; if (m.textContent !== t) m.textContent = t; m.classList.toggle("oculto", !t); }
-  if (P.fidelidad && P.fidelidad.premio) $("#premio").textContent = "Tu primer servicio ya trae 2 sellos de regalo. Al completar tu tarjeta: " + String(P.fidelidad.premio).replace(/^Tu regalo( a elegir)?:\s*/i, "").replace(/\bel Exposici[oó]n(?! AUTOCARE)/, "la Exposición AUTOCARE").replace(/\.?$/, ".");
   const E = P.estadisticas || {};
   const prueba = [E.calificaciones >= 5 && `★ ${String(E.promedio).replace(".", ",")} de ${E.calificaciones} clientes`, E.autos >= 10 && `${E.autos} autos atendidos`].filter(Boolean);
   $("#prueba").textContent = prueba.join(". "); $("#prueba").classList.toggle("oculto", !prueba.length);
@@ -1028,7 +1060,8 @@ function pintarProxima() {
 let deFrente = q.get("r") === "1";
 function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])r=1&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) { } setTimeout(() => { if (!hoja.open) abrirReserva({}); }, 350); }
 (async () => {
-  const previo = guarda.leer("ac_pub");   // lo último que se vio se pinta al instante y luego se actualiza
+  let previo = guarda.leer("ac_pub");   // lo último que se vio se pinta al instante y luego se actualiza
+  const deHoy = window.AC_PRECIOS; if (deHoy && deHoy.P && (!previo || !(previo.t > deHoy.t))) previo = deHoy;   // primera visita: los precios que se guardaron al publicar
   if (previo && previo.v === 1 && Date.now() - previo.t < 6048e5) { try { pintar(previo.P, false); abrirDeFrente(); } catch (e) { } }
   if (!P) pintarEspera();
   try {
@@ -1039,6 +1072,6 @@ function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { 
   try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); api("visita", { pagina: "inicio", fuente }).catch(() => { }); } } catch (e) { }
 })();
 </script>
-<script type="module" src="assets/diseno.js?v=16"></script>
+<script type="module" src="assets/diseno.js?v=17"></script>
 </body>
 </html>

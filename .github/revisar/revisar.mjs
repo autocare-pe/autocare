@@ -1,6 +1,7 @@
 // AUTOCARE · revisión automática antes y después de publicar en Cloudflare.
 //
 //   node .github/revisar/revisar.mjs carpeta <carpeta>             revisa lo que se va a publicar
+//   node .github/revisar/revisar.mjs funciones <raíz>              revisa lo que corre en Cloudflare (la IA de FRIDAY)
 //   node .github/revisar/revisar.mjs en-linea <dirección> <versión>  revisa la web ya publicada
 //
 // Si algo falla, termina con error y GitHub no publica (o avisa que la web quedó mal).
@@ -26,7 +27,28 @@ function listar(dir) {
   return fuera;
 }
 
+const LLAVES = [
+  [/\b\d{8,12}:[A-Za-z0-9_-]{30,45}\b/, "llave de bot de Telegram"],
+  [/AIza[0-9A-Za-z_-]{35}/, "llave de Google"],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
+  [/\bgh[pousr]_[A-Za-z0-9]{36,}\b/, "llave de GitHub"],
+  [/\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b/, "llave de API"],
+];
+
 // ───────────────────────── antes de publicar ─────────────────────────
+/** Lo que corre en Cloudflare: escrito sin errores, sin llaves y con la IA conectada */
+function revisarFunciones(raiz) {
+  const dir = join(raiz, "functions"), l = existsSync(dir) ? listar(dir) : [], cfg = existsSync(join(raiz, "wrangler.jsonc")) ? readFileSync(join(raiz, "wrangler.jsonc"), "utf8") : "";
+  if (!l.length) return ok("No hay funciones que revisar");
+  let acorn = null; try { acorn = require(process.env.ACORN || "acorn"); } catch (e) { falla("No se pudo cargar el revisor de código (acorn)"); return; }
+  for (const f of l) {
+    const n = relative(raiz, f), t = readFileSync(f, "utf8"); if (extname(f) !== ".js") { falla(`En functions/ solo va código: ${n}`); continue; }
+    try { acorn.parse(t, { ecmaVersion: "latest", sourceType: "module" }); } catch (e) { falla(`Error de escritura en ${n}: ${e.message}`); }
+    for (const [r, que] of LLAVES) if (r.test(t)) falla(`Hay una llave escrita en ${n} (${que})`);
+  }
+  if (!/"ai"\s*:\s*\{\s*"binding"\s*:\s*"AI"\s*\}/.test(cfg)) falla("wrangler.jsonc: falta conectar la IA de FRIDAY (ai › AI)");
+  if (!fallas.length) ok(`Funciones de Cloudflare revisadas (${l.length}) y la IA de FRIDAY conectada`);
+}
 function revisarCarpeta(dir) {
   const todos = listar(dir).map(f => relative(dir, f).split("\\").join("/")).sort();
   ok(`${todos.length} archivos para publicar`);
@@ -47,13 +69,6 @@ function revisarCarpeta(dir) {
 
   // 3. Ninguna llave escrita en el código
   const TEXTO = new Set([".html", ".js", ".mjs", ".css", ".svg", ".webmanifest", ""]);
-  const LLAVES = [
-    [/\b\d{8,12}:[A-Za-z0-9_-]{30,45}\b/, "llave de bot de Telegram"],
-    [/AIza[0-9A-Za-z_-]{35}/, "llave de Google"],
-    [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
-    [/\bgh[pousr]_[A-Za-z0-9]{36,}\b/, "llave de GitHub"],
-    [/\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b/, "llave de API"],
-  ];
   const conLlave = [];
   for (const f of todos) {
     if (!TEXTO.has(extname(f).toLowerCase())) continue;
@@ -232,12 +247,20 @@ async function revisarEnLinea(base, version) {
     if (/api\.met\.no/.test(csp) && (csp.match(/default-src/g) || []).length === 1) ok("La app tiene su propia política de seguridad"); else falla("La política de seguridad de la app no llegó bien en línea");
   } catch (e) { falla("La app no respondió"); }
 
-  // 4. Lo de trabajo nunca queda en línea (si no existe, Cloudflare devuelve la portada)
-  for (const ruta of ["/.github/workflows/publicar.yml", "/.github/revisar/revisar.mjs", "/LEEME.md", "/.gitignore", "/.git/config"]) {
+  // 4. La IA de FRIDAY está, y no le contesta a quien no entró a la app
+  if (existsSync("functions/api/friday.js")) try {
+    const { r, t } = await traer("/api/friday"); let j = null; try { j = JSON.parse(t); } catch (e) { }
+    if (r.ok && j && j.ok) ok("La IA de FRIDAY está conectada"); else falla("La IA de FRIDAY no contesta en línea");
+    const p = await traer("/api/friday", { method: "POST", headers: { origin: base, "content-type": "application/json" }, body: JSON.stringify({ mensajes: [{ role: "user", content: "hola" }] }) });
+    if (p.r.status === 401) ok("Sin entrar a la app, la IA no contesta"); else falla(`La IA de FRIDAY respondió ${p.r.status} a alguien que no entró a la app`);
+  } catch (e) { falla("La IA de FRIDAY no respondió"); }
+
+  // 5. Lo de trabajo nunca queda en línea (si no existe, Cloudflare devuelve la portada)
+  for (const ruta of ["/.github/workflows/publicar.yml", "/.github/revisar/revisar.mjs", "/LEEME.md", "/.gitignore", "/.git/config", "/wrangler.jsonc", "/functions/api/friday.js"]) {
     try {
       const { r, t } = await traer(ruta);
       const tipo = r.headers.get("content-type") || "";
-      if (r.ok && (!/text\/html/i.test(tipo) || /Publicar en Cloudflare|revisión automática|\[core\]/.test(t))) falla(`Está en línea algo que no debía: ${ruta}`);
+      if (r.ok && (!/text\/html/i.test(tipo) || /Publicar en Cloudflare|revisión automática|\[core\]|onRequestPost|pages_build_output_dir/.test(t))) falla(`Está en línea algo que no debía: ${ruta}`);
     } catch (e) { }
   }
   if (!fallas.some(f => f.startsWith("Está en línea"))) ok("Nada de trabajo ni privado en línea");
@@ -248,8 +271,9 @@ async function revisarEnLinea(base, version) {
 
 const [modo, a, b] = process.argv.slice(2);
 if (modo === "carpeta" && a) revisarCarpeta(a);
+else if (modo === "funciones" && a) revisarFunciones(a);
 else if (modo === "en-linea" && a && b) await revisarEnLinea(a, b);
-else { console.log("Uso: revisar.mjs carpeta <carpeta> | en-linea <dirección> <versión>"); process.exit(2); }
+else { console.log("Uso: revisar.mjs carpeta <carpeta> | funciones <raíz> | en-linea <dirección> <versión>"); process.exit(2); }
 
 if (fallas.length) { console.log(`\n${fallas.length} problema(s). Revisa los ✗ de arriba.`); process.exit(1); }
 console.log("\nTodo bien ✓");

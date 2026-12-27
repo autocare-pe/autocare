@@ -27,6 +27,9 @@ export function precioCon(s, tam, fecha, distrito) {
   if (!s || !s.porTamano || !t || !n0(t.pct)) return p;
   return Math.round((p * (1 + n0(t.pct) / 100)) / 5) * 5;
 }
+/** ¿Ese día está a precio de lanzamiento? Y lo que se cobra ese día por un auto o sedán (sin fecha, hoy) */
+export const enLanzamiento = (s, fecha) => porqueEspecial(s, fecha) === "precio de lanzamiento";
+export const precioBase = (s, fecha) => precioCon(s, "auto", fecha);
 /** Precio de un servicio en una cita: el que quedó anotado al reservar («precios») o, si no hay, el que toca ese día en ese distrito */
 export function precioCita(s, c) {
   const g = c && c.precios ? c.precios[s.id] : undefined;
@@ -481,7 +484,7 @@ export function varsRespuesta() {
   return {
     negocio: nombreNegocio(), web, zonas: n.zonas || n.distrito || "Arequipa",
     precios: servs.filter(x => !x.paquete).map(x => "• " + x.nombre + ": " + soles(x.precio) + (x.porTamano ? " (auto)" : "")).join("\n"),
-    paquetes: (paq.length ? paq : servs.slice(0, 3)).map(x => "• " + x.nombre + ": " + soles(x.precio) + (x.descripcion && x.incluye ? " — " + String(x.descripcion).trim() : x.incluye ? " — " + String(x.incluye).split("\n").filter(Boolean).slice(0, 3).join(", ") : "")).join("\n"),
+    paquetes: (paq.length ? paq : servs.slice(0, 3)).map(x => "• " + x.nombre + ": " + soles(precioBase(x)) + (enLanzamiento(x) ? " (precio de lanzamiento hasta el 31 de enero)" : "") + (x.descripcion && x.incluye ? " — " + String(x.descripcion).trim() : x.incluye ? " — " + String(x.incluye).split("\n").filter(Boolean).slice(0, 3).join(", ") : "")).join("\n"),
     libre: libre ? fechaLarga(libre.fecha) + " a las " + libre.hora : "esta semana",
     planes: D.lista("planes").filter(p => p.activo !== false).map(p => "• " + p.nombre + ": " + soles(p.precio) + (p.incluye ? " — " + p.incluye : "")).join("\n") || "",
     tamanos: tamanos().filter(t => n0(t.pct)).map(t => t.n + " +" + t.pct + "%").join(", "),

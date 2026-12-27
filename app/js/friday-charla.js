@@ -9,7 +9,7 @@ import { ir, itemsNav, puedeRuta } from "./app.js";
 import { GUIAS, GLOSARIO } from "./guias.js";
 import { CATEGORIAS_GASTO, METODOS } from "./esquema.js";
 import { hoy, sumarDias, inicioSemana, inicioMes, fechaLarga, soles, norm, nombreDe } from "./util.js";
-import { uno, jefe, saludoHora, METAS_MES, CHISTES, fechaDe, horaDeFrase, minutosDe, horaEn, palabras, raiz, puntaje, buscarLugar, clientesEn, yoId } from "./friday-base.js";
+import { uno, jefe, saludoHora, METAS_MES, CHISTES, fechaDe, horaDeFrase, minutosDe, horaEn, palabras, raiz, puntaje, cubre, buscarLugar, clientesEn, yoId, IA } from "./friday-base.js";
 
 // ---------------------------------------------------------------- entender
 export const CAT_CLAVES = { combustible: "gasolina combustible grifo petroleo gas glp", insumos: "shampoo champu cera producto productos insumo insumos microfibra microfibras pano panos esponja quimico desengrasante silicona ambientador",
@@ -23,6 +23,17 @@ export const rango = n => {
   if (/\b(este |el )?mes\b/.test(n)) return { d: inicioMes(H), h: H, n: "este mes" };
   return { d: H, h: H, n: "hoy" };
 };
+// ¿Es para hacer o para pensar? «Escríbeme un post», «¿conviene…?» o «¿qué hago si…?» no son órdenes: piden crear, aconsejar o
+// explicar. Van a su cerebro, y no a la regla que comparte una palabra suelta con la frase («frase» → «Frase gancho»).
+const COSA = "textos?|frases?|guion|guiones|posts?|publicacion|publicaciones|mensajes?|nombres?|eslogan|slogan|caption|historias?|promo|promos|promocion|promociones|ofertas?|plan|lista|resumen|carta|correo|anuncios?|ideas?|respuestas?|explicacion|estrategias?|campana|sorteo|concurso|titulos?|bio|descripcion|volante|consejos?|tips?|formas?|maneras?|opciones|razones|excusa|argumentos?";
+const LIBRES = [
+  new RegExp("^(?:me )?(?:inventa|redacta|escribe|crea|haz|arma|da|di|piensa|prepara|propon|sugiere|recomienda|pasa|genera|busca|quiero|necesito|quisiera|busco|dame|dime|hazme|escribeme|redactame|inventame|creame|armame|pasame|proponme|sugiereme|preparame|generame)(?:me|nos)?(?: \\w+){0,3} (?:" + COSA + ")\\b"),
+  /^(corrige|corrigeme|traduce|traduceme|resume|resumeme|mejora|explica|explicame|cuentame|aconsejame|ayudame|inspirame|motivame|compara|comparame|convence|convencela|dime algo|hablame de)\b/,
+  /\b(que (opinas|piensas|crees|recomiendas|aconsejas|sugieres|harias)|que me (recomiendas|aconsejas|sugieres)|(es|seria) buena idea|conviene|vale la pena|cual es (la|el) mejor (hora|dia|forma|manera|momento|producto|precio)|la mejor (hora|forma|manera)|por que|que tal si|y si (hago|hacemos|ofrezco|ofrecemos|bajo|bajamos|subo|subimos|pongo|ponemos))\b/,
+  /^(que hago (si|con|cuando|para)|que hacemos (si|con|cuando|para)|que le (digo|puedo decir|explico|ofrezco)|que puedo (hacer|decir|ofrecer|publicar|regalar)|como (hago|hacer|hacemos|puedo|podemos|podria|convenzo|convencer|consigo|conseguir|conseguimos|logro|lograr|mejoro|mejorar|saco|sacar|quito|quitar|limpio|limpiar|lavo|lavar|(le|les) \w+|vendo|vender|vendemos|atraigo|atraer|fidelizo|fidelizar|trato|evito|evitar|explico|explicar|hablo|empiezo|organizo))\b/,
+  /^(quiero|quisiera|necesito|me gustaria|queremos) (vender|conseguir|tener|ganar|atraer|llegar|mejorar|aprender|saber|entender|que me)\b/
+];
+export const esLibre = texto => { const n = norm(texto).replace(/[¿?¡!.,;:«»"]/g, " ").replace(/\s+/g, " ").trim().replace(/^(oye |hey |hola )?friday /, ""); return LIBRES.some(r => r.test(n)); };
 /** Convierte la frase en una intención. */
 export function entenderCharla(texto) {
   const crudo = String(texto || "").trim().replace(/^(oye\s+|hey\s+|hola\s+)?friday[,:\s]*/i, "").trim();
@@ -70,17 +81,24 @@ export function entenderCharla(texto) {
     const f = fechaDe(crudo); return { tipo: "citas", fecha: f.fecha || hoy() };
   }
 
-  // cómo se hace algo
-  if (/^(como|que es|que significa|para que sirve|explicame)\b/.test(n)) { const g = buscarGuia(crudo); if (g) return { tipo: "guia", g }; }
+  // cómo se hace algo. Solo si la guía habla de lo que preguntas: si no, mejor pensarlo que contestar otra cosa
+  const libre = esLibre(crudo), q = palabras(crudo), guia = buscarGuia(crudo);
+  if (/^(como|que es|que significa|para que sirve|explicame)\b/.test(n) && guia && guia.c >= (libre ? .99 : .5) && guia.s >= 4) return { tipo: "guia", g: guia };
 
   // encontrar o ir
   const manda = /^(abre|abrir|ir a|ve a|vamos a|llevame|muestrame|muestra)\b/.test(n);
   const exacto = itemsNav().filter(puedeRuta).find(i => norm(i.n) === n.replace(/^(la|el|los|las|mis?) /, "")); if (exacto) return { tipo: "lugares", l: [{ t: exacto.n, d: exacto.d || "", i: exacto.i, r: exacto.r }], directo: true };
   const l = buscarLugar(crudo);
-  if (l.length && (manda || /^(donde|busca|buscar|encuentra|como llego|en donde|cual es)\b/.test(n) || l[0].s >= 4)) return { tipo: "lugares", l, directo: manda && (l.length === 1 || l[0].s >= l[1].s + 2) };
-  const g = buscarGuia(crudo); if (g && g.s >= 4) return { tipo: "guia", g };
-  if (l.length) return { tipo: "lugares", l, directo: false };
+  const buenos = libre ? [] : l.filter(x => x.c >= .5);
+  if (l.length && manda) return { tipo: "lugares", l, directo: l.length === 1 || l[0].s >= l[1].s + 2 };
+  if (buenos.length && (/^(donde|busca|buscar|encuentra|como|en donde|cual es)\b/.test(n) || (q.length <= 3 && buenos[0].s >= 4 && buenos[0].c >= .6))) return { tipo: "lugares", l: buenos, directo: false };
+  if (!libre && guia && q.length <= 3 && guia.c >= .6 && guia.s >= 4) return { tipo: "guia", g: guia };
   return { tipo: "nose", texto: crudo };
+}
+/** Lo que más se parece a la frase. No es una respuesta: se ofrece como «¿es algo de esto?» cuando nadie la entendió. */
+export function parecidos(texto) {
+  const g = buscarGuia(texto), l = buscarLugar(texto).filter(x => x.s >= 2).slice(0, 3).map(x => ({ t: x.t, d: x.d, i: x.i, ir: x.r }));
+  return g && g.s >= 4 && g.k !== "ayuda" && !l.some(x => x.t === g.t) ? [{ t: g.t, d: g.para, i: "circle-help", ir: g.k }, ...l].slice(0, 3) : l;
 }
 export function armarNota(frase) {
   // «en 20 minutos», «en 2 horas»: la hora sale sola
@@ -97,24 +115,26 @@ export function buscarGuia(texto) {
   Object.keys(GUIAS).forEach(k => {
     const g = GUIAS[k]; if (!g || !g.t) return;
     const s = puntaje(q, g.t) * 3 + puntaje(q, g.para || "") + (g.pasos || []).reduce((a, p) => a + Math.min(2, puntaje(q, p)), 0);
-    if (s && (!mejor || s > mejor.s)) mejor = { s, k, t: g.t, para: g.para, pasos: (g.pasos || []).slice().sort((a, b) => puntaje(q, b) - puntaje(q, a)).slice(0, 3) };
+    if (s && (!mejor || s > mejor.s)) mejor = { s, c: cubre(q, [g.t, g.para, ...(g.pasos || []), ...(g.datos || []).flat()].join(" ")), k, t: g.t, para: g.para, pasos: (g.pasos || []).slice().sort((a, b) => puntaje(q, b) - puntaje(q, a)).slice(0, 3) };
   });
-  (GLOSARIO || []).forEach(x => { const t = Array.isArray(x) ? x[0] : x.t, d = Array.isArray(x) ? x[1] : x.d; if (!t) return; const s = puntaje(q, t) * 4; if (s >= 4 && (!mejor || s > mejor.s)) mejor = { s, k: "ayuda", t, para: d, pasos: [] }; });
+  (GLOSARIO || []).forEach(x => { const t = Array.isArray(x) ? x[0] : x.t, d = Array.isArray(x) ? x[1] : x.d; if (!t) return; const s = puntaje(q, t) * 4; if (s >= 4 && (!mejor || s > mejor.s)) mejor = { s, c: cubre(q, t), k: "ayuda", t, para: d, pasos: [] }; });
   return mejor;
 }
 
 // ---------------------------------------------------------------- lo que sabe hacer (para mostrarlo con ejemplos)
-export const HABILIDADES = [
+const HABILIDADES = [
   { t: "Agenda", i: "calendar-days", l: ["Agenda a alguien mañana a las 10", "¿A qué hora estoy libre el sábado?", "Mueve una cita", "¿Qué tengo esta semana?"] },
   { t: "En la calle", i: "navigation", l: ["¿Cuál es mi siguiente cita?", "Voy en camino", "Ruta de hoy", "¿Va a llover mañana?"] },
   { t: "Mientras lavas", i: "droplets", l: ["¿Cómo va el servicio?", "Pon 10 minutos para el shampoo", "Paso listo", "Manos libres"] },
   { t: "Clientes", i: "users", l: ["¿A quién le toca volver?", "Me dicen que está caro", "Nuevo cliente", "Cumpleaños"] },
   { t: "Plata", i: "banknote", l: ["¿Quién me debe?", "¿Cuánto cuesta el Impecable para SUV?", "Cobré 70 con Yape", "Gasté 25 en gasolina"] },
   { t: "Tu día", i: "sun", l: ["Empecemos el día", "¿Qué hago ahora?", "Prepara mañana", "Cierra el día"] },
+  { t: "Ideas y textos", i: "sparkles", ia: true, l: ["Escríbeme un post para Instagram", "Dame ideas para conseguir clientes", "¿Qué le digo a un cliente molesto?", "¿Cómo saco una mancha de café del asiento?"] },
   { t: "Negocio", i: "chart-column", l: ["¿Cómo vamos?", "¿Qué deja más?", "¿Qué publico hoy?", "¿Qué falta comprar?"] },
   { t: "Seguridad", i: "shield-check", l: ["¿Quién está conectado?", "Bloquea la app", "Me robaron el celular"] },
   { t: "Yo", i: "sliders-horizontal", l: ["Activa la voz", "Sígueme", "Sal a la pantalla", "No me molestes"] }
 ];
+export const habilidades = () => HABILIDADES.filter(x => !x.ia || IA.posible);
 
 // ---------------------------------------------------------------- responder (y actuar)
 export function guardarNota(x) {
@@ -131,7 +151,7 @@ export function responderCharla(x) {
     acciones: [{ n: "¿Qué puedes hacer?", f: () => responderCharla({ tipo: "capacidades" }) }] };
   if (x.tipo === "animo") return { texto: uno([`Ánimo, ${j} 💪 Un auto a la vez y se llega.`, `Respira hondo, ${j}. Lo difícil ya lo empezaron, y eso es lo que más cuesta.`, `Hasta los mejores tienen días pesados, ${j}. Vamos por lo más importante y lo demás espera.`]),
     acciones: [{ n: "¿Qué es lo más importante hoy?", primario: true, f: () => responderCharla({ tipo: "midia", fecha: H }) }, { n: "Cuéntame un chiste", f: () => responderCharla({ tipo: "chiste" }) }] };
-  if (x.tipo === "capacidades" || x.tipo === "vacio") return { texto: `Soy tu agente, ${j}: dime qué necesitas y lo hago. Toca un ejemplo:`, grupos: HABILIDADES };
+  if (x.tipo === "capacidades" || x.tipo === "vacio") return { texto: `Soy tu agente, ${j}: dime qué necesitas y lo hago. Toca un ejemplo:`, grupos: habilidades() };
   if (x.tipo === "nota") {
     if (!D.puedeEditar("tareas")) return { texto: `Con tu usuario no puedo guardar seguimientos, ${j}. Pídele a quien administra la app que te dé el permiso.` };
     const id = guardarNota(x);

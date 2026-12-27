@@ -9,7 +9,7 @@ import { trazar, despega } from "../../assets/movimiento.js";
 import { enviarWa } from "./piezas.js";
 import { hoy, soles, suma, minutos, duracion, primerNombre, esMovil, esIOS, instalada, clases } from "./util.js";
 import { alOir, decir, gusto, gustos, jefe, saludoHora, ahoraMin, animoActual, METAS_MES, fechaDe } from "./friday-base.js";
-import { HABILIDADES } from "./friday-charla.js";
+import { habilidades } from "./friday-charla.js";
 import { loQueToca, climaGuardado, dibujoClima, fraseClima, tiempos, queda, quitarTiempo } from "./friday-mas.js";
 import { siguienteCita, enCurso } from "./friday-agente.js";
 import { HILO, estado, enviar, tocar, elegir, conversar, terminarDeOir, pararTodo, limpiarHilo } from "./friday-hilo.js";
@@ -37,6 +37,7 @@ export function Respuesta({ r, viva }) {
   return html`<div class=${clases("fp-ella", r.ok && "ok", r.animo === "alerta" && "alerta")}>
     ${r.entendi && html`<p class="fp-entendi"><${Icono} n="sparkles" t=${14} />Entendí: «${r.entendi}»</p>`}
     ${r.texto && html`<p class="fp-t">${r.texto}</p>`}
+    ${r.largo && html`<p class="fp-l">${r.largo}</p>`}
     ${r.tarjeta && html`<div class="fp-tarj" ref=${tarj}><div class="fp-tarj-c"><${Icono} n=${r.tarjeta.i || "info"} t=${18} /><b>${r.tarjeta.t}</b>${r.tarjeta.total && html`<span class="fp-total">${r.tarjeta.total}</span>`}</div>${r.tarjeta.l.map(([i, t]) => html`<p><${Icono} n=${i} t=${16} /><span>${t}</span></p>`)}</div>`}
     ${r.progreso > 0 && html`<div class="fp-barra"><i style=${{ width: Math.round(r.progreso * 100) + "%" }}></i></div>`}
     ${r.lista && r.lista.length > 0 && html`<ul class="fp-lista">${r.lista.map(x => html`<li>${x}</li>`)}</ul>`}
@@ -86,9 +87,9 @@ function Ajustes({ volver }) {
       ${lap && html`<${Interruptor} etiqueta="Seguirte por la pantalla" ayuda="Voy detrás de tu mouse. Si me arrastras, me quedo donde me dejes." valor=${g.sigue} cambiar=${v => gusto("sigue", v)} />`}
       ${nom !== "no" && nom !== "…" && html`<${Interruptor} etiqueta="Atender cuando digas «Friday»" ayuda=${nom === "bajar" ? "La primera vez tu laptop descarga el reconocimiento de voz. Después todo corre ahí: no se envía audio a internet." : "Corre en tu laptop: no se envía audio a internet mientras espero."} valor=${g.siempre} cambiar=${async v => { if (!v) return apagarNombre(); const ok = await activarNombre(); if (!ok) { gusto("siempre", false); decir("gusto"); } puedeNombre().then(setNom); }} />`}
     </section>
-    ${(lap || nube) && html`<section><h3>Mi cerebro</h3><p>Lo de siempre lo entiendo con reglas: al instante, gratis y sin internet. Para frases raras o para escribir textos me ayuda una IA:</p>
-      ${cer === "no" || cer === "…" ? (lap ? html`<p class="fp-nota">Este navegador no trae la IA gratis. En la laptop funciona con Chrome actualizado.</p>` : null) : html`<div class="fp-cerebro"><${Icono} n=${cer === "listo" ? "circle-check" : "sparkles"} t=${20} /><div><b>La IA de tu laptop</b><small>${cer === "listo" ? (g.cerebro === false ? "Lista, pero apagada." : "Activa. Corre en tu laptop y nada sale de ella.") : cer === "bajando" ? html`Se está descargando. Puedes seguir trabajando.<span class="cg-pct" role="progressbar" aria-label="Descarga de la IA" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${avanceCerebro()} style=${{ "--p": avanceCerebro() / 100 }}><i></i><span>${avanceCerebro() ? "Descargando" : "Empezando"}</span><b>${avanceCerebro()} %</b></span>` : "Gratis. Se descarga una sola vez (unos 4 GB, mejor con wifi) y corre en tu laptop."}</small></div>${cer === "bajable" && html`<button type="button" class="fp-b p" onClick=${() => { activarCerebro(); ver(); }}>Activar</button>`}${cer === "listo" && html`<button type="button" class="fp-b" onClick=${() => gusto("cerebro", g.cerebro === false)}>${g.cerebro === false ? "Prender" : "Apagar"}</button>`}</div>`}
-      ${nube && html`<${Interruptor} etiqueta="IA en la nube (sirve en el celular)" ayuda="Gratis, con un límite diario. Solo viaja la frase que no entendí, con los nombres, teléfonos, placas y direcciones tapados." valor=${g.nube} cambiar=${v => gusto("nube", v)} />`}</section>`}
+    ${(lap || nube) && html`<section><h3>Mi IA</h3><p>Citas, cobros y mensajes los hago con reglas: al instante y sin internet. Para escribir textos, dar ideas o aconsejarte uso una IA. Es gratis.</p>
+      ${nube && html`<${Interruptor} etiqueta="IA por internet" ayuda="En el celular y en la laptop. Antes de preguntarle tapo nombres, teléfonos, placas y direcciones." valor=${g.nube} cambiar=${v => gusto("nube", v)} />`}
+      ${cer === "no" || cer === "…" ? (lap && !nube ? html`<p class="fp-nota">Este navegador no trae la IA gratis. En la laptop funciona con Chrome actualizado.</p>` : null) : html`<div class="fp-cerebro"><${Icono} n=${cer === "listo" ? "circle-check" : "sparkles"} t=${20} /><div><b>La IA de tu laptop</b><small>${cer === "listo" ? (g.cerebro === false ? "Lista, pero apagada." : "Prendida. Funciona sin internet y nada sale de tu laptop.") : cer === "bajando" ? html`Se está descargando. Puedes seguir trabajando.<span class="cg-pct" role="progressbar" aria-label="Descarga de la IA" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${avanceCerebro()} style=${{ "--p": avanceCerebro() / 100 }}><i></i><span>${avanceCerebro() ? "Descargando" : "Empezando"}</span><b>${avanceCerebro()} %</b></span>` : `${nube ? "Opcional: funciona sin internet." : "Funciona sin internet."} Se descarga una sola vez (unos 4 GB, mejor con wifi).`}</small></div>${cer === "bajable" && html`<button type="button" class=${clases("fp-b", !nube && "p")} onClick=${() => { activarCerebro(); ver(); }}>${nube ? "Descargar" : "Activar"}</button>`}${cer === "listo" && html`<button type="button" class="fp-b" onClick=${() => gusto("cerebro", g.cerebro === false)}>${g.cerebro === false ? "Prender" : "Apagar"}</button>`}</div>`}</section>`}
     <section><h3>Más</h3><div class="fp-chips"><button type="button" class="fp-chip" onClick=${() => { gusto("alto", null); gusto("lado", "der"); location.reload(); }}>Devolverme a mi esquina</button><button type="button" class="fp-chip" onClick=${() => { limpiarHilo(); volver(); }}>Borrar esta conversación</button></div>
       <p class="fp-nota">La conversación vive solo en esta pantalla: se borra al cerrar la app. Tus citas, notas y cobros sí se guardan.${lap ? " Atajo: ⌘J o Ctrl J." : esIOS() && !instalada() ? " Para hablarme mejor en el iPhone, usa la app desde el ícono de tu pantalla de inicio." : ""}</p></section></div>`;
 }
@@ -129,6 +130,6 @@ function Bienvenida() {
   let l = []; try { l = loQueToca(); } catch (e) { } const x = l[0];
   return html`<div class="fp-hola"><p class="fp-lema">${x ? "Esto es lo primero:" : `Todo al día, ${jefe()}.`}</p>
     ${x && html`<${Respuesta} viva r=${{ texto: x.t, sub: x.d, acciones: x.a }} />`}
-    <p class="fp-s">${puedeOir ? "Háblame o escríbeme como a una persona." : "Escríbeme como a una persona."} Esto es lo que hago:</p><${Respuesta} viva r=${{ grupos: HABILIDADES }} /></div>`;
+    <p class="fp-s">${puedeOir ? "Háblame o escríbeme como a una persona." : "Escríbeme como a una persona."} Esto es lo que hago:</p><${Respuesta} viva r=${{ grupos: habilidades() }} /></div>`;
 }
 export { fechaDe, N };

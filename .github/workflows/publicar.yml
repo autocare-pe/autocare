@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # cada madrugada (4:17 en Arequipa) se vuelve a publicar lo mismo con los precios de ese día
+  schedule:
+    - cron: "17 9 * * *"
 
 permissions:
   contents: read
@@ -47,9 +50,12 @@ jobs:
           set -euo pipefail
           CARPETA="$RUNNER_TEMP/publicar"
           rm -rf "$CARPETA" && mkdir -p "$CARPETA"
-          tar --exclude=./.git --exclude=./.github --exclude=./LEEME.md --exclude=./.gitignore --exclude=./.nojekyll -cf - . | tar -xf - -C "$CARPETA"
+          tar --exclude=./.git --exclude=./.github --exclude=./LEEME.md --exclude=./.gitignore --exclude=./.nojekyll --exclude=./functions --exclude=./wrangler.jsonc -cf - . | tar -xf - -C "$CARPETA"
           echo "CARPETA=$CARPETA" >> "$GITHUB_ENV"
           echo "✓ $(find "$CARPETA" -type f | wc -l) archivos listos"
+
+      - name: Guardar los precios de hoy en la página
+        run: node .github/revisar/precios.mjs "$CARPETA"
 
       - name: Revisión de seguridad y errores
         id: revision
@@ -58,7 +64,9 @@ jobs:
           npm install --silent --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/herramientas" acorn@8.19.0
           node .github/revisar/csp.mjs "$CARPETA" --revisar
           ACORN="$RUNNER_TEMP/herramientas/node_modules/acorn" node .github/revisar/revisar.mjs carpeta "$CARPETA"
+          ACORN="$RUNNER_TEMP/herramientas/node_modules/acorn" node .github/revisar/revisar.mjs funciones .
 
+      # Se publica desde la raíz del código: así Cloudflare también recibe functions/ (la IA de FRIDAY) y wrangler.jsonc
       - name: Publicar en Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE }}

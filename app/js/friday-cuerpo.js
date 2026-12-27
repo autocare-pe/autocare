@@ -1,5 +1,6 @@
-// AUTOCARE · FRIDAY: su cuerpo. El logo de AUTOCARE, vivo.
-//  · Mira: el punto de luz y la inclinación siguen a tu mouse o a tu dedo.
+// AUTOCARE · FRIDAY: su cuerpo. Tiene cara propia: el frente de un autito blanco.
+//  · Mira: los faros siguen a tu mouse o a tu dedo, y parpadean. Al pensar pasa la plumilla; al hablar mueve la parrilla;
+//    al escuchar levanta los espejos; si algo urge, los faros se ponen ámbar.
 //  · Va contigo: está en todas las pantallas, la arrastras a donde no estorbe y ahí se queda. En la laptop puede ir
 //    detrás del mouse («sígueme») o salir en una ventanita que se queda encima de todo («sal a la pantalla»).
 //  · Avisa sola, sin fastidiar: una cosa a la vez, solo lo nuevo, y nunca mientras escribes. Se apaga con «no me molestes».
@@ -22,9 +23,20 @@ const mira = { x: innerWidth / 2, y: innerHeight / 2, en: 0, subs: new Set() };
 const mover = e => { mira.x = e.clientX; mira.y = e.clientY; mira.en = performance.now(); mira.subs.forEach(f => f()); };
 addEventListener("pointermove", mover, { passive: true }); addEventListener("pointerdown", mover, { passive: true });
 
-export const Emblema = () => html`<svg class="orbe-marca" viewBox="22 18 406 353" aria-hidden="true"><path class="b" fill-rule="evenodd" d="M422 24L165 173L252 350L313 314L422 93Z M348 124L230 192L273 277L318 190Z" /><path class="b" d="M28 24L28 93L138 315L222 363L101 124L114 128L160 154L212 125Z" /><path class="v" d="M102 124L225 365L239 357L230 338L110 134L109 127Z M347 125L342 129L265 261L273 276Z" /></svg>`;
+/** La cara de FRIDAY. «placa»: con su nombre abajo (su logo completo). Los dibujos de cada ánimo se prenden en friday.css */
+export const Cara = ({ placa = false }) => html`<svg class="cr" viewBox="0 0 120 112" aria-hidden="true"><g class="cr-todo">
+  <rect class="cr-n" x="19" y="86" width="17" height="19" rx="5" /><rect class="cr-n" x="84" y="86" width="17" height="19" rx="5" />
+  <path class="cr-esp i" d="M20 47 7.5 42.500C4 41.2 2.5 43 2.8 46l.5 4.200c.3 2.7 2 4 4.7 4H20z" /><path class="cr-esp d" d="M100 47l12.5-4.500c3.5-1.3 5 .5 4.7 3.500l-.5 4.200c-.3 2.7-2 4-4.7 4H100z" />
+  <path class="cr-cuerpo" d="M35 13.500C37 9 40.5 7 45.5 7h29c5 0 8.5 2 10.5 6.500l11 26.500c8.5 3.5 12 9.5 12 18.500v22c0 8.5-4.5 13-13 13H25c-8.5 0-13-4.5-13-13v-22C12 49.5 15.5 43.5 24 40z" />
+  <path class="cr-n" d="M41.5 18.500c.8-2.2 2.3-3.2 4.7-3.200h27.600c2.4 0 3.9 1 4.7 3.200l7 19.500c.9 2.6-.4 4.2-3.1 4.200H37.600c-2.7 0-4-1.6-3.1-4.200z" /><path class="cr-reflejo" d="M50 16.500h7l-9.5 24.500h-6.500z" />
+  <path class="cr-pluma" d="M60 42.2 60 19" /><path class="cr-capo" d="M37 46.800c7-1.8 39-1.8 46 0" />
+  ${[0, 1].map(k => html`<g class=${"cr-ojo " + (k ? "d" : "i")} transform=${k ? "translate(120 0) scale(-1 1)" : null}><path class="cr-faro" d="M20.5 58.500c0-4.7 2.7-7.2 7.5-7.200h13c4.5 0 7.3 2.2 8.5 6.300l1.6 5.600c1.2 4.3-.9 7.3-5.4 7.300H28.500c-5.3 0-8-2.7-8-8z" /><g class="cr-luz"><g class="cr-parp"><circle class="cr-led" cx="35.5" cy="60.8" r="7" /><circle class="cr-brillo" cx=${k ? 32 : 39} cy="57.8" r="2.3" /></g></g><path class="cr-feliz" d="M27.5 65c2.3-7.5 13.2-7.5 15.5 0" /><path class="cr-dorm" d="M27.5 61.500c3 3.8 12.5 3.8 15.5 0" /></g>`)}
+  <path class="cr-b normal" d="M51.5 73.500c3.5 5 13.5 5 17 0" /><path class="cr-b seria" d="M54 75h12" /><path class="cr-b grande" d="M50 72.500c4 7.5 16 7.5 20 0" /><path class="cr-b chica" d="M56 75c2.5 1.5 5.5 1.5 8 0" /><ellipse class="cr-b oh" cx="60" cy="75.5" rx="5" ry="4" />
+  <g class="cr-parr"><rect class="cr-n" x="46" y="69.5" width="28" height="13" rx="6.5" />${[0, 1, 2, 3, 4].map(k => html`<rect class="cr-onda" x=${50.7 + k * 4.1} y="72.5" width="2.3" height="7" rx="1.150" style=${{ "--k": k }} />`)}</g>
+  ${placa && html`<g class="cr-placa"><rect x="41" y="83.5" width="38" height="13.5" rx="3" /><text x="60" y="93.9" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs">FRIDAY</text></g>`}
+</g></svg>`;
 
-/** El logo vivo. t: tamaño de la esfera; progreso: 0 a 1 (los pendientes del día); alerta: aro ámbar; win: ventana donde vive. */
+/** La cara, viva. t: tamaño; progreso: 0 a 1 (el aro, los pendientes del día); alerta: aro ámbar; win: ventana donde vive. */
 export function Orbe({ t = 60, progreso = 0, alerta = false, win = window }) {
   const lienzo = useRef(), esfera = useRef(), caja = useRef(), P = useRef({}); P.current = { progreso, alerta };
   const [a, setA] = useState(animoActual);
@@ -39,8 +51,8 @@ export function Orbe({ t = 60, progreso = 0, alerta = false, win = window }) {
       if (est === "piensa") { g.strokeStyle = col; for (let k = 0; k < 3; k++) { g.globalAlpha = 1 - k * .3; g.beginPath(); g.arc(m, m, R, fase * 5 + k * 2.1, fase * 5 + k * 2.1 + .9); g.stroke(); } g.globalAlpha = 1; }
       else if (pr > .005) { g.strokeStyle = col; g.beginPath(); g.arc(m, m, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(.9999, pr)); g.stroke(); }
       if (nivel > .02) { g.lineWidth = Math.max(1.6, t * .028); g.strokeStyle = col; const N_ = 40; for (let i = 0; i < N_; i++) { const x = i / N_ * Math.PI * 2, f = .35 + .65 * Math.abs(Math.sin(fase * (3 + semilla[i] * 4) + i * 1.7)), l = t * .16 * nivel * f; g.globalAlpha = .35 + .65 * f; g.beginPath(); g.moveTo(m + Math.cos(x) * (R + t * .055), m + Math.sin(x) * (R + t * .055)); g.lineTo(m + Math.cos(x) * (R + t * .055 + l), m + Math.sin(x) * (R + t * .055 + l)); g.stroke(); } g.globalAlpha = 1; }
-      if (est !== "piensa") { g.fillStyle = col; g.shadowColor = col; g.shadowBlur = est === "duerme" ? 0 : t * .16; g.globalAlpha = est === "duerme" ? .4 : 1; g.beginPath(); g.arc(m + Math.cos(ang) * R, m + Math.sin(ang) * R, t * .05, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; g.globalAlpha = 1; }
-      if (esfera.current) esfera.current.style.transform = quieto() ? "" : `rotateX(${(-iy).toFixed(1)}deg) rotateY(${ix.toFixed(1)}deg)`;
+      const k = caja.current; if (k) { k.style.setProperty("--mx", (ix / 20).toFixed(3)); k.style.setProperty("--my", (iy / 16).toFixed(3)); k.style.setProperty("--niv", Math.min(1, nivel).toFixed(2)); }
+      if (esfera.current) esfera.current.style.transform = quieto() ? "" : `rotateX(${(-iy * .55).toFixed(1)}deg) rotateY(${(ix * .7).toFixed(1)}deg)`;
     };
     const paso = ahora => {
       raf = 0; if (!vivo) return; const dt = Math.min(.05, (ahora - (antes || ahora)) / 1000); antes = ahora; fase += dt; const { progreso: pm } = P.current;
@@ -54,10 +66,12 @@ export function Orbe({ t = 60, progreso = 0, alerta = false, win = window }) {
     const despierta = () => { if (!raf && vivo) { antes = 0; raf = win.requestAnimationFrame(paso); } };
     const fuera = alOir((k, x) => { if (k === "animo") { est = x.a; setA(x.a); despierta(); if (x.a === "feliz" && t > 40 && win === window && !quieto()) celebrar(caja.current, .45); } if (k === "silaba") { nivel = Math.min(1.25, nivel + .35); despierta(); } });
     mira.subs.add(despierta); despierta(); Orbe.toques = Orbe.toques || new Set(); Orbe.toques.add(despierta);
-    return () => { vivo = false; fuera(); mira.subs.delete(despierta); Orbe.toques.delete(despierta); if (raf) win.cancelAnimationFrame(raf); };
+    // parpadea cada tanto, sin un motor prendido todo el tiempo
+    let ojos = 0; const parpadea = () => { ojos = setTimeout(() => { const k = caja.current; if (!vivo || !k) return; if (!document.hidden && !quieto() && est !== "duerme") { k.classList.add("parp"); setTimeout(() => k.classList.remove("parp"), 140); if (Math.random() < .25) setTimeout(() => { k.classList.add("parp"); setTimeout(() => k.classList.remove("parp"), 120); }, 280); } parpadea(); }, 2600 + Math.random() * 3800); }; parpadea();
+    return () => { vivo = false; clearTimeout(ojos); fuera(); mira.subs.delete(despierta); Orbe.toques.delete(despierta); if (raf) win.cancelAnimationFrame(raf); };
   }, [t, win]);
   useEffect(() => { Orbe.toques && Orbe.toques.forEach(f => f()); }, [progreso, alerta]);
-  return html`<span class="orbe" data-animo=${a} ref=${caja} style=${{ "--t": t + "px" }}><canvas ref=${lienzo} aria-hidden="true"></canvas><span class="orbe-giro"><span class="orbe-esfera" ref=${esfera}><${Emblema} /></span></span></span>`;
+  return html`<span class="orbe" data-animo=${a} ref=${caja} style=${{ "--t": t + "px" }}><canvas ref=${lienzo} aria-hidden="true"></canvas><span class="orbe-giro"><span class="orbe-esfera" ref=${esfera}><${Cara} placa=${t >= 84} /></span></span></span>`;
 }
 /** Cuánto va del día: pendientes hechos y citas entregadas, sobre el total de hoy */
 export function avanceDia() {
@@ -106,7 +120,7 @@ export default function Cuerpo({ sobre }) {
     const sube = () => {
       clearTimeout(espera); orb.removeEventListener("pointermove", mueve); orb.removeEventListener("pointerup", sube); orb.removeEventListener("pointercancel", sube); el.current && el.current.classList.remove("arrastra"); s.arr = false;
       if (movio) { s.lado = s.x + S / 2 > innerWidth / 2 ? "der" : "izq"; const l = limites(); gusto("lado", s.lado); gusto("alto", Math.round(Math.min(1, Math.max(0, (s.y - l.arriba) / Math.max(1, l.abajo - l.arriba))) * 100) / 100); if (!gustos().sigue) acomodar(true); return; }
-      if (largo) { return; } if (estado.oyendo) { terminarDeOir(); return; } abrir();
+      if (largo) { return; } if (estado.oyendo) { terminarDeOir(); return; } const o = orb.querySelector(".orbe"); if (o) { o.classList.add("guina"); setTimeout(() => o.classList.remove("guina"), 420); } setTimeout(() => abrir(), quieto() ? 0 : 150);
     };
     orb.addEventListener("pointermove", mueve); orb.addEventListener("pointerup", sube); orb.addEventListener("pointercancel", sube);
   };
@@ -134,7 +148,7 @@ export default function Cuerpo({ sobre }) {
   useEffect(() => { let t = 0; const dormir = () => { if (animoActual === "tranquila" && !estado.oyendo) animo("duerme"); }, viva = () => { clearTimeout(t); t = setTimeout(dormir, 300000); if (animoActual === "duerme") animo("tranquila"); }; mira.subs.add(viva); viva(); return () => { clearTimeout(t); mira.subs.delete(viva); }; }, []);
   // ---- lo que pasa en el resto de FRIDAY
   useEffect(() => alOir((k, x) => {
-    if (k === "respuesta" && !abre.current.abierta && !salioRef.current) { const r = x.rs[x.rs.length - 1], mas = x.rs.length > 1 || (r.filas || []).length || (r.lista || []).length || r.tarjeta || r.mensaje || r.grupos; mostrar({ r, texto: r.texto, sub: r.sub, tarjeta: r.tarjeta, opciones: r.opciones, acciones: r.acciones, mas, lista: r.lista, filas: r.filas }, r.acciones || r.opciones ? 30000 : 9000); }
+    if (k === "respuesta" && !abre.current.abierta && !salioRef.current) { const r = x.rs[x.rs.length - 1], mas = x.rs.length > 1 || (r.filas || []).length || (r.lista || []).length || r.tarjeta || r.mensaje || r.grupos || r.largo; mostrar({ r, texto: r.texto || (r.largo || "").slice(0, 170) + ((r.largo || "").length > 170 ? "…" : ""), sub: r.sub, tarjeta: r.tarjeta, opciones: r.opciones, acciones: r.acciones, mas, lista: r.lista, filas: r.filas }, r.acciones || r.opciones ? 30000 : 9000); }
     else if (k === "tiempoListo") { mostrar({ texto: x.n ? `¡Listo! ${x.n}` : "¡Tiempo cumplido!", sub: "Terminó el temporizador.", i: "timer", animo: "alerta", acciones: [{ n: "Ya lo vi", f: () => ({ quieta: true }) }, { n: "5 minutos más", di: "temporizador de 5 minutos" + (x.n ? " para " + x.n : "") }] }, 60000); import("./friday-voz.js").then(m => m.hablar(x.n ? `Listo: ${x.n}` : "Tiempo cumplido", { meHablaste: true })); }
     else if (k === "meLlamaste") { sonar && 0; x.orden ? enviar(x.orden, { voz: true }) : conversar(); }
     else if (k === "escuchar") setTimeout(conversar, 250); else if (k === "abrir") abre.current(x); else if (k === "ajustes" && !abre.current.abierta) abre.current({ ajustes: true });

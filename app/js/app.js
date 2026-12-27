@@ -234,7 +234,7 @@ function Barra({ titulo, abrirPaleta, modulo }) {
     <button class="barra-buscar" onClick=${abrirPaleta}><${Icono} n="search" t=${17} /><span>Buscar cliente, placa, orden…</span><kbd>${/Mac/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button>
     <${EstadoSync} />
     <${Boton} tipo="fantasma" icono="circle-help" titulo="¿Cómo se usa esta pantalla?" onClick=${() => abrirGuia(modulo)} />
-    <${Boton} icono="sparkles" titulo="FRIDAY, tu asistente (Ctrl J)" clase="btn-friday" onClick=${() => abrirFriday()}>FRIDAY<//>
+    <${Boton} icono="friday" titulo="FRIDAY, tu asistente (Ctrl J)" clase="btn-friday" onClick=${() => abrirFriday()}>FRIDAY<//>
     <${Boton} tipo="primario" icono="plus" onClick=${menuCrear}>Nuevo<//>
   </header>`;
 }

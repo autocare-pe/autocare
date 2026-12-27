@@ -327,11 +327,11 @@ textarea.entrada { padding: 12px 14px; min-height: 92px; resize: vertical; }
 .js .ver { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .5s; }
 .js .ver.visto { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .pano { animation: none; background-position: 0 0; }
-  .punto { animation: none; }
-  .js .ver { opacity: 1; transform: none; transition: none; }
-  .btn, .barra-cta { transition: none; }
+  html:not(.con-mov) { scroll-behavior: auto; }
+  html:not(.con-mov) .pano { animation: none; background-position: 0 0; }
+  html:not(.con-mov) .punto { animation: none; }
+  html.js:not(.con-mov) .ver { opacity: 1; transform: none; transition: none; }
+  html:not(.con-mov) .btn, html:not(.con-mov) .barra-cta { transition: none; }
 }
 
 /* ---------------------------------------------------------------- Libro de Reclamaciones (reclamos.html)

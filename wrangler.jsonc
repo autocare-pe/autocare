@@ -1,0 +1,9 @@
+// AUTOCARE · lo que Cloudflare necesita saber del proyecto. No lleva llaves.
+{
+  "name": "autocare-pe",
+  // la carpeta la arma publicar.yml y se la pasa al publicar; este dato es obligatorio
+  "pages_build_output_dir": ".",
+  "compatibility_date": "2026-12-01",
+  // la IA de FRIDAY (functions/api/friday.js), dentro de la cuota gratis de cada día
+  "ai": { "binding": "AI" }
+}

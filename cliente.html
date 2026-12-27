@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/web.css?v=16">
-<link rel="stylesheet" href="assets/movimiento.css?v=16">
-<link rel="stylesheet" href="assets/tarjeta.css?v=14">
-<link rel="modulepreload" href="assets/tarjeta.js?v=14">
+<link rel="stylesheet" href="assets/web.css?v=17">
+<link rel="stylesheet" href="assets/movimiento.css?v=17">
+<link rel="stylesheet" href="assets/sellos.css?v=17">
+<link rel="modulepreload" href="assets/sellos.js?v=17">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 </head>
@@ -27,7 +27,7 @@
 <main class="envoltura" style="max-width:720px;padding:28px 0 80px" id="app"><div class="esqueleto cg-sk" role="status" aria-label="Cargando tu información"><div class="sk sk-e"></div><div class="sk sk-t"></div><div class="sk sk-s"></div><div class="sk sk-img"></div><div class="sk sk-b"></div><div class="sk sk-b2"></div></div></main>
 <script type="module">
 import { api, h, soles, fechaLarga, wa, firma, precioHoy, enlace, CFG, trabaja, manos, VISTO } from "./assets/web.js";
-import { tarjetaHtml, vivirTarjeta, salpicar } from "./assets/tarjeta.js?v=14";
+import { tarjetaHtml, vivirTarjeta, valesHtml, lavadosPara, salpicar } from "./assets/sellos.js?v=17";
 const $ = s => document.querySelector(s);
 // La tarjeta se recuerda en este celular: la próxima vez entra directo (y sirve como ícono en su pantalla de inicio)
 const LS = "autocare_tarjeta";
@@ -44,12 +44,12 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
   if (!a || a.getAttribute("href").startsWith("#t=")) return;
   const destino = document.querySelector(a.getAttribute("href"));
-  if (destino) { e.preventDefault(); destino.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
+  if (destino) { e.preventDefault(); destino.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "start" }); }
 });
 let D = null, PUB = null, M = null, recien = "";
 let deja = () => { };   // si algo falla, el botón que estaba trabajando vuelve a como estaba y se puede tocar otra vez
 manos();
-const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches && !document.documentElement.classList.contains("con-mov");
 const accion = async (accion, d = {}, ir = "") => {
   try {
     await api("portalAccion", Object.assign({ t, accion }, d)); await cargar({ animar: false });
@@ -69,8 +69,8 @@ function urlVideo(u) {
   if ((m = u.match(/tiktok\.com\/.*video\/(\d+)/))) return `https://www.tiktok.com/embed/v2/${m[1]}`;
   return "";
 }
-// La tarjeta de sellos (assets/tarjeta.js): la misma que sale del regalo en la web
-const miTarjeta = (f, nombre, pie = "") => `<section class="mi-tj" id="sellos">${tarjetaHtml({ nombre, actuales: f.disponibles ? f.cada : f.actuales, cada: f.cada, premio: f.premio, disponibles: f.disponibles })}<p class="mi-tj-toca" aria-hidden="true">Tócala y mira tu regalo</p>${pie}</section>`;
+// La tarjeta de sellos (assets/sellos.js): la misma de la franja lima de la web. El autito salta a los sellos nuevos
+const miTarjeta = (f, nombre, pie = "") => `<section class="mi-tj" id="sellos">${tarjetaHtml({ nombre, actuales: f.disponibles ? f.cada : f.actuales, cada: f.cada, disponibles: f.disponibles })}${pie}</section>`;
 const faltan = f => f.disponibles ? `<b>¡Completaste tu tarjeta!</b> Pide tu regalo en tu próxima cita.${f.actuales ? ` Y ya llevas ${f.actuales} de la siguiente.` : ""}` : f.actuales ? `<b>Llevas ${f.actuales} de ${f.cada}.</b> ${f.cada - f.actuales === 1 ? "¡Te falta solo 1 sello!" : `Te faltan ${f.cada - f.actuales} para tu regalo.`}` : `Tu primer lavado trae ${Number(f.regalo) || 2} sellos de regalo.`;
 const comparador = (a, d) => `<div class="comparar"><img src="${h(a)}" alt="Antes" loading="lazy"><img class="despues" src="${h(d)}" alt="Después" loading="lazy"><span class="et" style="left:10px">Antes</span><span class="et" style="right:10px">Después</span><span class="barra-c"></span><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>`;
 function pintar(animar = true) {
@@ -97,7 +97,7 @@ function pintar(animar = true) {
   if (premios.length) out += caja("Tus premios para la próxima visita", `${premios.map(p => `<div class="par"><span>🎁 ${h(p.n)}</span><b>hasta el ${fechaLarga(p.vence)}</b></div>`).join("")}
     <p class="nota" style="margin:10px 0">Avísanos al reservar y lo aplicamos ese día.</p><a class="btn oro bloque" href="${reservar}">Separar mi próxima hora</a>`, "premios");
   // 2) tu tarjeta de sellos: es a lo que viene
-  if (f.activo) out += miTarjeta(f, [c.nombre, c.apellido].filter(Boolean).join(" "), `<p class="ts-txt">${faltan(f)}</p><p class="ts-premio">Tu regalo${/ o /.test(f.premio || "") ? " a elegir" : ""}: ${h(String(f.premio || "un servicio gratis").replace(/^\s*tu regalo( a elegir)?\s*:\s*/i, "").replace(/\bel Exposici[oó]n(?! AUTOCARE)/, "la Exposición AUTOCARE"))}</p>`);
+  if (f.activo) out += miTarjeta(f, [c.nombre, c.apellido].filter(Boolean).join(" "), `<p class="ts-txt">${faltan(f)}</p><p class="ts-premio">Tu regalo${/ o /.test(f.premio || "") ? " a elegir" : ""}:</p><div class="vales">${valesHtml(f.premio)}</div>`);
   // 3) tu próxima cita, o cuándo te toca
   if (D.citas.length) out += caja("Tu próxima cita", D.citas.map(x => `<div class="cita-p"><b>${fechaLarga(x.fecha)}, ${h(x.hora)}</b><p class="nota">${h(x.servicios)}${x.direccion ? " · " + h(x.direccion) : ""}</p>
     ${x.estado === "solicitada" ? `<p class="nota">Por confirmar: te escribimos por WhatsApp.</p>` : ""}${x.adelanto && x.adelantoEstado !== "recibido" ? `<p class="nota">Adelanto pendiente: ${soles(x.adelanto)}${n.yape && n.yape.numero ? " por Yape al " + h(n.yape.numero) : ""}.</p>` : ""}
@@ -196,8 +196,8 @@ function entrada(error) {
   api("publico").then(P => {   // el número y el premio de hoy, de Configuración
     tel = ((P && P.negocio) || {}).tel || tel; const F = (P && P.fidelidad) || {}, caja = $("#tj-nueva"); if (!caja || !F.premio) return;
     if (F.activo === false) { caja.closest(".aun-no").querySelector(".nota").textContent = "Separa tu primera hora en un minuto."; caja.remove(); return; }
-    const nueva = document.createElement("div"); nueva.innerHTML = tarjetaHtml({ actuales: Number(F.regalo) || 2, cada: F.cada, premio: F.premio });
-    const a = caja.querySelector(".tj-dorso"), b = nueva.querySelector(".tj-dorso"); if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+    const v = $("#vales-nueva"), n = valesHtml(F.premio); if (v.innerHTML !== n && !v.querySelector(".falta")) v.innerHTML = n;
+    $("#lavados-nueva").textContent = lavadosPara(F.cada, F.regalo == null ? 2 : F.regalo);
   }).catch(() => { });
   $("#app").innerHTML = `<div class="hola"><h1>Tus recompensas AUTOCARE</h1><p class="nota">Tus sellos, tus premios, las fotos de tu auto y tu próxima hora, en un solo lugar.</p></div>
     ${error ? `<div class="aviso rojo" style="margin:16px 0">${h(error)}</div>` : ""}
@@ -209,10 +209,10 @@ function entrada(error) {
         <button class="btn oro bloque" style="margin-top:12px" type="submit">Recibir mi enlace por WhatsApp</button></form>
       <p class="nota" style="margin-top:12px">¿Tienes tu tarjeta o el sticker de tu auto? Escanea su QR o acércala a tu celular.</p>
       <p class="nota" style="margin-top:12px"><a href="privacidad.html">Tu privacidad</a> · <a href="reclamos.html">Libro de Reclamaciones</a></p></section>
-    <section class="caja tarjeta aun-no"><h2>¿Todavía no eres cliente?</h2><p class="nota">Tu primer lavado trae 2 sellos de regalo. Lava la tarjeta con el dedo y mira qué ganas al completarla.</p>
-      <div id="tj-nueva">${tarjetaHtml({ actuales: 2, cada: 8, premio: "un Express gratis o 40% de descuento en la Exposición AUTOCARE" })}</div>
+    <section class="caja tarjeta aun-no"><h2>¿Todavía no eres cliente?</h2><p class="nota"><b id="lavados-nueva">7</b> lavados y te regalamos uno. Cada lavado es un sello y el primero vale por dos.</p>
+      <div id="tj-nueva">${tarjetaHtml({ actuales: RM() ? 8 : 0, cada: 8, muestra: true })}</div><p class="ts-premio">Con la tarjeta llena, eliges:</p><div class="vales" id="vales-nueva">${valesHtml("un Express gratis o 40% de descuento en la Exposición AUTOCARE")}</div>
       <a class="btn oro bloque" href="./?src=portal#paquetes">Separar mi primera hora</a></section>`;
-  despertar($("#tj-nueva .tj"), { espuma: true });
+  despertar($("#tj-nueva .tj"), { muestra: true, regalo: 2, vales: $("#vales-nueva") });
   $("#pedir").addEventListener("submit", async e => {
     e.preventDefault();
     const vuelve = trabaja(e.target.querySelector("button"), "Enviando…");
@@ -362,7 +362,7 @@ const vistosAntes = { leer: () => { try { return Number(localStorage.getItem("ac
 function despertar(el, op = {}) {
   if (!el) return; const v = vivirTarjeta(el, op); if (!v) return;
   if (!("IntersectionObserver" in window)) return v.empezar();
-  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); setTimeout(() => v.empezar(), op.espuma ? 250 : 420); } }, { threshold: .45 }); o.observe(el);
+  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); setTimeout(() => v.empezar(), 420); } }, { threshold: .45 }); o.observe(el);
 }
 function vivo(animar) {
   const app = $("#app"), tj = app.querySelector("#sellos .tj");

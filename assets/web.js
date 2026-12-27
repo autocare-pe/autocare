@@ -19,7 +19,7 @@ export function trabaja(b, dice) {
 }
 // Las páginas chicas (tarjeta del cliente, enlaces, reclamos): los botones con borde se llenan de cuadritos desde donde los tocas
 export function manos() {
-  const va = () => import("./movimiento.js?v=16").then(M => {
+  const va = () => import("./movimiento.js?v=17").then(M => {
     const f = e => { const b = e.target.closest && e.target.closest(".btn:not(.oro):not(.wa):not([disabled])"); if (b) M.cuadros(b); };
     ["pointerover", "pointerdown"].forEach(k => document.addEventListener(k, f, { capture: true, passive: true })); return M;
   }).catch(() => null);

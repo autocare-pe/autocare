@@ -19,6 +19,9 @@ export function animo(a, ms) {
   if (ms) tAnimo = setTimeout(() => { animoActual = "tranquila"; decir("animo", { a: animoActual }); }, ms);
 }
 
+/** ¿En este aparato hay una IA que se pueda prender? Lo averigua friday-cerebro.js; así no ofrece lo que aquí no puede hacer. */
+export const IA = { posible: false };
+
 // ---------------------------------------------------------------- gustos de cada aparato
 // Se guardan en el celular o la laptop, no en la hoja: en la laptop puede hablar y en el celular ir callada.
 const CLAVE = "autocare.friday";
@@ -168,8 +171,8 @@ const LUGARES = [
   { r: "config/servicios", n: "Servicios y precios", d: "Configuración", k: "precio precios servicio servicios paquete paquetes adicional extra receta duracion tarifa cobrar cuanto cuesta express impecable" },
   { r: "config/negocio", n: "Datos del negocio", d: "Configuración", k: "negocio nombre telefono whatsapp numero yape plin ruc direccion web zonas distritos movilidad redes instagram facebook tiktok google resenas eslogan sellos fidelidad premio" },
   { r: "config/web", n: "Mi web", d: "Configuración", k: "web pagina sitio fotos foto galeria antes despues portada videos opiniones resenas productos publicar" },
-  { r: "config/horario", n: "Horario y reservas", d: "Configuración", k: "horario horas atencion dias reservas adelanto anticipacion traslado agua capacidad pausar citas web" },
-  { r: "config/usuarios", n: "Usuarios", d: "Configuración", k: "usuario usuarios socia socio tecnico empleado permisos areas equipo persona" },
+  { r: "config/horario", n: "Horario y reservas", d: "Configuración", k: "horario horas atencion dias reservas adelanto anticipacion traslado agua capacidad pausar citas web feriado feriados vacaciones descanso cierro cerrar" },
+  { r: "config/usuarios", n: "Usuarios", d: "Configuración", k: "usuario usuarios socia socio tecnico empleado ayudante permisos areas equipo persona invito invitar agregar" },
   { r: "piloto", n: "Piloto automático", d: "Dirección", k: "piloto automatico automatizacion automatizaciones telegram whatsapp avisos recordatorios recordar bot mensajes resena resenas confirmar citas volver clientes siri dictar tareas" },
   { r: "config/integraciones", n: "Avisos y redes", d: "Configuración", k: "telegram avisos aviso notificaciones bot instagram facebook meta conectar resumen noche tareas automaticas" },
   { r: "config/cuenta", n: "Mi cuenta", d: "Configuración", k: "clave contrasena password tema claro oscuro apariencia movimiento animacion secciones etapas respaldo copia cerrar sesion salir" },
@@ -189,17 +192,22 @@ export function puntaje(q, texto) {
   q.forEach(w => { const r = raiz(w); if (P.includes(r)) s += 2; else if (r.length >= 4 && P.some(x => x.startsWith(r) || r.startsWith(x) && x.length >= 4)) s += 1; });
   return s;
 }
+/** Qué parte de la frase está en un texto, de 0 a 1. Que coincida una palabra suelta de cinco no es haber entendido. */
+export function cubre(q, texto) {
+  if (!q.length) return 0; const P = palabras(texto).map(raiz);
+  return q.filter(w => { const r = raiz(w); return P.includes(r) || (r.length >= 4 && P.some(x => x.startsWith(r) || (r.startsWith(x) && x.length >= 4))); }).length / q.length;
+}
 export function buscarLugar(texto) {
   const q = palabras(texto); if (!q.length) return [];
   const out = [];
-  itemsNav().filter(puedeRuta).forEach(i => { const s = puntaje(q, i.n) * 2 + puntaje(q, i.d || ""); if (s) out.push({ s, t: i.n, d: i.d || "", i: i.i, r: i.r }); });
-  LUGARES.forEach(l => { if (/^config\/(usuarios|integraciones)/.test(l.r) && !D.esAdmin()) return; const s = puntaje(q, l.n) * 2 + puntaje(q, l.k); if (s) out.push({ s, t: l.n, d: l.d, i: "settings", r: l.r }); });
+  itemsNav().filter(puedeRuta).forEach(i => { const s = puntaje(q, i.n) * 2 + puntaje(q, i.d || ""); if (s) out.push({ s, c: cubre(q, i.n + " " + (i.d || "")), t: i.n, d: i.d || "", i: i.i, r: i.r }); });
+  LUGARES.forEach(l => { if (/^config\/(usuarios|integraciones)/.test(l.r) && !D.esAdmin()) return; const s = puntaje(q, l.n) * 2 + puntaje(q, l.k); if (s) out.push({ s, c: cubre(q, l.n + " " + l.k), t: l.n, d: l.d, i: "settings", r: l.r }); });
   if (D.puedeVer("clientes")) {
     const vehs = D.lista("vehiculos"), qq = q.join(" ");
     D.lista("clientes").forEach(c => {
       const placas = vehs.filter(v => v.clienteId === c.id).map(v => v.placa || "").join(" ");
       const s = puntaje(q, nombreDe(c)) * 3 + (norm(placas).replace(/[- ]/g, "").includes(qq.replace(/[- ]/g, "")) && qq.length >= 5 ? 6 : 0) + (String(c.tel || "").includes(qq.replace(/\D/g, "")) && qq.replace(/\D/g, "").length >= 6 ? 6 : 0);
-      if (s) out.push({ s, t: nombreDe(c), d: "Cliente · " + telBonito(c.tel), i: "user", r: "clientes/" + c.id });
+      if (s) out.push({ s, c: s >= 6 && !puntaje(q, nombreDe(c)) ? 1 : cubre(q, nombreDe(c)), t: nombreDe(c), d: "Cliente · " + telBonito(c.tel), i: "user", r: "clientes/" + c.id });
     });
   }
   return out.sort((a, b) => b.s - a.s).slice(0, 5);

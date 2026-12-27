@@ -201,14 +201,14 @@ html[data-mov="suave"] .cg-texto { animation: none !important; background: none;
 html[data-mov="suave"] :is(.cg-arco, .cg-anillo, .cg-orbita i) { animation: none !important; }
 html[data-mov="suave"] .mi-visto path { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-mov="completo"]) :is(.cg-sk, .cg-barra, .cg-pulso)::after, html:not([data-mov="completo"]) .cg-pulso::before { animation: none !important; }
-  html:not([data-mov="completo"]) .cg-sk::after { display: none; }
-  html:not([data-mov="completo"]) .cg-barra::after { transform: none; opacity: .7; }
-  html:not([data-mov="completo"]) .cg-pulso::before { transform: scale(1.35); opacity: .5; } html:not([data-mov="completo"]) .cg-pulso::after { display: none; }
-  html:not([data-mov="completo"]) :is(.cg-malla i, .cg-escribe i, .cg-bateria i.va) { animation: none !important; opacity: .6; }
-  html:not([data-mov="completo"]) .cg-eco i { animation: none !important; transform: scaleY(.6); }
-  html:not([data-mov="completo"]) .cg-texto { animation: none !important; background: none; -webkit-text-fill-color: currentColor; }
-  html:not([data-mov="completo"]) :is(.cg-arco, .cg-anillo, .cg-orbita i) { animation: none !important; }
-  html:not([data-mov="completo"]) .mi-visto path { stroke-dashoffset: 0; }
+  html:not(.con-mov):not([data-mov="completo"]) :is(.cg-sk, .cg-barra, .cg-pulso)::after, html:not(.con-mov):not([data-mov="completo"]) .cg-pulso::before { animation: none !important; }
+  html:not(.con-mov):not([data-mov="completo"]) .cg-sk::after { display: none; }
+  html:not(.con-mov):not([data-mov="completo"]) .cg-barra::after { transform: none; opacity: .7; }
+  html:not(.con-mov):not([data-mov="completo"]) .cg-pulso::before { transform: scale(1.35); opacity: .5; } html:not(.con-mov):not([data-mov="completo"]) .cg-pulso::after { display: none; }
+  html:not(.con-mov):not([data-mov="completo"]) :is(.cg-malla i, .cg-escribe i, .cg-bateria i.va) { animation: none !important; opacity: .6; }
+  html:not(.con-mov):not([data-mov="completo"]) .cg-eco i { animation: none !important; transform: scaleY(.6); }
+  html:not(.con-mov):not([data-mov="completo"]) .cg-texto { animation: none !important; background: none; -webkit-text-fill-color: currentColor; }
+  html:not(.con-mov):not([data-mov="completo"]) :is(.cg-arco, .cg-anillo, .cg-orbita i) { animation: none !important; }
+  html:not(.con-mov):not([data-mov="completo"]) .mi-visto path { stroke-dashoffset: 0; }
 }
 @media print { .cg-sk::after, .mi-anillo { display: none; } }

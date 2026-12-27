@@ -1,7 +1,7 @@
 // AUTOCARE · web pública · diseño v14 · lo que se mueve (diseno.js)
 // Se carga después del código de la reserva y no lo toca. Si este archivo falla, la web y la reserva funcionan igual: lo que
 // empieza escondido lo esconde este archivo, nunca la hoja de estilos.
-// · La idea es una sola: aquí el movimiento limpia. El jalador destapa las fotos y los títulos, la tarjeta se lava con el dedo.
+// · La idea es una sola: aquí el movimiento limpia. El jalador destapa las fotos y los títulos.
 // · Se mueve solo la historia de la portada; lo demás responde a lo que hace la persona (Val Head, Designing Interface Animation).
 // · Videos solo a la vista, después de que la página cargó, y nunca con ahorro de datos: de 1 a 3 s de carga, el rebote
 //   sube 32 % (Google/SOASTA, 2017). Un botón los pausa (WCAG 2.2, 2.2.2) y se respeta «reducir movimiento».
@@ -9,7 +9,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const M = "assets/medios/";
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const menos = matchMedia("(prefers-reduced-motion: reduce)"), raiz0 = document.documentElement;
+const reduce = { get matches() { return menos.matches && !raiz0.classList.contains("con-mov"); } };   // .con-mov: la persona prendió las animaciones (casa.js)
 const red = navigator.connection || {};
 const ahorro = !!(red.saveData || /(^|-)2g$/.test(red.effectiveType || ""));
 const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -22,7 +23,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
-const V = "14", VM = "16";   // versión de los archivos que se bajan después: la tarjeta (tarjeta.js y tarjeta.css) y movimiento.js
+const V = "17", VM = "17";   // versión de los archivos que se bajan después: la tarjeta (sellos.js) y movimiento.js
 let MOV = null;              // movimiento.js: llega cuando la página ya cargó. Sin él todo funciona igual, sin esas animaciones
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -47,18 +48,20 @@ const FORMATOS = (() => {
 const EXT = { av1: ".av1.mp4", hevc: ".hevc.mp4", mp4: ".mp4" };
 const cargado = new Promise(ok => { if (document.readyState === "complete") ok(); else addEventListener("load", ok, { once: true }); });
 
-// ================================================================== 1 · PORTADA: la historia del auto en unos 15 segundos
-// La foto de portada es el «poster» del video: se ve al instante y el video la reemplaza cuando ya puede correr.
+// ================================================================== 1 · PORTADA: el auto listo y, después, su historia (11 segundos)
+// La foto de portada es el primer cuadro del video: se ve al instante y, cuando el video ya puede correr, sigue de ahí sin salto.
+// Primero «Después» (2 s), porque quien llega de Instagram decide en segundos si se queda, y luego Antes y Lavado.
 function portada() {
   const heroe = $("#heroe"), v = $("#h-video"), btn = $("#h-pausa"); if (!heroe || !v) return;
   const cortes = String(v.dataset.cortes || "0").split(",").map(Number);
   const barras = $$(".h-barras i", heroe), etis = $$(".h-etis span", heroe);
   let visible = true, empezo = false, raf = 0, fi = 0;
   const pintarBoton = () => { const mov = puedeSolo(); btn.innerHTML = mov ? I.pausa : I.play; btn.setAttribute("aria-label", mov ? "Pausar el video" : "Ver el video"); };
-  const tramo = t => { let i = 0; cortes.forEach((c, j) => { if (t >= c) i = j; }); return i; };
+  const [aAntes, aLavado, aDespues] = cortes;   // «Después» empieza al final del video y sigue en sus primeros segundos: es un círculo
   const avance = () => {
-    const t = v.currentTime, d = v.duration || 15.5, i = tramo(t);
-    barras.forEach((b, j) => { const ini = cortes[j], fin = cortes[j + 1] ?? d; b.style.setProperty("--p", j < i ? 1 : j > i ? 0 : Math.min(1, (t - ini) / (fin - ini))); });
+    const t = v.currentTime, d = v.duration || 10.93, fin = d - aDespues + aAntes, i = t < aAntes ? 2 : t < aLavado ? 0 : t < aDespues ? 1 : 2;
+    const u = i === 0 ? (t - aAntes) / (aLavado - aAntes) : i === 1 ? (t - aLavado) / (aDespues - aLavado) : (t < aAntes ? t + d - aDespues : t - aDespues) / fin;
+    barras.forEach((b, j) => b.style.setProperty("--p", j < i ? 1 : j > i ? 0 : Math.min(1, u).toFixed(3)));
     etis.forEach((e, j) => e.classList.toggle("ya", j === i));
     raf = requestAnimationFrame(avance);
   };
@@ -86,10 +89,11 @@ function portada() {
   portada.actualizar = actualizar;
 }
 
-// La barra de abajo se aparta mientras el botón de la portada está a la vista: un solo botón por pantalla
+// La barra de abajo se aparta mientras otro botón de reservar está a la vista: un solo botón por pantalla
 function barra() {
-  const cta = $("#cta-heroe"), b = $("#barra");
-  if (cta && b && "IntersectionObserver" in window) new IntersectionObserver(es => b.classList.toggle("escondida", es[0].isIntersecting)).observe(cta);
+  const b = $("#barra"), ctas = $$("main a[data-reserva]"), ven = new Set(); if (!b || !ctas.length || !("IntersectionObserver" in window)) return;
+  const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? ven.add(e.target) : ven.delete(e.target)); b.classList.toggle("escondida", ven.size > 0); }, { threshold: .6 });
+  ctas.forEach(c => o.observe(c));
 }
 
 // ================================================================== 2 · ANTES Y DESPUÉS: el jalador destapa la foto limpia
@@ -245,57 +249,106 @@ function proceso() {
   botonPausa();
 }
 
-// ================================================================== 5 · LA TARJETA DE REGALO
-// El regalo de la cabecera se abre y sale la tarjeta (tarjeta.js). Quien ya tiene la suya entra directo a sus sellos, y el ícono le
-// dice cuántos lleva. Si algo falla, el enlace de siempre: cliente.html.
-let modTarjeta = null;
-function pedirTarjeta() {
-  if (modTarjeta) return modTarjeta;
-  const css = new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/tarjeta.css?v=" + V; l.onload = l.onerror = ok; document.head.appendChild(l); });
-  modTarjeta = Promise.all([import("./tarjeta.js?v=" + V), css]).then(r => r[0]); modTarjeta.catch(() => { modTarjeta = null; });
-  return modTarjeta;
-}
+// ================================================================== 5 · GANA UN LAVADO: la tarjeta de sellos
+// La pastilla de la cabecera salta y lleva a la franja lima; ahí el autito enseña la regla en menos de 5 segundos (sellos.js).
+// Quien ya tiene su tarjeta entra directo a sus sellos y la pastilla le dice cuántos lleva. Si algo falla, el texto ya lo explica todo.
+let modSellos = null;
+const pedirSellos = () => { if (!modSellos) { modSellos = import("./sellos.js?v=" + V); modSellos.catch(() => { modSellos = null; }); } return modSellos; };
 const fidelidad = () => { const P = window.ACWEB && window.ACWEB.P; return (P && P.fidelidad) || {}; };
-function regalo() {
-  const a = $("#mi-tarjeta"), mini = $("#mini-tj"), n = $("#mt-n"); if (!a) return;
+function sellos() {
+  const a = $("#mi-tarjeta"), franja = $("#sellos"), sitio = $("#sl-tj"), otra = $("#sl-otra"), vales = $("#sl-vales"), num = $("#sl-n"); if (!a || !franja || !sitio) return;
   const llave = leer("autocare_tarjeta");
-  if (llave && n) {   // ya es cliente: cuántos sellos lleva, de lo último que vio
-    try { const f = JSON.parse(leer("ac_p_" + llave.slice(0, 12)) || "null").v.fidelidad; if (f && f.activo && f.actuales >= 0) { n.textContent = f.disponibles ? f.disponibles : `${f.actuales}/${f.cada}`; n.classList.toggle("lista", !!f.disponibles); n.classList.remove("oculto"); a.setAttribute("aria-label", f.disponibles ? "Mis recompensas: tienes un regalo" : `Mis recompensas: ${f.actuales} de ${f.cada} sellos`); } } catch (e) { }
+  if (llave) {   // ya es cliente: la pastilla dice cuántos sellos lleva, de lo último que vio
+    a.href = "cliente.html?src=web"; $("#mt-t").textContent = "Mis sellos";
+    try { const f = JSON.parse(leer("ac_p_" + llave.slice(0, 12)) || "null").v.fidelidad; if (f && f.activo && f.actuales >= 0) $("#mt-t").textContent = f.disponibles ? "¡Tu regalo!" : `${f.actuales} de ${f.cada} sellos`; } catch (e) { }
   }
-  if (mini) {
-    const pintar = () => { const F = fidelidad(), cada = Math.min(12, Number(F.cada) || 8), van = Number(F.regalo) || 2; $("#mini-s").innerHTML = Array.from({ length: cada }, (_, i) => `<i class="${i < van ? "si" : i === cada - 1 ? "meta" : ""}" style="--k:${i}">${i === cada - 1 ? '<svg viewBox="0 0 24 24"><path d="M4 11h16v8.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19.500zM3 7h18v3H3z" fill="#D0FF14"/><path d="M12 7v14M12 7C11 4 7.500 2.500 6.500 4.500S9 7 12 7zm0 0c1-3 4.500-4.500 5.500-2.500S15 7 12 7z" fill="none" stroke="#0A0A0A" stroke-width="1.300"/></svg>' : ""}</i>`).join(""); mini.classList.toggle("oculto", F.activo === false); };
-    pintar(); document.addEventListener("ac:datos", pintar); ver(mini, () => mini.classList.add("ya"), .6);
-  }
-  const abrir = async (e, origen) => {
-    if (llave) { if (origen !== a) location.href = a.href; return; }         // ya tiene su tarjeta: va a verla
-    if (e.metaKey || e.ctrlKey || e.shiftKey || fidelidad().activo === false) { if (origen !== a) location.href = a.href; return; }
-    e.preventDefault(); if (document.querySelector("dialog[open]")) return;
-    origen.classList.add("abre");
-    try {
-      const F = fidelidad(), [m] = await Promise.all([pedirTarjeta(), pausa(reduce.matches ? 0 : 300)]);
-      const wa = $("#wa-cierre"), num = wa && !wa.classList.contains("oculto") ? (wa.href.match(/wa\.me\/(\d+)/) || [])[1] : "";
-      m.abrirRegalo({ origen, datos: F, tarjeta: a.getAttribute("href"), regalar: num ? `https://wa.me/${num}?text=${encodeURIComponent("Hola, quiero regalar un lavado. ¿Cómo hacemos?")}` : "",
-        alReservar: () => { const b = $("#cta-heroe"); if (b) b.click(); } });
-    } catch (x) { origen.classList.remove("abre"); location.href = a.href; }
+  // salta 4 veces y se queda quieta; si la persona ya bajó, no hace falta
+  if (!reduce.matches) cargado.then(() => { let n = 0; const t = setInterval(() => { if (document.hidden || scrollY > 300 || document.querySelector("dialog[open]")) return; if (++n >= 4) clearInterval(t); a.classList.add("salta"); setTimeout(() => a.classList.remove("salta"), 1000); }, 4200); setTimeout(() => { a.classList.add("salta"); setTimeout(() => a.classList.remove("salta"), 1000); }, 1500); a.addEventListener("click", () => clearInterval(t)); });
+
+  let viva = null, regla = "", jugada = false, M = null;
+  const cuantos = n => {   // el número del título cuenta junto con los saltos
+    if (num.textContent === String(n)) return; num.textContent = n; $("#sl-s").style.visibility = n === 1 ? "hidden" : "";
+    if (num.animate) num.animate([{ transform: "translateY(26%) scale(.9,.7)", opacity: .2 }, { transform: "translateY(-9%) scale(1.05,1.1)", opacity: 1, offset: .55 }, { transform: "none" }], { duration: 240, easing: "ease-out" });
   };
-  a.addEventListener("click", e => abrir(e, a)); if (mini) mini.addEventListener("click", e => abrir(e, mini));
-  // se baja cuando la página ya cargó (con ahorro de datos, recién al tocar)
-  if (!ahorro && !llave) cargado.then(() => setTimeout(() => pedirTarjeta().then(m => m.prepararEspuma()).catch(() => { }), 2500));
-  // la reserva hecha: su tarjeta, con los sellos que ganará, y una salpicadura desde el visto
+  const armar = () => {
+    const F = fidelidad(), cada = Number(F.cada) || 8, regalo = Math.max(1, F.regalo == null ? 2 : Number(F.regalo) || 1), nueva = JSON.stringify([cada, regalo, F.premio, F.activo]);
+    if (nueva === regla || (viva && viva.corriendo)) return; regla = nueva;
+    franja.classList.toggle("oculto", F.activo === false); document.documentElement.classList.toggle("sin-sellos", F.activo === false); if (!llave) a.classList.toggle("oculto", F.activo === false);
+    const n = M.lavadosPara(cada, regalo); num.textContent = n; $("#sl-doble").textContent = regalo === 2 ? " y el primero vale por dos" : regalo > 2 ? ` y el primero vale por ${regalo}` : "";
+    if (F.premio) { const op = M.opcionesPremio(F.premio); vales.innerHTML = M.valesHtml(F.premio); $("#sl-elige").textContent = op.length > 1 ? "Con la tarjeta llena, eliges:" : "Con la tarjeta llena, te llevas:";
+      const fq = $("#faq-sellos"); if (fq) fq.textContent = `Con ${n} ${n === 1 ? "lavado" : "lavados"}. Cada lavado es un sello${$("#sl-doble").textContent}. Con la tarjeta llena ${op.length > 1 ? "eliges" : "te llevas"}: ${op.join(" o ")}. Tu tarjeta va con tu número, no tienes que cargar nada.`; }
+    sitio.innerHTML = M.tarjetaHtml({ actuales: reduce.matches ? cada : 0, cada, muestra: true });
+    viva = M.vivirTarjeta(sitio, { muestra: true, regalo, vales, alLavar: cuantos, alTerminar: () => { cuantos(n); otra.classList.add("ve"); } });
+    otra.lastElementChild.textContent = reduce.matches ? "Ver cómo se llena" : "Otra vez"; if (reduce.matches) otra.classList.add("ve");
+  };
+  const jugar = pedida => { if (!viva || viva.corriendo) return; jugada = true; viva.empezar(pedida); };
+  cargado.then(pedirSellos).then(m => {
+    M = m; armar(); document.addEventListener("ac:datos", armar);
+    if (!reduce.matches) ver(sitio, () => { if (!jugada) jugar(false); }, .6);
+    otra.addEventListener("click", () => jugar(true)); sitio.addEventListener("click", () => jugar(true));
+  }).catch(() => { });
+  const wa = $("#wa-cierre"), reg = $("#sl-regalar");   // el número sale de la app
+  document.addEventListener("ac:datos", () => { const n = wa && (wa.href.match(/wa\.me\/(\d+)/) || [])[1]; if (n) reg.href = `https://wa.me/${n}?text=${encodeURIComponent("Hola, quiero regalar un lavado. ¿Cómo hacemos?")}`; });
+
+  // la reserva hecha: su tarjeta, y el autito salta a los sellos que ganará
   document.addEventListener("ac:reservado", async e => {
     const caja = $("#listo-tj"), F = e.detail.F || {};
     try {
-      const m = await pedirTarjeta(), ok = $("#r-listo .ok-ani");
+      const m = await pedirSellos(), ok = $("#r-listo .ok-ani");
       if (ok) { const r = ok.getBoundingClientRect(), c = $("#r-listo").getBoundingClientRect(); $("#r-listo").style.position = "relative"; setTimeout(() => m.salpicar($("#r-listo"), r.left - c.left + r.width / 2, r.top - c.top + r.height / 2, 34, 1.3), 260); }
-      if (caja) { caja.innerHTML = m.tarjetaHtml({ nombre: e.detail.nombre || "", actuales: Number(F.regalo) || 2, cada: F.cada, premio: F.premio }); const v = m.vivirTarjeta(caja, {}); setTimeout(() => v && v.empezar(), reduce.matches ? 0 : 750); }
+      if (caja) { caja.innerHTML = m.tarjetaHtml({ nombre: e.detail.nombre || "", actuales: Number(F.regalo) || 2, cada: F.cada }); const v = m.vivirTarjeta(caja, {}); if (v) ver(caja, () => setTimeout(() => v.empezar(), 500), .5); }
     } catch (x) { if (caja) caja.remove(); }
+  });
+}
+
+// ================================================================== PREGUNTAS: un chat con respuestas al toque
+// La lista de preguntas de la página se vuelve conversación. Las respuestas se copian de ahí en el momento, así que siempre son las
+// que dejó la app (zonas, formas de pago, precio del interior). Lo que se escribe se abre en WhatsApp: contesta una persona.
+function preguntas() {
+  const caja = $("#faq"), dets = caja ? $$("details", caja) : []; if (!dets.length) return;
+  const pg = document.createElement("div"); pg.className = "pg";
+  pg.innerHTML = `<div class="pg-chat" role="log" aria-live="polite" aria-label="Preguntas y respuestas" tabindex="0"><p class="pg-b nos">Hola. Toca una pregunta y te la contesto.</p></div>
+    <div class="pg-chips" role="group" aria-label="Preguntas comunes">${dets.map((d, i) => `<button type="button" data-i="${i}"${"sellos" in d.dataset ? " data-sellos" : ""}>${esc(d.dataset.c || $("summary", d).textContent)}</button>`).join("")}</div>
+    <form class="pg-f"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="¿Otra duda? Escríbela" aria-label="Escribe tu pregunta"><button class="btn wa" type="submit" aria-label="Preguntar por WhatsApp">${($("#wa-heroe") || {}).innerHTML || ""}</button></form>
+    <p class="nota">Lo que escribas se abre en WhatsApp y te contesta una persona.</p>`;
+  caja.append(pg); caja.classList.add("con-chat");
+  const chat = $(".pg-chat", pg), chips = $(".pg-chips", pg), f = $(".pg-f", pg); let turno = 0, tocado = false;
+  const abajo = () => { chat.scrollTo({ top: chat.scrollHeight, behavior: reduce.matches ? "auto" : "smooth" }); };
+  const burbuja = (clase, html) => { const b = document.createElement("div"); b.className = "pg-b " + clase; b.innerHTML = html; chat.append(b); return b; };
+  async function preguntar(i) {
+    const n = ++turno, d = dets[i], b = chips.children[i]; $$(".pg-espera", chat).forEach(x => x.remove()); b.classList.add("ya");
+    burbuja("tu", esc($("summary", d).textContent)); abajo();
+    if (!reduce.matches) { await pausa(260); if (n !== turno) return; burbuja("nos pg-espera", '<span class="cg-escribe" role="img" aria-label="Escribiendo"><i></i><i></i><i></i></span>'); abajo(); await pausa(720); if (n !== turno) return; $$(".pg-espera", chat).forEach(x => x.remove()); }
+    const r = d.lastElementChild.cloneNode(true); $$("[id]", r).forEach(x => x.removeAttribute("id")); const a = burbuja("nos", r.innerHTML);
+    // la pregunta queda arriba y la respuesta se lee desde el comienzo, aunque sea larga
+    chat.scrollTo({ top: Math.min(chat.scrollHeight, a.previousElementSibling.offsetTop - chat.offsetTop - 14), behavior: reduce.matches ? "auto" : "smooth" });
+  }
+  chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tocado = true; preguntar(Number(b.dataset.i)); });
+  f.addEventListener("submit", e => {
+    e.preventDefault(); const i = $("input", f), t = i.value.trim(), wa = $("#wa-cierre"), n = wa && (wa.href.match(/wa\.me\/(\d+)/) || [])[1]; if (!t) { i.focus(); return; } if (!n) return;
+    tocado = true; burbuja("tu", esc(t)); abajo(); i.value = ""; open(`https://wa.me/${n}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
+    setTimeout(() => { burbuja("nos", "Te abrí WhatsApp con tu pregunta. Envíala y te contestamos por ahí."); abajo(); }, 700);
+  });
+  if (!reduce.matches) ver(chat, () => setTimeout(() => { if (!tocado) preguntar(0); }, 700), .7);   // la primera se contesta sola: así se entiende qué hace
+}
+
+// ================================================================== CIERRE: de noche, se prenden los faros
+function noche() {
+  const sec = $("#cierre"), foto = $("#nc-foto"); if (!sec || !foto || reduce.matches) return;
+  let prendido = false; sec.classList.add("apagado");
+  const luz = si => sec.classList.toggle("apagado", !si);
+  const ritmo = async pasos => { for (const [si, ms] of pasos) { luz(si); await pausa(ms); } };
+  ver(sec, async () => { await pausa(350); await ritmo([[true, 70], [false, 110], [true, 50], [false, 190]]); luz(true); prendido = true; }, .45);
+  foto.addEventListener("click", async () => {   // un guiño: dos destellos, como saluda un auto a otro
+    if (!prendido || sec.classList.contains("guino")) return;
+    for (let i = 0; i < 2; i++) { sec.classList.add("guino"); await pausa(110); sec.classList.remove("guino"); luz(false); await pausa(90); luz(true); await pausa(120); }
   });
 }
 
 // ================================================================== 6 · TÍTULOS, FILAS Y PASOS: entran una vez, al verse
 function titulos() {
   if (reduce.matches || !("IntersectionObserver" in window)) return;
-  $$(".seccion h2, .cierre-t").forEach(t => {   // el jalador los destapa
+  $$(".seccion h2").forEach(t => {   // el jalador los destapa
     const s = document.createElement("span"); s.className = "jt"; s.append(...t.childNodes); t.append(s); t.classList.add("jala");
     ver(t, () => t.classList.add("ya"), .4);
   });
@@ -339,7 +392,7 @@ function hojaGestos() {
 
 // ================================================================== 8 · RESPUESTAS A LA MANO: cada una en un solo tipo de cosa, para que siempre signifique lo mismo
 //  Arrow relay     lo que lleva a otro paso: filas de precios y «Continuar» (diseno.css)      Tracing line   el recomendado, una vez, y lo que elegiste
-//  Letter roll     un botón que cambia de palabra; en la laptop, los botones de reservar      Lift and tilt  la tarjeta de regalo y, en la laptop, los videos
+//  Letter roll     un botón que cambia de palabra; en la laptop, los botones de reservar      Lift and tilt  los videos, en la laptop
 //  Square fill     botones con borde, desde donde los tocas                                   Brackets       la foto que estás mirando (diseno.css)
 //  To Sent         «Avisar por WhatsApp», cuando ya se abrió                                  Selection hop  tamaño, día, hora, distrito, Antes y Después
 //  Plus to cross   preguntas y «Agregar» (diseno.css)                                         Pen underline  «sin moverte», el menú y los enlaces (diseno.css)
@@ -372,7 +425,6 @@ function manos() {
     const borde = e => { const b = e.target.closest && e.target.closest(".btn.borde"); if (b) M.cuadros(b); };
     document.addEventListener("pointerover", borde, { capture: true, passive: true }); document.addEventListener("pointerdown", borde, { capture: true, passive: true });
 
-    M.inclinar($("#mini-tj"), { max: 9, alza: 6 });
     if (mouse) { $$(".reel").forEach(r => M.inclinar(r, { max: 6, alza: 4 })); M.anillo({ donde: [["#ad-marco", "Arrastra"]] }); }
 
     // una sola vez, cuando el recomendado ya se ve completo: una línea lo recorre
@@ -385,8 +437,15 @@ function manos() {
   }).catch(() => { });
 }
 
+// ================================================================== 9 · «Reducir movimiento»: se respeta, y quien quiera las prende aquí
+function animaciones() {
+  const b = $("#pie-mov"); if (!b || !menos.matches) return;
+  const si = raiz0.classList.contains("con-mov"); b.textContent = si ? "Ver sin animaciones" : "Ver con animaciones"; b.classList.remove("oculto");
+  b.addEventListener("click", () => { poner("ac_mov", si ? "0" : "1"); poner("ac_quieto", si ? "1" : "0"); scrollTo(0, 0); location.reload(); });
+}
+
 // ================================================================== arranque
 function iniciar() {
-  [portada, barra, antesDespues, cifras, proceso, regalo, titulos, entradas, hojaGestos, manos].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
+  [portada, barra, antesDespues, cifras, proceso, sellos, preguntas, noche, titulos, entradas, hojaGestos, manos, animaciones].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

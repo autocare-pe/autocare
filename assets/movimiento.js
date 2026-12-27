@@ -4,7 +4,7 @@
 // Respetan «Reducir movimiento» del celular y, en la app, lo que cada persona eligió en Mi cuenta (data-mov).
 
 const raiz = document.documentElement, menos = matchMedia("(prefers-reduced-motion: reduce)");
-export const quieto = () => { const m = raiz.dataset.mov; return m ? m === "suave" : menos.matches; };
+export const quieto = () => { const m = raiz.dataset.mov; return m ? m === "suave" : menos.matches && !raiz.classList.contains("con-mov"); };
 const sabe = typeof Element !== "undefined" && !!Element.prototype.animate;
 const nada = Promise.resolve();
 const listo = a => (a && a.finished ? a.finished.catch(() => { }) : nada);
