@@ -3,7 +3,7 @@
 import { html, useState, useEffect, useRef } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
 import * as N from "./negocio.js";
-import { ir } from "./app.js";
+import { ir, CREAR } from "./app.js";
 import { Icono, Interruptor, Rodante } from "./ui.js";
 import { trazar, despega } from "../../assets/movimiento.js";
 import { enviarWa } from "./piezas.js";
@@ -16,19 +16,21 @@ import { HILO, estado, enviar, tocar, elegir, conversar, terminarDeOir, pararTod
 import { puedeOir, puedeHablar, hablar, callar, vocesEs, puedeNombre, activarNombre, apagarNombre } from "./friday-voz.js";
 import { estadoCerebro, activarCerebro, avanceCerebro, hayNube } from "./friday-cerebro.js";
 import { Orbe, avanceDia } from "./friday-cuerpo.js";
+import { hechas, empezarClase } from "./friday-clases.js";
 export { saludoCorto, resumenHoy } from "./friday-base.js";
 
 // ---------------------------------------------------------------- una respuesta
 const Mic = ({ t = 22 }) => html`<svg viewBox="0 0 24 24" width=${t} height=${t} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" /></svg>`;
 const Altavoz = ({ no, t = 19 }) => html`<svg viewBox="0 0 24 24" width=${t} height=${t} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" />${no ? html`<path d="m16 9 6 6M22 9l-6 6" />` : html`<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />`}</svg>`;
 const Ventanita = ({ t = 19 }) => html`<svg viewBox="0 0 24 24" width=${t} height=${t} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5" /><rect x="13" y="14" width="8" height="6" rx="1.5" /></svg>`;
+const EST = { ok: "circle-check", falta: "circle-alert", mal: "wifi-off", espera: "hourglass" };   // «¿funciona todo?»: bien, falta algo, no contestó, espera su turno
 export function Fila({ f, r }) {
   const [listo, setListo] = useState(false);
-  return html`<div class=${clases("fp-fila", f.rojo && "rojo", listo && "listo")}>${f.i && html`<${Icono} n=${f.i} t=${18} />`}<div><b>${f.t}</b>${f.d && html`<small>${f.d}</small>`}</div>
+  return html`<div class=${clases("fp-fila", f.rojo && "rojo", listo && "listo", f.est && "est " + f.est)}>${(f.i || f.est) && html`<${Icono} n=${f.i || EST[f.est]} t=${f.est ? 20 : 18} />`}<div><b>${f.t}</b>${f.d && html`<small>${f.d}</small>`}</div>
     ${f.hecho && html`<button type="button" class="fp-b mini" aria-label=${listo ? "Hecho" : "Marcar como hecho"} onClick=${() => { if (!listo) { f.hecho(); setListo(true); } }}><${Icono} n=${listo ? "circle-check" : "check"} t=${17} /></button>`}
     ${f.wa && html`<button type="button" class="fp-b mini wa" aria-label="Enviar por WhatsApp" onClick=${() => enviarWa(f.wa[0], f.wa[1])}><${Icono} n="message-circle" t=${17} /></button>`}
-    ${f.toca && html`<button type="button" class="fp-b mini" onClick=${() => tocar(r, { n: f.t, f: f.toca })}>Elegir</button>`}
-    ${f.ir && html`<button type="button" class="fp-b mini" aria-label="Abrir" onClick=${() => { ir(f.ir); decir("toco", { ir: 1 }); }}><${Icono} n="chevron-right" t=${17} /></button>`}</div>`;
+    ${f.toca && html`<button type="button" class="fp-b mini" onClick=${() => tocar(r, { n: f.t, f: f.toca })}>${f.tocaN || "Elegir"}</button>`}
+    ${f.ir && html`<button type="button" class="fp-b mini" aria-label=${"Abrir " + f.t} onClick=${() => { ir(f.ir); decir("toco", { ir: 1 }); }}>${f.est ? "Arreglar" : html`<${Icono} n="chevron-right" t=${17} />`}</button>`}</div>`;
 }
 export function Respuesta({ r, viva }) {
   const [abierto, setAbierto] = useState(0), acc = (r.acciones || []).filter(Boolean), tarj = useRef();
@@ -40,6 +42,9 @@ export function Respuesta({ r, viva }) {
     ${r.largo && html`<p class="fp-l">${r.largo}</p>`}
     ${r.tarjeta && html`<div class="fp-tarj" ref=${tarj}><div class="fp-tarj-c"><${Icono} n=${r.tarjeta.i || "info"} t=${18} /><b>${r.tarjeta.t}</b>${r.tarjeta.total && html`<span class="fp-total">${r.tarjeta.total}</span>`}</div>${r.tarjeta.l.map(([i, t]) => html`<p><${Icono} n=${i} t=${16} /><span>${t}</span></p>`)}</div>`}
     ${r.progreso > 0 && html`<div class="fp-barra"><i style=${{ width: Math.round(r.progreso * 100) + "%" }}></i></div>`}
+    ${r.pasos && html`<ol class="fp-pasos">${r.pasos.map(x => html`<li>${x}</li>`)}</ol>`}
+    ${r.no && html`<p class="fp-no"><i aria-hidden="true"><${Icono} n="x" t=${16} /></i><span><b>No:</b> ${r.no.charAt(0).toLowerCase() + r.no.slice(1)}</span></p>`}
+    ${r.comp && html`<${r.comp} r=${r} viva=${viva} />`}
     ${r.lista && r.lista.length > 0 && html`<ul class="fp-lista">${r.lista.map(x => html`<li>${x}</li>`)}</ul>`}
     ${r.mensaje && html`<div class="burbuja-wa fp-wa">${r.mensaje}</div>`}
     ${r.filas && r.filas.length > 0 && html`<div class="fp-filas">${r.filas.map(f => html`<${Fila} f=${f} r=${r} key=${f.t + (f.d || "")} />`)}</div>`}
@@ -126,10 +131,19 @@ export default function Friday({ cerrar, pedido = {} }) {
       </form></footer>`}
   </section>`;
 }
+/** Lo primero que se ve: lo que toca ahora y seis botones grandes. El resto está guardado en «Todo lo que hago». */
 function Bienvenida() {
-  let l = []; try { l = loQueToca(); } catch (e) { } const x = l[0];
-  return html`<div class="fp-hola"><p class="fp-lema">${x ? "Esto es lo primero:" : `Todo al día, ${jefe()}.`}</p>
-    ${x && html`<${Respuesta} viva r=${{ texto: x.t, sub: x.d, acciones: x.a }} />`}
-    <p class="fp-s">${puedeOir ? "Háblame o escríbeme como a una persona." : "Escríbeme como a una persona."} Esto es lo que hago:</p><${Respuesta} viva r=${{ grupos: habilidades() }} /></div>`;
+  const [todo, setTodo] = useState(false), h = new Date().getHours(); let l = []; try { l = loQueToca(); } catch (e) { }
+  const nueva = !gusto("clase1") && !hechas().length, x = l[0], crear = n => CREAR.find(c => c.n === n && D.puede(c.mod, 2)), abre = c => { decir("cerrar"); setTimeout(c.f, 200); };
+  const cita = crear("Nueva cita"), cobro = crear("Registrar cobro");
+  const T = [h >= 18 ? { n: "Cerrar el día", i: "moon", di: "Cierra el día" } : { n: "Empezar el día", i: "sun", di: "Empecemos el día" }, cita && { n: "Nueva cita", i: "calendar-plus", f: () => abre(cita) }, cobro && { n: "Cobrar", i: "banknote", f: () => abre(cobro) },
+    { n: "Sacar una mancha", i: "spray-can", di: "Trucos" }, { n: "Tapar una placa", i: "eye-off", di: "Tapa una placa" }, { n: "Historia con mis horas libres", i: "instagram", di: "Historia con mis horas libres" }].filter(Boolean);
+  return html`<div class="fp-hola">
+    ${nueva ? html`<div class="fp-nueva"><b>¿Primera vez aquí?</b><p>En un minuto te señalo lo que vas a usar todos los días.</p><div class="fp-acc"><button type="button" class="fp-b p" onClick=${() => { decir("cerrar"); setTimeout(() => empezarClase("inicio"), 260); }}><${Icono} n="play" t=${16} />Empezar</button><button type="button" class="fp-b" onClick=${() => gusto("clase1", true)}>Ahora no</button></div></div>`
+      : html`<p class="fp-lema">${x ? "Esto es lo primero:" : `Todo al día, ${jefe()}.`}</p>${x && html`<${Respuesta} viva r=${{ texto: x.t, sub: x.d, acciones: x.a }} />`}`}
+    <div class="fp-losas">${T.map(t => html`<button type="button" onClick=${() => (t.f ? t.f() : enviar(t.di))}><${Icono} n=${t.i} t=${21} /><span>${t.n}</span></button>`)}</div>
+    <p class="fp-s">${puedeOir ? "También puedes hablarme o escribirme, como a una persona." : "También puedes escribirme, como a una persona."}</p>
+    <div class="fp-acc fp-links"><button type="button" class="fp-chip" onClick=${() => enviar("Enséñame a usar la app")}>Enséñame a usar la app</button><button type="button" class="fp-chip" onClick=${() => enviar("¿Funciona todo?")}>¿Funciona todo?</button><button type="button" class="fp-chip" aria-expanded=${todo} onClick=${() => setTodo(!todo)}>${todo ? "Ver menos" : "Todo lo que hago"}</button></div>
+    ${todo && html`<${Respuesta} viva r=${{ grupos: habilidades() }} />`}</div>`;
 }
 export { fechaDe, N };

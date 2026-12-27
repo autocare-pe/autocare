@@ -183,9 +183,9 @@ function EstadoSync({ chico }) {
 // ---------------------------------------------------------------- ayuda de cada pantalla (botón «?»)
 // FRIDAY vive en friday-*.js: su cuerpo (el logo vivo) llega un momento después de abrir la app, para no pesarle al arranque.
 const cuerpoFriday = () => import("./friday-cuerpo.js");
-export function abrirFriday() {
+export function abrirFriday(frase) {
   // si la tocan antes de que llegue su cuerpo, se espera un momento
-  cuerpoFriday().then(() => import("./friday-base.js")).then(m => { let n = 0; const va = () => (m.hayOyentes() || n++ > 20 ? m.decir("abrir", {}) : setTimeout(va, 100)); va(); })
+  cuerpoFriday().then(() => import("./friday-base.js")).then(m => { let n = 0; const va = () => (m.hayOyentes() || n++ > 20 ? (m.decir("abrir", {}), frase && import("./friday-hilo.js").then(h => setTimeout(() => h.enviar(frase), 350))) : setTimeout(va, 100)); va(); })
     .catch(() => aviso("FRIDAY no pudo abrirse. Revisa tu conexión e inténtalo otra vez.", { error: true }));
 }
 function FridayFlotante({ sobre }) {
@@ -302,6 +302,14 @@ function Paleta({ cerrar }) {
     </div></div>`;
 }
 
+// Accesos directos: los íconos del escritorio y el menú del ícono instalado abren la app justo donde se necesita.
+// Solo estas palabras hacen algo, y ninguna guarda ni borra nada: un enlace ajeno no puede darle órdenes a FRIDAY.
+const ATAJOS = { friday: { "": "", dia: "Empecemos el día", cierre: "Cierra el día", trucos: "Trucos", placa: "Tapa una placa", horas: "Historia con mis horas libres", clases: "Enséñame a usar la app", revisar: "¿Funciona todo?" }, crear: { cita: "Nueva cita", cobro: "Registrar cobro", gasto: "Registrar gasto", cliente: "Nuevo cliente" } };
+function atajo(r) {
+  const l = Object.keys(ATAJOS).includes(r.modulo) && ATAJOS[r.modulo], k = r.partes[0] || ""; if (!l) return; ir("", true); if (!Object.keys(l).includes(k)) return;
+  if (r.modulo === "friday") abrirFriday(l[k]); else { const c = CREAR.find(x => x.n === l[k]); if (c && (D.puede(c.mod, 2) || (c.alt || []).some(m => D.puede(m, 2)))) c.f(); }
+}
+
 // ---------------------------------------------------------------- la app
 const cacheVistas = {};
 // Los botones sin color se llenan de cuadritos desde donde los tocas (movimiento.js). Se preparan la primera vez que alguien se acerca
@@ -326,6 +334,7 @@ export function App() {
     return () => { vivo = false; };
   }, [ruta.modulo]);
   useEffect(() => { window.scrollTo(0, 0); }, [ruta.modulo, ruta.partes[0]]);
+  useEffect(() => { atajo(ruta); }, [ruta.hash]);
   useEffect(() => {
     const f = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaleta(p => !p); } };
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);

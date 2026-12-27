@@ -15,6 +15,7 @@ import { hoy, sumarDias, fechaLarga, fechaCorta, diasEntre, soles, n0, norm, nom
 import { uno, jefe, fechaDe, horaDeFrase, minutosDe, cuando, decirFecha, diaCorto, ahoraMin, serviciosEn, tamanoEn, telEn, placaEn, montoEn, metodoEn, clientesEn, palabras, raiz, puntaje, yoId, PARADA, nomTam, conMetodo } from "./friday-base.js";
 import { entenderCharla, responderCharla, armarNota, esLibre } from "./friday-charla.js";
 import { MAS, loQueToca, cuenta } from "./friday-mas.js";
+import { TALLER } from "./friday-taller.js";
 
 // ---------------------------------------------------------------- de qué venían hablando
 export const CTX = { cliente: "", cita: "", espera: null, si: null, no: null, toque: null, nones: null, deshacer: null, ultima: null };
@@ -559,7 +560,7 @@ function interpretar(texto) {
   if (/^(si|sip|claro)$/.test(n)) return { texto: `¿Sí a qué, ${jefe()}? 😄 Dime y lo hago.` };
   if (NO.test(n)) return { texto: uno(["Listo, no hay nada a medias 👌", `Ok, ${jefe()} 👌`]) };
   const libre = esLibre(texto);
-  for (const h of [...HABLA, ...MAS]) { if (libre && SUELTAS.has(h.id)) continue; let va = false; try { va = h.si(n, t); } catch (e) { console.error("FRIDAY", h.id, e); } if (va) { const r = h.f(t, n); if (r) { CTX.ultima = h.id; return r; } } }
+  for (const h of [...TALLER, ...HABLA, ...MAS]) { if (libre && SUELTAS.has(h.id)) continue; let va = false; try { va = h.si(n, t); } catch (e) { console.error("FRIDAY", h.id, e); } if (va) { const r = h.f(t, n); if (r) { CTX.ultima = h.id; return r; } } }
   const x = entenderCharla(texto);
   if (x.tipo === "nose") return null;
   if (x.tipo === "nota" && x.cliente) recuerda(x.cliente);

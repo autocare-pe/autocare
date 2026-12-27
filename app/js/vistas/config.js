@@ -1,12 +1,12 @@
 // AUTOCARE · Configuración: negocio, servicios, horario, usuarios, integraciones y tu cuenta
-import { html, useState, useEffect } from "../../vendor/preact-htm.js";
+import { html, useState, useEffect, useRef } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { api, fijarEquipo } from "../api.js";
 import { ir, usarTitulo } from "../app.js";
 import { aplicarTema, aplicarMov } from "../main.js";
-import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b, Esqueleto, Esperando } from "../ui.js";
-import { soles, duracion, hoy, descargar, copiar, fechaHora, DIAS } from "../util.js";
+import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b, Esqueleto, Esperando, celebrar } from "../ui.js";
+import { soles, duracion, hoy, descargar, copiar, fechaHora, clases, DIAS } from "../util.js";
 import { CATEGORIAS_SERVICIO, MODULOS, AREAS, PARTES, CALIDAD, estadoDe } from "../esquema.js";
 import { CampoFotos } from "../piezas.js";
 import { Seguridad } from "./seguridad.js";
@@ -269,15 +269,49 @@ function FormUsuario({ u, roles, cerrar, listo }) {
     </div><//>`;
 }
 
+// ---------------------------------------------------------------- Telegram en tres pasos, uno a la vez
+// El código no se escribe: se copia en Telegram y aquí se pega con un toque. Lo demás pasa solo: en cuanto la persona toca «Iniciar»
+// se conecta, le llega una prueba y se enciende el piloto automático (servidor 3.3).
+const CODIGO_BOT = /\d{6,12}:[\w-]{30,60}/;
+function PasoTg({ n, t, hecho, activo, children }) {
+  return html`<div class=${clases("tg-paso", hecho && "hecho", activo && "activo")}><span class="tg-n">${hecho ? html`<${Icono} n="check" t=${17} />` : n}</span><div><b>${t}</b>${activo && children}</div></div>`;
+}
+function CodigoBot({ setI }) {
+  const [tk, setTk] = useState(""), [mano, setMano] = useState(false);
+  const guardar = async txt => {
+    const c = (String(txt || "").match(CODIGO_BOT) || [])[0]; if (!c) throw new Error("Eso no es el código del bot. En BotFather tócalo una vez: se copia solo.");
+    setI(await api("telegramGuardar", { token: c })); setTk(""); try { await navigator.clipboard.writeText(""); } catch (e) { }   // es una llave: no se queda en lo copiado
+    aviso("Código guardado. Falta un paso.", { icono: "circle-check" });
+  };
+  const pegar = async () => { let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { setMano(true); throw new Error("Este navegador no me deja leer lo copiado. Pégalo en el cuadro."); } await guardar(t); };
+  return html`<ol class="tg-lista"><li>Abre <b>BotFather</b> en Telegram y escribe <b>/mybots</b>.</li><li>Toca tu bot y luego <b>API Token</b>.</li><li>Toca el código largo: se copia solo.</li></ol>
+    <div class="btns"><a class="btn" href="https://t.me/BotFather" target="_blank" rel="noopener"><${Icono} n="external-link" />Abrir BotFather</a><${BotonAccion} tipo="primario" icono="check" accion=${pegar}>Ya lo copié: pegar<//></div>
+    ${mano ? html`<${Entrada} etiqueta="Código del bot" valor=${tk} cambiar=${setTk} autocapitalize="off" autocomplete="off" placeholder="7012345678:AAH…" /><${BotonAccion} accion=${() => guardar(tk)}>Guardar código<//>` : html`<button type="button" class="enlace-btn" onClick=${() => setMano(true)}>Prefiero pegarlo a mano</button>`}
+    <p class="nota">¿Todavía no tienes bot? En BotFather escribe /newbot y ponle un nombre. No le pases el código a nadie.</p>`;
+}
 // Cada persona conecta su propio Telegram con un enlace que lleva su código (t.me/bot?start=código)
 function MiTelegram({ listo }) {
-  const [v, setV] = useState(null), [err, setErr] = useState("");
+  const [v, setV] = useState(null), [err, setErr] = useState(""), [busca, setBusca] = useState(false), caja = useRef();
   useEffect(() => { api("telegramVincular").then(setV).catch(e => setErr(e.message)); }, []);
+  const conectar = async () => { const r = await api("telegramConectar", { codigo: v.codigo }); celebrar(caja.current); aviso("¡Conectado! Mira tu Telegram: te acabo de escribir.", { icono: "send", duracion: 9000 }); listo(r); };
+  // apenas toca «Iniciar», se conecta solo: pregunta cada 4 segundos durante 3 minutos
+  useEffect(() => { if (!busca || !v) return; let vivo = true, n = 0, ocupada = false; const t = setInterval(async () => { if (ocupada || document.hidden || !vivo) return; if (++n > 45) { clearInterval(t); setBusca(false); return; } ocupada = true; try { await conectar(); clearInterval(t); } catch (e) { } ocupada = false; }, 4000); return () => { vivo = false; clearInterval(t); }; }, [busca, v]);
   if (err) return html`<${AvisoLinea} c="rojo" icono="triangle-alert">${err}<//>`;
   if (!v) return html`<p class="nota"><${Esperando}>Preparando tu enlace…<//></p>`;
-  return html`<p>Conecta <b>tu</b> Telegram para recibir los avisos de tus áreas. Cada persona del equipo lo hace desde su propio celular.</p>
-    <a class="btn primario" href=${v.enlace} target="_blank" rel="noopener"><${Icono} n="send" />1. Abrir @${v.bot} y tocar Iniciar</a>
-    <${BotonAccion} accion=${async () => listo(await api("telegramConectar", { codigo: v.codigo }))}>2. Ya toqué Iniciar, conectar<//>`;
+  return html`<div ref=${caja}><p>Se abre tu bot. Toca <b>Iniciar</b> y vuelve aquí: lo demás pasa solo.</p>
+    <div class="btns"><a class="btn primario" href=${v.enlace} target="_blank" rel="noopener" onClick=${() => setBusca(true)}><${Icono} n="send" />Abrir @${v.bot}</a>${busca && html`<${BotonAccion} accion=${conectar}>Ya toqué Iniciar<//>`}</div>
+    ${busca && html`<p class="nota"><${Esperando}>Esperando que toques Iniciar…<//></p>`}</div>`;
+}
+function Telegram({ t, i, setI }) {
+  const paso = !t.conectado ? 1 : !t.mio ? 2 : 3;
+  return html`<h3>Avisos a tu celular, por Telegram</h3><p class="nota">Es gratis. Te aviso de cada reserva, de tus tareas a su hora y de cómo va la semana.</p>
+    <div class="tg">
+      <${PasoTg} n="1" t="Pega el código de tu bot" hecho=${paso > 1} activo=${paso === 1}><${CodigoBot} setI=${setI} /><//>
+      <${PasoTg} n="2" t="Conecta tu Telegram" hecho=${paso > 2} activo=${paso === 2}>${paso === 2 && html`<${MiTelegram} listo=${setI} />`}<//>
+      <${PasoTg} n="3" t="Listo: te escribo yo" hecho=${paso > 2} activo=${paso === 3}><p>Tu Telegram está conectado con @${t.bot}.${(t.personas || []).length > 1 ? ` También le llega a ${t.personas.filter(x => x !== (D.yo() || {}).nombre).join(" y ")}.` : " Falta que tu socia lo conecte desde su celular, en esta misma pantalla."}</p>
+        <div class="btns"><${BotonAccion} tipo="primario" icono="send" accion=${async () => { await api("telegramPrueba"); aviso("Revisa tu Telegram."); }}>Mandarme una prueba<//><${Boton} onClick=${() => ir("piloto")}>Ver qué me va a llegar<//></div>
+        <div class="btns"><${BotonAccion} chico tipo="fantasma" accion=${async () => setI(await api("telegramSalir"))}>Desconectar el mío<//><${Boton} chico tipo="fantasma" onClick=${() => setI(Object.assign({}, i, { telegram: { conectado: false } }))}>Cambiar de bot<//></div><//>
+    </div>`;
 }
 
 // ---------------------------------------------------------------- avisos (Telegram) y redes
@@ -294,16 +328,7 @@ function Integraciones() {
     setI(r); aviso("Guardado.");
   });
   return html`<div class="columnas mitad">
-    <div class="panel form"><h3>Avisos al celular (Telegram)</h3>
-      <p class="nota">Una sola vez se crea el bot. Después, cada persona del equipo conecta su Telegram desde su celular. ¿Cambiaste de celular o de cuenta? «Desconectar el mío» y vuelve a conectar.</p>
-      ${!t.conectado ? html`
-        <p class="tenue">1. En Telegram busca <b>@BotFather</b>, escribe <b>/newbot</b> y ponle un nombre (por ejemplo AUTOCARE Avisos). 2. Te da un código largo: cópialo y pégalo aquí.</p>
-        <${Entrada} etiqueta="Código del bot" valor=${tk} cambiar=${setTk} autocapitalize="off" placeholder="7012345678:AAH…" />
-        <${BotonAccion} tipo="primario" accion=${async () => { setI(await api("telegramGuardar", { token: tk })); setTk(""); }}>Guardar código<//>`
-      : html`${t.mio ? html`<${AvisoLinea} c="verde" icono="circle-check">Tu Telegram está conectado con @${t.bot}. Te llegan los avisos de tus áreas.<//>
-          <div class="btns"><${BotonAccion} accion=${async () => { await api("telegramPrueba"); aviso("Revisa tu Telegram."); }}>Enviar prueba<//><${BotonAccion} tipo="fantasma" accion=${async () => setI(await api("telegramSalir"))}>Desconectar el mío<//><${Boton} tipo="fantasma" onClick=${() => setI(Object.assign({}, i, { telegram: { conectado: false } }))}>Cambiar bot<//></div>`
-        : html`<${MiTelegram} listo=${setI} />`}
-        ${(t.personas || []).length > 0 && html`<p class="nota">Reciben avisos: <b>${t.personas.join(", ")}</b>. A cada uno le llega lo de sus áreas; los resúmenes, a todos.</p>`}
+    <div class="panel form"><${Telegram} t=${t} i=${i} setI=${setI} />
         ${t.chat && html`<div class="separador"></div><h3>Tareas automáticas</h3>
         <${AvisoLinea} c=${pilOn ? "verde" : null} icono="bot" accion=${html`<${Boton} chico onClick=${() => ir("piloto")}>Ver<//>`}>${pilOn
           ? "El piloto automático está encendido: ya manda la agenda de mañana, el resumen del lunes con el respaldo y mucho más."
@@ -311,7 +336,7 @@ function Integraciones() {
         ${(!pilOn || ta.noche) && html`<${Interruptor} etiqueta=${"Agenda de mañana (" + ta.horaNoche + ":00)"} valor=${ta.noche} cambiar=${v => tareas({ noche: v })} />`}
         ${(!pilOn || ta.semanal) && html`<${Interruptor} etiqueta="Resumen y respaldo cada lunes" valor=${ta.semanal} cambiar=${v => tareas({ semanal: v })} />`}
         <${Interruptor} etiqueta="Aviso antes de cada cita y publicaciones programadas" valor=${ta.frecuente} cambiar=${v => tareas({ frecuente: v })} />
-        <${Interruptor} etiqueta="Traer seguidores de Instagram y Facebook cada día" valor=${ta.redes} cambiar=${v => tareas({ redes: v })} />`}`}
+        <${Interruptor} etiqueta="Traer seguidores de Instagram y Facebook cada día" valor=${ta.redes} cambiar=${v => tareas({ redes: v })} />`}
     </div>
     <div class="panel form"><h3>Instagram y Facebook (opcional)</h3>
       <p class="nota">Solo para traer tus seguidores y publicar solo. Tu usuario de Instagram para los botones de la web se cambia en Negocio, no aquí. Si cambias de cuenta, desconecta y conecta la nueva.</p>

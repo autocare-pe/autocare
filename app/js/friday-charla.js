@@ -129,10 +129,13 @@ const HABILIDADES = [
   { t: "Clientes", i: "users", l: ["¿A quién le toca volver?", "Me dicen que está caro", "Nuevo cliente", "Cumpleaños"] },
   { t: "Plata", i: "banknote", l: ["¿Quién me debe?", "¿Cuánto cuesta el Impecable para SUV?", "Cobré 70 con Yape", "Gasté 25 en gasolina"] },
   { t: "Tu día", i: "sun", l: ["Empecemos el día", "¿Qué hago ahora?", "Prepara mañana", "Cierra el día"] },
+  { t: "En el taller", i: "spray-can", l: ["¿Cómo saco chicle del asiento?", "Diluye 1 a 10 en 1 litro", "Trucos", "Practicar con un cliente difícil"] },
+  { t: "Fotos e historias", i: "camera", l: ["Tapa una placa", "Historia con mis horas libres", "¿Qué publico hoy?"] },
   { t: "Ideas y textos", i: "sparkles", ia: true, l: ["Escríbeme un post para Instagram", "Dame ideas para conseguir clientes", "¿Qué le digo a un cliente molesto?", "¿Cómo saco una mancha de café del asiento?"] },
   { t: "Negocio", i: "chart-column", l: ["¿Cómo vamos?", "¿Qué deja más?", "¿Qué publico hoy?", "¿Qué falta comprar?"] },
+  { t: "Aprender y revisar", i: "graduation-cap", l: ["Enséñame a usar la app", "¿Funciona todo?"] },
   { t: "Seguridad", i: "shield-check", l: ["¿Quién está conectado?", "Bloquea la app", "Me robaron el celular"] },
-  { t: "Yo", i: "sliders-horizontal", l: ["Activa la voz", "Sígueme", "Sal a la pantalla", "No me molestes"] }
+  { t: "Yo", i: "sliders-horizontal", l: ["Activa la voz", "Sígueme", "Sal a la pantalla", "No me molestes", "Cambia de color", "Prende las animaciones"] }
 ];
 export const habilidades = () => HABILIDADES.filter(x => !x.ia || IA.posible);
 

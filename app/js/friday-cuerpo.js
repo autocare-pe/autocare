@@ -15,6 +15,7 @@ import { loQueToca, tiempos, queda, clima, sonar } from "./friday-mas.js";
 import { siguienteCita } from "./friday-agente.js";
 import { estado, enviar, tocar, conversar, terminarDeOir, elegir } from "./friday-hilo.js";
 import { puedeOir, oirNombre, callar } from "./friday-voz.js";
+import { vestir, pideCalma, moverse } from "./friday-taller.js";
 
 const quieto = () => document.documentElement.dataset.mov === "suave";
 const LIMA = "#D0FF14", AMBAR = "#FFB020";
@@ -83,7 +84,7 @@ export function avanceDia() {
 const CV = "autocare.friday.visto"; let V = {}; try { V = JSON.parse(localStorage.getItem(CV) || "{}") || {}; } catch (e) { }
 const visto = k => !!V[k]; const marcar = k => { V[k] = Date.now(); Object.keys(V).forEach(x => { if (Date.now() - V[x] > 14 * 86400000) delete V[x]; }); try { localStorage.setItem(CV, JSON.stringify(V)); } catch (e) { } };
 const escribiendo = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/checkbox|radio|range|button/.test(a.type || "") && !a.closest(".fp"); };
-const ocupado = () => !!document.querySelector(".velo, .hoja, .dialogo, .paleta, .visor, #intro, #candado") || document.hidden;
+const ocupado = () => !!document.querySelector(".velo, .hoja, .dialogo, .paleta, .visor, #intro, #candado, .gc") || document.hidden;
 
 export default function Cuerpo({ sobre }) {
   D.useDatos();
@@ -137,7 +138,12 @@ export default function Cuerpo({ sobre }) {
   useEffect(() => {
     // al abrir la app: saluda una vez y da por vistos los avisos viejos (menos lo que tiene hora), para no soltar todo junto
     let hola = false; try { hola = sessionStorage.getItem("autocare.fridayHola") !== "1"; sessionStorage.setItem("autocare.fridayHola", "1"); } catch (e) { }
-    const t1 = setTimeout(() => { if (!hola || ocupado() || escribiendo()) return; let l = []; try { l = loQueToca(); } catch (e) { } const x = l.find(y => y.avisa && !visto(y.k)) || (l[0] && l[0].p >= 90 ? l[0] : null); l.filter(y => y.avisa && !/^(cita|tarea):/.test(y.k)).forEach(y => marcar(y.k)); if (x) { marcar(x.k); mostrar({ texto: x.t, sub: x.d, acciones: x.a, i: x.i }, 15000); } else mostrar({ texto: saludoCorto(), acciones: [{ n: "¿Qué hago ahora?", di: "¿qué hago ahora?" }] }, 9000); }, 2600);
+    vestir();
+    // el celular pide menos movimiento y nadie ha elegido todavía: se pregunta una sola vez (antes simplemente no se veía ninguna animación)
+    let elegido = true; try { elegido = !!localStorage.getItem("autocare.mov"); } catch (e) { }
+    const pregunta = !elegido && pideCalma() && !gusto("movPreg");
+    const t1 = setTimeout(() => { if (pregunta && !ocupado()) { gusto("movPreg", true); mostrar({ texto: "¿Prendo mis animaciones?", sub: "Tu equipo tiene «Reducir movimiento», por eso no las ves.", acciones: [{ n: "Sí, préndelas", primario: true, di: "prende las animaciones" }, { n: "Así está bien", f: async () => { await moverse(false); return { quieta: true }; } }] }, 40000); return; }
+      if (!hola || ocupado() || escribiendo()) return; let l = []; try { l = loQueToca(); } catch (e) { } const x = l.find(y => y.avisa && !visto(y.k)) || (l[0] && l[0].p >= 90 ? l[0] : null); l.filter(y => y.avisa && !/^(cita|tarea):/.test(y.k)).forEach(y => marcar(y.k)); if (x) { marcar(x.k); mostrar({ texto: x.t, sub: x.d, acciones: x.a, i: x.i }, 15000); } else mostrar({ texto: saludoCorto(), acciones: [{ n: "¿Qué hago ahora?", di: "¿qué hago ahora?" }] }, 9000); }, 2600);
     const t2 = setInterval(() => vigila.current(), 15000), t3 = setTimeout(() => clima().catch(() => { }), 6000); oirNombre();
     const nota = () => setTimeout(() => vigila.current(), 1200), quitar = D.suscribir ? D.suscribir(nota) : null;
     // en el celular, mientras escribes en un formulario se aparta
@@ -148,9 +154,10 @@ export default function Cuerpo({ sobre }) {
   useEffect(() => { let t = 0; const dormir = () => { if (animoActual === "tranquila" && !estado.oyendo) animo("duerme"); }, viva = () => { clearTimeout(t); t = setTimeout(dormir, 300000); if (animoActual === "duerme") animo("tranquila"); }; mira.subs.add(viva); viva(); return () => { clearTimeout(t); mira.subs.delete(viva); }; }, []);
   // ---- lo que pasa en el resto de FRIDAY
   useEffect(() => alOir((k, x) => {
-    if (k === "respuesta" && !abre.current.abierta && !salioRef.current) { const r = x.rs[x.rs.length - 1], mas = x.rs.length > 1 || (r.filas || []).length || (r.lista || []).length || r.tarjeta || r.mensaje || r.grupos || r.largo; mostrar({ r, texto: r.texto || (r.largo || "").slice(0, 170) + ((r.largo || "").length > 170 ? "…" : ""), sub: r.sub, tarjeta: r.tarjeta, opciones: r.opciones, acciones: r.acciones, mas, lista: r.lista, filas: r.filas }, r.acciones || r.opciones ? 30000 : 9000); }
+    if (k === "respuesta" && !abre.current.abierta && !salioRef.current) { const r = x.rs[x.rs.length - 1], mas = x.rs.length > 1 || (r.filas || []).length || (r.lista || []).length || r.tarjeta || r.mensaje || r.grupos || r.largo || r.comp || r.pasos; if (r.comp) { setTimeout(() => abre.current({}), 60); return; } mostrar({ r, texto: r.texto || (r.largo || "").slice(0, 170) + ((r.largo || "").length > 170 ? "…" : ""), sub: r.sub, tarjeta: r.tarjeta, opciones: r.opciones, acciones: r.acciones, mas, lista: r.lista, filas: r.filas }, r.acciones || r.opciones ? 30000 : 9000); }
     else if (k === "tiempoListo") { mostrar({ texto: x.n ? `¡Listo! ${x.n}` : "¡Tiempo cumplido!", sub: "Terminó el temporizador.", i: "timer", animo: "alerta", acciones: [{ n: "Ya lo vi", f: () => ({ quieta: true }) }, { n: "5 minutos más", di: "temporizador de 5 minutos" + (x.n ? " para " + x.n : "") }] }, 60000); import("./friday-voz.js").then(m => m.hablar(x.n ? `Listo: ${x.n}` : "Tiempo cumplido", { meHablaste: true })); }
     else if (k === "meLlamaste") { sonar && 0; x.orden ? enviar(x.orden, { voz: true }) : conversar(); }
+    else if (k === "cerrar") cerrar();
     else if (k === "escuchar") setTimeout(conversar, 250); else if (k === "abrir") abre.current(x); else if (k === "ajustes" && !abre.current.abierta) abre.current({ ajustes: true });
     else if (k === "fuera") import("./friday-ventana.js").then(m => m.abrirVentana()).then(ok => { if (ok === "no") mostrar({ texto: "En este navegador no puedo salir a la pantalla.", sub: "Funciona en la laptop, con Chrome o Edge." }); }).catch(() => mostrar({ texto: "Toca aquí para que salga", acciones: [{ n: "Salir a la pantalla", primario: true, f: () => import("./friday-ventana.js").then(m => m.abrirVentana()).then(() => ({ quieta: true })) }] }, 20000));
     else if (k === "ventana") { salioRef.current = x.si; setSalio(x.si); }

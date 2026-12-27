@@ -1047,3 +1047,10 @@ html[data-tema="claro"] .cd-marca .a { fill: #7A9A00; }
 @media (max-width: 1100px) { .seg > .bloque-cab { flex-wrap: wrap; gap: 3px 12px; } .seg > .bloque-cab p { flex: 1 0 100%; order: 3; } }
 @media (min-width: 1101px) { .seg > .bloque-cab h2 { flex: none; } }
 .seg .fila .s.multi { line-height: 1.4; }
+
+/* ---------------------------------------------------------------- Telegram en tres pasos (Configuración › Avisos y redes) */
+.tg { display: grid; } .tg-paso { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding-bottom: 20px; color: var(--texto-3); } .tg-paso:last-child { padding-bottom: 0; }
+.tg-paso:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--linea-2); } .tg-paso.hecho:not(:last-child)::before { background: var(--oro); }
+.tg-n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--linea-2); font-size: 15px; font-weight: 780; } .tg-paso.activo .tg-n, .tg-paso.hecho .tg-n { background: var(--oro); border-color: var(--oro); color: #0A0A0A; }
+.tg-paso > div { display: grid; gap: 11px; min-width: 0; padding-top: 5px; } .tg-paso > div > b { font-size: 16.5px; line-height: 1.4; } .tg-paso.activo, .tg-paso.hecho > div > b { color: var(--texto); }
+.tg-lista { margin: 0; padding-left: 19px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--texto-2); } .tg-lista b { color: var(--texto); } .tg .btns { flex-wrap: wrap; } .tg-paso > div > div:not(.btns) { display: grid; gap: 12px; } .tg .enlace-btn { justify-self: start; min-height: 34px; }

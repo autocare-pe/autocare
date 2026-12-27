@@ -54,7 +54,7 @@ const iconoTipo = t => ((AVISOS.find(a => a.k === t) || OTROS[t] || {}).i) || "s
 export const pilotoDe = info => (info && info.tareas && info.tareas.opciones && info.tareas.opciones.piloto) || null;
 export function estadoPiloto(p, cfg, revisado) {
   if (!revisado) return { c: "", n: "Revisando…", d: "" };
-  if (!p) return { c: "gris", n: "Falta encenderlo", d: "Es un solo paso en la Mac (abajo te digo cuál). Después corre solo, todos los días." };
+  if (!p) return { c: "gris", n: "Falta conectar tu Telegram", d: "Son tres pasos. Apenas lo conectes se enciende solo y corre todos los días." };
   if (p.on === false) return { c: "ambar", n: "Apagado en Google", d: "Alguien ejecutó «apagarPiloto». Para prenderlo, ejecuta «instalarPiloto» en Apps Script." };
   if (Date.now() - Number(p.ult || 0) > 50 * 60000) return { c: "rojo", n: "Parece detenido", d: "Su última revisión fue " + hace(p.ult) + ". Ejecuta «instalarPiloto» otra vez en Apps Script." };
   if (cfg.activo === false) return { c: "ambar", n: "En pausa", d: "Lo pausaste aquí: no manda avisos hasta que lo vuelvas a prender. Los botones de Telegram siguen funcionando." };
@@ -136,12 +136,12 @@ function Pasos({ p, tg, est, admin }) {
   const encendido = !!p && p.on !== false && Date.now() - Number(p.ult || 0) < 50 * 60000;
   const viejo = encendido && Number(p.v || 1) < 2;
   const pasos = [
-    { ok: !!(tg && tg.conectado), t: "El bot de Telegram", s: tg && tg.conectado ? "Listo: @" + tg.bot : "Se crea una sola vez en @BotFather y se pega en Configuración › Avisos y redes.",
-      b: !(tg && tg.conectado) && admin ? { n: "Crear el bot", r: "config/integraciones" } : null },
+    { ok: !!(tg && tg.conectado), t: "El bot de Telegram", s: tg && tg.conectado ? "Listo: @" + tg.bot : "Solo hay que pegar su código, una vez.",
+      b: !(tg && tg.conectado) && admin ? { n: "Conectar", r: "config/integraciones" } : null },
     { ok: equipo.length > 0 && equipo.every(conectado), t: "El Telegram de cada uno",
       s: equipo.length ? equipo.map(u => primerNombre(u) + (conectado(u) ? " ✓" : ": falta")).join(" · ") : "Cada uno lo conecta desde su celular.",
       b: tg && tg.conectado && !tg.mio ? { n: "Conectar el mío", r: "config/integraciones" } : null },
-    { ok: encendido && !viejo, t: "El piloto, encendido en Google", s: encendido ? (viejo ? "Hay una versión nueva: pega el Piloto.gs nuevo (abajo)." : "Corre solo cada minuto.") : "Lo hace Sebastián una sola vez en la Mac (abajo)." },
+    { ok: encendido && !viejo, t: "El piloto, encendido en Google", s: encendido ? (viejo ? "Hay una versión nueva: pega el Piloto.gs nuevo (abajo)." : "Corre solo cada minuto.") : "Se enciende solo cuando se conecta el primer Telegram." },
     { ok: telOk, t: "WhatsApp del negocio: " + telBonito(WHATSAPP_NEGOCIO),
       s: telOk ? "En la web y en los mensajes. Lo tiene " + N.nombreWhatsapp() + " en su celular." : "Se pone solo cuando un administrador abre la app nueva.",
       b: !telOk && D.puedeAjuste("negocio") ? { n: "Revisar", r: "config/negocio" } : null }
@@ -150,7 +150,7 @@ function Pasos({ p, tg, est, admin }) {
   return html`<${Bloque} titulo="Para que funcione" sub=${listos === pasos.length ? "Todo listo ✓" : listos + " de " + pasos.length + " listos"} clase="piloto-bloque">
     <div class="grupo">${pasos.map(x => html`<${Fila} icono=${x.ok ? "circle-check" : "circle"} colorIcono=${x.ok ? "verde" : null} titulo=${x.t} sub=${x.s} multi
       der=${x.b && html`<${Boton} chico onClick=${() => ir(x.b.r)}>${x.b.n}<//>`} />`)}</div>
-    ${admin && (!encendido || viejo) && est.c !== "" && html`<div class="panel piloto-instalar">
+    ${admin && tg && tg.mio && (!encendido || viejo) && est.c !== "" && html`<div class="panel piloto-instalar">
       <h3>${viejo ? "Poner la versión nueva (2 minutos)" : "Encender el piloto (5 minutos, una sola vez)"}</h3>
       <ol>
         <li>En la Mac abre la hoja de AUTOCARE › <b>Extensiones › Apps Script</b>.</li>

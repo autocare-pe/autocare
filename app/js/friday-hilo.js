@@ -78,8 +78,8 @@ export async function enviar(texto, { voz } = {}) {
 export async function tocar(r, a, { voz } = {}) {
   if (!a) return; if (a.copia) { const { copiar } = await import("./util.js"); copiar(a.copia); r && (r.usado = a.n); return llega([{ ok: true, texto: "Copiado. Pégalo donde quieras." }]); }
   if (a.ajustes) { decir("ajustes"); return; } if (a.di) return enviar(a.di, { voz });
-  if (!a.f) return; let x; try { x = await a.f(); } catch (e) { console.error("FRIDAY", e); x = { texto: "No pude hacerlo. Inténtalo otra vez.", animo: "alerta" }; }
-  if (x && x.quieta) { decir("toco"); return; } if (r) r.usado = a.n; if (CTX.si && r && r.acciones && r.acciones.includes(a)) { /* la confirmación ya se resolvió con el botón */ } const rs = llega([x].filter(Boolean)); trasResponder(rs, voz); return rs;
+  if (!a.f) return; const donde = location.hash; let x; try { x = await a.f(); } catch (e) { console.error("FRIDAY", e); x = { texto: "No pude hacerlo. Inténtalo otra vez.", animo: "alerta" }; }
+  if (x && x.quieta) { decir("toco", { ir: location.hash !== donde }); return; } if (r) r.usado = a.n; if (CTX.si && r && r.acciones && r.acciones.includes(a)) { /* la confirmación ya se resolvió con el botón */ } const rs = llega([x].filter(Boolean)); trasResponder(rs, voz); return rs;
 }
 export const elegir = (r, o, op) => { r.usado = o.n || o; return enviar(o.v || o.n || o, op); };
 /** Escucha una frase y la responde. En manos libres sigue escuchando después de cada respuesta. */
