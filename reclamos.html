@@ -132,7 +132,7 @@ api("publico").then(r => {
   if (n.nombre) { $("#lr-nombre").textContent = n.razon || n.nombre; document.title = "Libro de Reclamaciones | " + n.nombre; }
   if (n.domicilio) { $("#lr-dom").textContent = n.domicilio; $("#lr-dom-caja").hidden = false; }
   if (n.ruc) $("#lr-ruc").textContent = n.ruc;
-  else { $("#lr-ruc").textContent = "en trámite"; $("#lr-ruc").classList.add("lr-falta"); }
+  else { $("#lr-ruc").textContent = "pendiente"; $("#lr-ruc").classList.add("lr-falta"); }
 }).catch(() => { });
 
 $("#lr-form").onsubmit = async e => {

@@ -63,7 +63,7 @@ function Negocio() {
         <${Entrada} etiqueta="Dirección de tu web" ...${b(f, set, "web")} ayuda="Se usa para el enlace personal de cada cliente y los QR. Cámbiala solo si mueves tu web." />
       <//>
       <div class="separador"></div>
-      <div class="titulo-seccion"><h3>Datos legales</h3><p>Salen en tu Libro de Reclamaciones y en «Tu privacidad»: la ley pide decir quién responde. Escríbelos cuando tengas tu RUC. Mientras tanto, ahí dice «en trámite».</p></div>
+      <div class="titulo-seccion"><h3>Datos legales</h3><p>Salen en tu Libro de Reclamaciones y en «Tu privacidad»: la ley pide decir quién responde. Escríbelos cuando tengas tu RUC. Mientras tanto, ahí dice «pendiente».</p></div>
       <div class="rejilla"><${Entrada} etiqueta="RUC" inputmode="numeric" ...${b(f, set, "ruc")} /><${Entrada} etiqueta="Nombre, tal como sale en el RUC" ...${b(f, set, "razon")} /></div>
       <${Entrada} etiqueta="Domicilio fiscal" ...${b(f, set, "domicilio")} ayuda="Lo que escribas aquí se ve en tu web. Si lo dejas vacío, solo dice «Arequipa, Perú»." />
     </div>
