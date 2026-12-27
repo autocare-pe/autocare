@@ -22,7 +22,8 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
-const V = "14";   // versión de los archivos que se bajan después (tarjeta.js y tarjeta.css)
+const V = "14", VM = "16";   // versión de los archivos que se bajan después: la tarjeta (tarjeta.js y tarjeta.css) y movimiento.js
+let MOV = null;              // movimiento.js: llega cuando la página ya cargó. Sin él todo funciona igual, sin esas animaciones
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 function ver(el, fn, umbral = .2) {
@@ -101,7 +102,9 @@ function antesDespues() {
   const poner = v => {
     x = Math.max(0, Math.min(100, v)); marco.style.setProperty("--x", x.toFixed(2) + "%");
     const e = x > 50 ? "antes" : "despues"; if (marco.dataset.estado === e) return;
+    const era = MOV && tog.find(b => b.getAttribute("aria-pressed") === "true"), de = era && era.getBoundingClientRect();
     marco.dataset.estado = e; tog.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === e)));
+    if (de) MOV.saltar(tog.find(b => b.dataset.v === e), de, { alto: 0 });   // el fondo salta de «Antes» a «Después»
   };
   const mover = (a, ms) => new Promise(ok => {
     cancelAnimationFrame(raf); if (reduce.matches) { poner(a); return ok(); }
@@ -170,7 +173,7 @@ function antesDespues() {
     minis.dataset.app = "1"; minis.classList.add("muchas");
     minis.insertAdjacentHTML("beforeend", gal.map((g, i) => {
       const n = esc(g.txt || `Trabajo ${i + 1}`);
-      return `<button type="button" aria-pressed="false" data-k="app${i}" data-antes="${esc(g.antes)}" data-despues="${esc(g.despues)}" data-n="${n}" data-a=""><img src="${esc(g.despues)}" alt="" width="80" height="100" loading="lazy"><span>${n}</span></button>`;
+      return `<button type="button" aria-pressed="false" data-k="app${i}" data-antes="${esc(g.antes)}" data-despues="${esc(g.despues)}" data-n="${n}" data-a=""><span class="mi-esq"><img src="${esc(g.despues)}" alt="" width="80" height="100" loading="lazy"></span><span>${n}</span></button>`;
     }).join(""));
   };
   app(); document.addEventListener("ac:datos", app);
@@ -299,12 +302,13 @@ function titulos() {
 }
 function entradas() {
   if (reduce.matches || !("IntersectionObserver" in window)) return;
-  const entra = (el, ms, umbral, listo = () => true) => {
+  const entra = (el, ms, umbral, listo = () => true, luego = true) => {
     if (!el) return; el.classList.add("espera");
     const ya = () => { el.classList.remove("espera"); el.classList.add("entra"); setTimeout(() => el.classList.remove("entra"), ms); };
-    ver(el, () => { if (listo()) ya(); else { el.classList.remove("espera"); document.addEventListener("ac:datos", () => requestAnimationFrame(ya), { once: true }); } }, umbral);
+    ver(el, () => { if (listo()) ya(); else { el.classList.remove("espera"); if (luego) document.addEventListener("ac:datos", () => requestAnimationFrame(ya), { once: true }); } }, umbral);
   };
-  const lista = $("#lista-paquetes"); entra(lista, 1700, .1, () => !!$(".fila", lista));
+  // si se llega a los precios antes que ellos, las filas ya están a la vista: no vuelven a entrar, solo rueda el precio
+  const lista = $("#lista-paquetes"); entra(lista, 1700, .1, () => !!$(".fila:not(.espera-p)", lista), false);
   entra($("#reels"), 1300, .15);
   const pr = $(".promesas"); if (pr) { $$("svg > *", pr).forEach(x => x.setAttribute("pathLength", "1")); pr.classList.add("dibuja"); $$("li", pr).forEach((li, i) => { li.style.setProperty("--k", i); ver(li, () => li.classList.add("ya"), .5); }); }
 }
@@ -326,12 +330,63 @@ function hojaGestos() {
     const b = e.target.closest("[data-s], [data-t]"); if (!b || reduce.matches) return;
     const zona = b.closest(".combo-l, .opciones, .chips"), sel = b.dataset.s ? `[data-s="${CSS.escape(b.dataset.s)}"]` : `[data-t="${CSS.escape(b.dataset.t)}"]`; if (!zona) return;
     const donde = zona.classList.contains("combo-l") ? "#combo-l " : zona.classList.contains("opciones") ? "#r-paquetes " : "";
-    requestAnimationFrame(() => $$(donde + sel, hoja).forEach(x => x.classList.add("golpecito")));
+    requestAnimationFrame(() => $$(donde + sel, hoja).forEach(x => {
+      x.classList.add("golpecito");
+      if (MOV && x.matches(".opcion.si")) { x.classList.add("traza"); MOV.trazar(x, { color: "#0A0A0A", grosor: 2, ms: 600 }).then(() => x.classList.remove("traza")); }   // el borde de lo elegido se dibuja
+    }));
   });
+}
+
+// ================================================================== 8 · RESPUESTAS A LA MANO: cada una en un solo tipo de cosa, para que siempre signifique lo mismo
+//  Arrow relay     lo que lleva a otro paso: filas de precios y «Continuar» (diseno.css)      Tracing line   el recomendado, una vez, y lo que elegiste
+//  Letter roll     un botón que cambia de palabra; en la laptop, los botones de reservar      Lift and tilt  la tarjeta de regalo y, en la laptop, los videos
+//  Square fill     botones con borde, desde donde los tocas                                   Brackets       la foto que estás mirando (diseno.css)
+//  To Sent         «Avisar por WhatsApp», cuando ya se abrió                                  Selection hop  tamaño, día, hora, distrito, Antes y Después
+//  Plus to cross   preguntas y «Agregar» (diseno.css)                                         Pen underline  «sin moverte», el menú y los enlaces (diseno.css)
+//  Cursor ring     solo con mouse
+function manos() {
+  const GRUPOS = "#tamanos, #r-tamanos, .r-tam2, #r-distritos, #r-dias, #r-horas";
+  cargado.then(() => import("./movimiento.js?v=" + VM)).then(M => {
+    MOV = window.ACMOV = M;   // la reserva usa ACMOV.agua mientras separa la hora
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches, raiz = document.documentElement;
+
+    // las listas se vuelven a pintar al elegir: antes del toque se mira dónde está lo elegido y después, adónde fue
+    document.addEventListener("click", e => {
+      const b = e.target.closest(".chip, .dia, .hora"), g = b && b.closest(GRUPOS); if (!g || b.disabled) return;
+      const v = $(".si", g), de = v && v.getBoundingClientRect(), sel = g.id ? "#" + g.id : ".r-tam2";
+      requestAnimationFrame(() => { const n = $(sel + " .si"); if (!n) return;
+        if (de && n !== v) M.saltar(n, de, { alto: sel === "#r-dias" ? 0 : 12, tinta: n.matches(".hora") ? "" : "#0E0F0C" });
+        else if (!de && n.animate && !M.quieto()) n.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,1.4,.4,1)", pseudoElement: "::before" }); });
+    }, true);
+
+    // el botón de la barra cambia mientras la reserva lo tapa: se guarda la palabra vieja y rueda al cerrarla, cuando se ve
+    let vieja = ""; const hoja = $("#reserva");
+    document.addEventListener("ac:texto", e => { const { el, antes, ahora } = e.detail; if (el.id === "barra-t" && raiz.classList.contains("con-hoja")) { vieja = vieja || antes; return; } if (el.id !== "r-sig-t" || ahora !== "Separando tu hora…") M.rodar(el, antes, ahora); });
+    if (hoja) hoja.addEventListener("close", () => { const b = $("#barra-t"), a = vieja; vieja = ""; if (a && b && b.dataset.dice && a !== b.dataset.dice) M.rodar(b, a, b.dataset.dice, { espera: 520 }); });
+    if (mouse) $$(".btn.prim[data-reserva]").forEach(b => {
+      let s = $(".mi-rodante", b); if (!s) { s = document.createElement("span"); s.className = "mi-rodante"; s.append(...b.childNodes); b.append(s); } s.dataset.dice = s.dataset.dice || s.textContent;
+      b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") M.rodar(s, s.dataset.dice, s.dataset.dice); });
+    });
+
+    // los botones con borde se preparan la primera vez que alguien se acerca (algunos nacen después, como «Agregar a mi calendario»)
+    const borde = e => { const b = e.target.closest && e.target.closest(".btn.borde"); if (b) M.cuadros(b); };
+    document.addEventListener("pointerover", borde, { capture: true, passive: true }); document.addEventListener("pointerdown", borde, { capture: true, passive: true });
+
+    M.inclinar($("#mini-tj"), { max: 9, alza: 6 });
+    if (mouse) { $$(".reel").forEach(r => M.inclinar(r, { max: 6, alza: 4 })); M.anillo({ donde: [["#ad-marco", "Arrastra"]] }); }
+
+    // una sola vez, cuando el recomendado ya se ve completo: una línea lo recorre
+    let ya = false; const mira = () => { const f = !ya && $("#lista-paquetes .destacada:not(.espera-p)"); if (f) ver(f, () => { if (ya || !f.isConnected) return; ya = true; setTimeout(() => M.trazar(f, { color: "#0A0A0A", grosor: 3, ms: 1500, vuelta: true }), 750); }, .8); };
+    mira(); document.addEventListener("ac:datos", () => requestAnimationFrame(mira));
+
+    // al volver de WhatsApp, el botón dice que ya se abrió (no que se envió: eso solo lo sabe la persona)
+    document.addEventListener("ac:reservado", () => { const a = $("#r-avisar"), s = a && $(".mi-rodante", a); if (!s) return;
+      a.addEventListener("click", () => { if (a.dataset.abierto) return; a.dataset.abierto = "1"; setTimeout(() => { M.texto(s, "Abrir WhatsApp otra vez"); a.insertAdjacentHTML("afterbegin", M.VISTO); }, 900); }); });
+  }).catch(() => { });
 }
 
 // ================================================================== arranque
 function iniciar() {
-  [portada, barra, antesDespues, cifras, proceso, regalo, titulos, entradas, hojaGestos].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
+  [portada, barra, antesDespues, cifras, proceso, regalo, titulos, entradas, hojaGestos, manos].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

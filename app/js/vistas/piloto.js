@@ -11,7 +11,7 @@ import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { api } from "../api.js";
 import { ir, usarTitulo } from "../app.js";
-import { Boton, BotonAccion, Hoja, Area, Selector, Interruptor, Fila, Bloque, AvisoLinea, Icono, aviso } from "../ui.js";
+import { Boton, BotonAccion, Hoja, Area, Selector, Interruptor, Fila, Bloque, AvisoLinea, Icono, aviso, Esperando } from "../ui.js";
 import { telBonito, telNorm, hace, hoy, nuevoId, primerNombre, clases, plural } from "../util.js";
 
 export const WHATSAPP_NEGOCIO = "918091293";
@@ -108,14 +108,14 @@ export default function Piloto() {
     ${err && html`<div style="margin-bottom:14px"><${AvisoLinea} c="rojo" icono="wifi-off">${err}<//></div>`}
     <section class=${clases("piloto-estado", est.c)} aria-live="polite">
       <span class="piloto-luz"></span>
-      <div class="cuerpo"><b>${est.n}</b>${est.d && html`<p>${est.d}</p>`}
+      <div class="cuerpo"><b>${est.c ? est.n : html`<${Esperando}>${est.n}<//>`}</b>${est.d && html`<p>${est.d}</p>`}
         ${p && est.c !== "gris" && html`<p class="nota">${totalHoy ? "Hoy mandó " + plural(totalHoy, "mensaje") + "." : "Hoy todavía no le tocó mandar nada."}${p.err ? " Último problema: " + p.err : ""}</p>`}</div>
       ${puede && p && p.on !== false && html`<${Interruptor} etiqueta=${cfg.activo !== false ? "Avisos prendidos" : "Avisos en pausa"} valor=${cfg.activo !== false}
         cambiar=${v => { guardarCfg({ activo: v }); aviso(v ? "Piloto prendido." : "Piloto en pausa: no manda avisos."); }} />`}
     </section>
     ${est.c === "verde" && tg && tg.mio && html`<div class="btns piloto-prueba">
       <${Boton} tipo="primario" icono="send" cargando=${!!pedido} onClick=${pedirDia}>Mándame mi día ahora<//>
-      <span class="nota">${pedido ? "Esperando al piloto… (revisa cada minuto)" : "Para ver cómo llega a tu Telegram."}</span></div>`}
+      <span class="nota piloto-espera">${pedido ? html`<span class="cg-punto cg-pulso" aria-hidden="true"></span>Esperando al piloto… (revisa cada minuto)` : "Para ver cómo llega a tu Telegram."}</span></div>`}
     ${viejos && html`<div style="margin-top:14px"><${AvisoLinea} c="ambar" icono="bell" accion=${html`<${BotonAccion} chico accion=${apagarViejos}>Apagarlos<//>`}>
       Siguen prendidos los avisos viejos de la noche y del lunes: llegarían repetidos. El piloto ya los manda, más completos.<//></div>`}
     <${Pasos} p=${p} tg=${tg} est=${est} admin=${admin} />

@@ -1,5 +1,5 @@
 // AUTOCARE · piezas que usan tus datos: elegir cliente, vehículo y servicios, fotos y WhatsApp
-import { html, useState, useMemo } from "../vendor/preact-htm.js";
+import { html, useState, useMemo, useRef } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
 import * as N from "./negocio.js";
 import { Icono, Boton, Entrada, Selector, Campo, Insignia, aviso, confirmar, verFoto, useFicha, b } from "./ui.js";
@@ -104,16 +104,19 @@ export function ElegirServicios({ valor = [], cambiar, tamano, etiqueta = "Servi
 
 // ---------------------------------------------------------------- fotos
 export function CampoFotos({ valor = [], cambiar, tipo = "orden", nombre = "", max = 12, etiqueta, ayuda, soloLeer }) {
-  const [subiendo, setSubiendo] = useState(0);
+  const [subiendo, setSubiendo] = useState(0), lote = useRef(0);
   D.useDatos();
+  // cuánto falta de verdad: las que se están preparando más las que todavía no llegan a Drive, sobre las que se agregaron juntas
+  const faltan = subiendo + valor.filter(r => D.fotoPendiente(r)).length; if (!faltan) lote.current = 0; else if (lote.current < faltan) lote.current = faltan;
+  const van = lote.current - faltan, sinRed = D.estado.sync === "sinred";
   const agregar = async e => {
     const archivos = Array.from(e.currentTarget.files || []).slice(0, Math.max(0, max - valor.length));
     e.currentTarget.value = "";
     if (!archivos.length) return;
-    setSubiendo(archivos.length);
+    lote.current += archivos.length; setSubiendo(archivos.length);
     const nuevas = [];
     for (const a of archivos) {
-      try { const data = await comprimir(a); nuevas.push(await D.agregarFoto(data, tipo, nombre)); }
+      try { const data = await comprimir(a); nuevas.push(await D.agregarFoto(data, tipo, nombre)); }   // se guarda en el equipo y sube sola
       catch (err) { aviso("No pude leer una de las fotos.", { error: true }); }
     }
     setSubiendo(0);
@@ -126,9 +129,11 @@ export function CampoFotos({ valor = [], cambiar, tipo = "orden", nombre = "", m
         ${!soloLeer && html`<button type="button" class="quitar" aria-label="Quitar foto" onClick=${() => cambiar(valor.filter(x => x !== r))}><${Icono} n="x" /></button>`}
         ${D.fotoPendiente(r) && html`<span class="subiendo">por subir</span>`}
       </div>`)}
-      ${subiendo > 0 && html`<div class="foto" style="display:grid;place-items:center"><span class="giro" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--oro);border-right-color:transparent;animation:giro .7s linear infinite"></span></div>`}
-      ${!soloLeer && valor.length < max && html`<label class="foto-agregar"><${Icono} n="camera" /><span>Agregar</span><input type="file" accept="image/*" multiple onChange=${agregar} /></label>`}
-    </div><//>`;
+      ${Array.from({ length: subiendo }, () => html`<div class="foto cg-sk" aria-hidden="true"><span class="h" style="height:100%;border-radius:0"></span></div>`)}
+      ${!soloLeer && valor.length < max && html`<label class="foto-agregar mi-esq enfoca"><${Icono} n="camera" /><span>Agregar</span><input type="file" accept="image/*" multiple onChange=${agregar} /></label>`}
+    </div>
+    ${faltan > 0 && (sinRed ? html`<p class="nota" style="margin-top:10px">${faltan === 1 ? "1 foto guardada en este equipo: sube sola" : faltan + " fotos guardadas en este equipo: suben solas"} cuando vuelva la señal.</p>`
+      : html`<div class="cg-pct cg-tarde fotos-pct" role="progressbar" aria-label="Fotos subidas" aria-valuemin="0" aria-valuemax=${lote.current} aria-valuenow=${van} style=${{ "--p": van / lote.current }}><i></i><span>${lote.current === 1 ? "Subiendo la foto" : `Subidas ${van} de ${lote.current} fotos`}</span><b>${Math.round(van / lote.current * 100)} %</b></div>`)}<//>`;
 }
 
 // ---------------------------------------------------------------- WhatsApp

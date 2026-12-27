@@ -4,7 +4,7 @@ import * as D from "../datos.js";
 import { api, aparato } from "../api.js";
 import { ir } from "../app.js";
 import * as C from "../candado.js";
-import { Boton, BotonAccion, Interruptor, Segmentos, Bloque, Fila, AvisoLinea, Icono, Insignia, menu, confirmar, aviso } from "../ui.js";
+import { Boton, BotonAccion, Interruptor, Segmentos, Bloque, Fila, AvisoLinea, Icono, Insignia, menu, confirmar, aviso, Esqueleto } from "../ui.js";
 import { fechaHora, hoy, isoDe, horaDe, descargar, relativa } from "../util.js";
 
 const hace = ms => { if (!ms) return "sin fecha"; const m = Math.round((Date.now() - ms) / 60000); return m < 3 ? "ahora" : m < 60 ? `hace ${m} min` : m < 600 ? `hace ${Math.round(m / 60)} h` : isoDe(ms) === hoy() ? "hoy a las " + horaDe(ms) : m < 2880 ? "ayer" : `hace ${Math.round(m / 1440)} días`; };
@@ -43,7 +43,7 @@ export function Seguridad() {
       <${Bloque} clase="seg" titulo="Equipos con la app abierta" sub=${admin ? "Tuyos y de tu equipo. Si no reconoces uno, ciérralo y cambia tu clave." : "Donde entraste con tu usuario."} der=${otros > 0 && html`<${BotonAccion} chico tipo="fantasma" accion=${async () => { const r = await api("cerrarSesiones", { uid: (D.yo() || {}).id }); setS(Object.assign({}, s, { sesiones: r.sesiones })); aviso("Listo: solo quedó abierto este equipo."); }}>Cerrar mis otros<//>`}>
         ${viejo && html`<${AvisoLinea} c="oro" icono="cloud">Esta lista aparece cuando se publique la versión nueva de tu servidor de Google. Lo demás de esta pantalla ya funciona.<//>`}
         ${err && html`<${AvisoLinea} c="rojo" icono="wifi-off">${err}<//>`}
-        ${!s && !err && !viejo && html`<p class="nota">Revisando los equipos…</p>`}
+        ${!s && !err && !viejo && html`<${Esqueleto} filas=${2} texto="Revisando los equipos…" />`}
         ${l.length > 0 && html`<div class="grupo">${l.map(x => html`<${Fila} key=${x.id} multi icono=${esCelular(x.equipo) ? "smartphone" : "monitor"} titulo=${x.equipo || "Equipo sin nombre"} sub=${[admin && x.nombre, x.esta ? "Es este equipo" : "Se usó " + hace(x.visto), x.en && !x.esta && "entró " + fechaHora(x.en)].filter(Boolean).join(" · ")}
           der=${x.esta ? html`<${Insignia} c="verde">Aquí<//>` : html`<${Boton} chico tipo="fantasma" onClick=${() => cerrar(x)}>Cerrar<//>`} />`)}</div>`}
       <//>

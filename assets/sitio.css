@@ -384,3 +384,8 @@ select.entrada { appearance: none; background-image: linear-gradient(45deg, tran
   body, .seccion { background: #fff !important; color: #000 !important; padding: 0 !important; }
   .caja { border: 0; background: none; padding: 0; }
 }
+
+/* ---------- movimiento compartido (movimiento.css y movimiento.js) ---------- */
+.btn:not(.oro):not(.wa) { --mi-lleno: var(--tinta); } .btn:not(.oro):not(.wa).llena { color: var(--lima); }
+.osc .btn:not(.oro):not(.wa), html[data-tema="oscuro"] .btn:not(.oro):not(.wa) { --mi-lleno: var(--lima); } .osc .btn:not(.oro):not(.wa).llena, html[data-tema="oscuro"] .btn:not(.oro):not(.wa).llena { color: var(--tinta); }
+h3 .mi-visto { width: 28px; height: 28px; margin-right: 8px; vertical-align: -5px; }

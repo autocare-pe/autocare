@@ -27,7 +27,8 @@
 <link rel="preload" href="assets/archivo-v.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="stylesheet" href="assets/diseno.css?v=15">
+<link rel="stylesheet" href="assets/diseno.css?v=16">
+<link rel="stylesheet" href="assets/movimiento.css?v=16">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 <script>document.documentElement.className = "js";</script>
@@ -60,7 +61,7 @@
   </div>
   <div class="h-txt">
     <p class="ubica">Lavado y detailing a domicilio<span id="ciudad" hidden>Arequipa</span></p>
-    <h1><span class="ln" style="--i:0"><span>Tu auto</span></span> <span class="ln" style="--i:1"><span class="bri">impecable,</span></span> <span class="ln" style="--i:2"><span>sin moverte.</span></span></h1>
+    <h1><span class="ln" style="--i:0"><span>Tu auto</span></span> <span class="ln" style="--i:1"><span class="bri">impecable,</span></span> <span class="ln" style="--i:2"><span class="mi-pluma">sin moverte.</span></span></h1>
     <p class="sub-heroe">Vamos a tu casa, oficina o condominio. <span id="llevamos">Llevamos agua, energía y productos.</span></p>
     <div class="cta-heroe">
       <a class="btn prim grande" id="cta-heroe" href="#paquetes" data-reserva>Quiero mi auto impecable</a>
@@ -68,7 +69,7 @@
     </div>
     <div class="h-datos">
       <span class="desde" id="desde">Desde S/ 35</span>
-      <button class="proxima" id="px-btn" type="button" aria-live="polite"><i class="punto" aria-hidden="true"></i><span id="px-cuando">Buscando la próxima hora libre…</span></button>
+      <button class="proxima" id="px-btn" type="button" aria-live="polite"><i class="punto" aria-hidden="true"></i><span id="px-cuando" class="cg-texto">Buscando la próxima hora libre…</span></button>
     </div>
     <p class="prueba oculto" id="prueba"></p>
   </div>
@@ -132,10 +133,10 @@
     <figcaption class="ad-pie"><b id="ad-nombre">Maletera</b><span id="ad-auto">Honda Pilot</span></figcaption>
   </figure>
   <div class="ad-minis" id="ad-minis" role="group" aria-label="Elegir otra parte del auto">
-    <button type="button" aria-pressed="true" data-k="maletera" data-n="Maletera" data-a="Honda Pilot" data-xa="Maletera de una Honda Pilot con polvo y restos en la alfombra, antes del servicio" data-xd="La misma maletera aspirada y limpia, después del servicio"><img src="assets/medios/maletera-mini-240.webp" alt="" width="80" height="100" loading="lazy"><span>Maletera</span></button>
-    <button type="button" aria-pressed="false" data-k="aro" data-n="Aro" data-a="Honda Civic" data-xa="Aro de un Honda Civic blanco con polvo de freno, antes del servicio" data-xd="El mismo aro, blanco otra vez y con la llanta negra, después del servicio"><img src="assets/medios/aro-mini-240.webp" alt="" width="80" height="100" loading="lazy"><span>Aro</span></button>
-    <button type="button" aria-pressed="false" data-k="consola" data-n="Interior" data-a="Honda Pilot" data-xa="Consola de una Honda Pilot con tickets, cables y polvo, antes del servicio" data-xd="La misma consola limpia y vacía, después del servicio"><img src="assets/medios/consola-mini-240.webp" alt="" width="80" height="100" loading="lazy"><span>Interior</span></button>
-    <button type="button" aria-pressed="false" data-k="exterior" data-n="Exterior" data-a="Honda Civic" data-xa="Faro trasero y parachoques de un Honda Civic blanco con polvo, antes del servicio" data-xd="El mismo faro y parachoques, limpios y con brillo, después del servicio"><img src="assets/medios/exterior-mini-240.webp" alt="" width="80" height="100" loading="lazy"><span>Exterior</span></button>
+    <button type="button" aria-pressed="true" data-k="maletera" data-n="Maletera" data-a="Honda Pilot" data-xa="Maletera de una Honda Pilot con polvo y restos en la alfombra, antes del servicio" data-xd="La misma maletera aspirada y limpia, después del servicio"><span class="mi-esq"><img src="assets/medios/maletera-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Maletera</span></button>
+    <button type="button" aria-pressed="false" data-k="aro" data-n="Aro" data-a="Honda Civic" data-xa="Aro de un Honda Civic blanco con polvo de freno, antes del servicio" data-xd="El mismo aro, blanco otra vez y con la llanta negra, después del servicio"><span class="mi-esq"><img src="assets/medios/aro-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Aro</span></button>
+    <button type="button" aria-pressed="false" data-k="consola" data-n="Interior" data-a="Honda Pilot" data-xa="Consola de una Honda Pilot con tickets, cables y polvo, antes del servicio" data-xd="La misma consola limpia y vacía, después del servicio"><span class="mi-esq"><img src="assets/medios/consola-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Interior</span></button>
+    <button type="button" aria-pressed="false" data-k="exterior" data-n="Exterior" data-a="Honda Civic" data-xa="Faro trasero y parachoques de un Honda Civic blanco con polvo, antes del servicio" data-xd="El mismo faro y parachoques, limpios y con brillo, después del servicio"><span class="mi-esq"><img src="assets/medios/exterior-mini-240.webp" alt="" width="80" height="100" loading="lazy"></span><span>Exterior</span></button>
   </div>
 </div></section>
 
@@ -197,7 +198,7 @@
 
 <aside aria-label="Reservar o escribirnos">
 <a class="wa-flotante" id="wa-flotante" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"></a>
-<div class="barra-cta" id="barra"><a class="btn prim" id="barra-btn" href="#paquetes" data-reserva>Quiero mi auto impecable</a><a class="btn wa" id="wa-barra" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"></a></div>
+<div class="barra-cta" id="barra"><a class="btn prim" id="barra-btn" href="#paquetes" data-reserva><span class="mi-rodante" id="barra-t">Quiero mi auto impecable</span></a><a class="btn wa" id="wa-barra" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"></a></div>
 </aside>
 
 <!-- ============================================================ RESERVA EN 3 PASOS
@@ -217,7 +218,7 @@
       <div class="r-tam oculto" id="r-tam"><p class="r-eti">Tu vehículo</p><div class="chips" id="r-tamanos" role="group" aria-label="Tamaño del vehículo"></div></div>
       <div class="r-paquetes" id="r-paquetes"><p class="nota">Cargando…</p></div>
       <div id="r-dentro"></div>
-      <button type="button" class="mas-extras oculto" id="r-mas-extras"><span class="mas-ico" aria-hidden="true">+</span><span id="r-mas-txt">Agregar algo más</span> <small>(opcional)</small></button>
+      <button type="button" class="mas-extras oculto" id="r-mas-extras"><span class="mas-ico" aria-hidden="true"><i class="mi-mas"></i></span><span id="r-mas-txt">Agregar algo más</span> <small>(opcional)</small></button>
     </section>
     <section class="paso" data-paso="2" hidden>
       <div class="r-elegido" id="r-elegido"></div>
@@ -225,7 +226,7 @@
       <div class="dias" id="r-dias"></div>
       <p class="nota oculto" id="r-zona"></p>
       <div class="horas" id="r-horas"></div>
-      <p class="nota" id="r-horas-nota"></p>
+      <p class="nota" id="r-horas-nota" role="status"></p>
       <div class="r-sol oculto" id="r-sol"><p class="nota" id="r-sol-txt"></p><label class="check"><input type="checkbox" id="r-cochera"> Mi auto está en cochera techada</label></div>
     </section>
     <section class="paso" data-paso="3" hidden>
@@ -255,7 +256,7 @@
   </div>
   <div class="hoja-pie" id="hoja-pie">
     <p class="pie-res"><span id="r-pie-txt">Elige un servicio</span><b id="r-total"></b></p>
-    <button class="btn prim bloque" id="r-sig" type="button" disabled>Elegir día y hora</button>
+    <button class="btn prim bloque sigue" id="r-sig" type="button" disabled><span class="mi-rodante" id="r-sig-t">Elegir día y hora</span></button>
     <p class="pie-nota" id="pie-nota">Sin pagar nada ahora. Te confirmamos por WhatsApp.</p>
   </div>
   <!-- «¿Le sumamos algo?»: aparece una vez al elegir el paquete, con los adicionales que le van (como al pedir en McDonald's).
@@ -480,11 +481,16 @@ const base = () => paquetes().find(s => s.destacado) || paquetes()[0];
 const ordenados = () => paquetes().slice().sort((a, b) => precio(a) - precio(b));
 const fotoDe = s => s.foto || "";
 const incluyeDe = s => String(s.incluye || s.descripcion || "").split(/\n|·|;/).map(x => x.trim()).filter(Boolean);
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="rel" d="M9 5l7 7-7 7M-15 5l7 7-7 7"/></svg>';   // el segundo trazo es el relevo: espera afuera, a la izquierda
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
 function chipsTam() {
   return (P.tamanos || []).map(t => `<button type="button" class="chip ${t.id === tam ? "si" : ""}" data-t="${h(t.id)}" aria-pressed="${t.id === tam}">${h(t.n.replace(/ o .*$/, "").replace(/^Camioneta.*/, "Camioneta"))}</button>`).join("");
 }
+// Un botón que cambia de palabra: guarda la anterior y avisa, para que diseno.js la ruede letra por letra
+function rotulo(e, t) { const antes = e.dataset.dice || e.textContent; if (antes === t) return; e.dataset.dice = t; e.classList.remove("rueda"); e.textContent = t; document.dispatchEvent(new CustomEvent("ac:texto", { detail: { el: e, antes, ahora: t } })); }
+// El botón de la reserva. Con flecha si pasa a otro paso; «Confirmar mi hora» no la lleva, porque ahí termina
+function boton(t, sigue) { $("#r-sig").classList.toggle("sigue", !!sigue); rotulo($("#r-sig-t"), t); }
+const cuando = t => { const e = $("#px-cuando"); e.classList.remove("cg-texto"); e.textContent = t; };
 const etiquetaDestacado = () => (PRECIOS.destacado && PRECIOS.destacado.etiqueta) || "Recomendado";
 function ventajaDestacado(s) {   // «Ahorras S/ 45: el Completo con aros descontaminados, cera y aroma te saldría S/ 115.»
   const V = PRECIOS.destacado && PRECIOS.destacado.ventaja; if (!V || !s.destacado) return "";
@@ -515,6 +521,25 @@ function pintarCompara() {   // la tabla punto por punto; si la app cambia los p
   const dur = `<tr class="dur"><th scope="row">Tiempo</th>${col.map(([, s]) => `<td class="${s.destacado ? "dest" : ""}">${h(duracion(s.minutos))}</td>`).join("")}</tr>`;
   $("#cmp-tabla").innerHTML = `<caption class="vh">Qué incluye cada paquete</caption><colgroup><col>${col.map(() => '<col class="c-p">').join("")}</colgroup><thead><tr><td></td>${cab}</tr></thead><tbody>${filas}${dur}</tbody>`;
   caja.classList.remove("oculto");
+}
+// Mientras llegan los precios (de 1 a 3 segundos la primera vez) ya se ve lo que no cambia: foto, nombre, qué incluye y cuánto demora.
+// Solo el precio espera. Las filas miden lo mismo que las de verdad, así la página no salta; y si alguien toca una antes de tiempo,
+// el toque no se pierde: la reserva se abre apenas llega el precio.
+let tocoAntes = "";
+function pintarEspera() {
+  const D = PRECIOS.destacado, lanza = hoyISO() <= PRECIOS.express.lanzamientoHasta;
+  $("#lista-paquetes").innerHTML = `<p class="vh" role="status">Cargando precios…</p>` + PAQUETES.map(p => { const d = D && D.nombre.test(p.nombre);
+    return `<button type="button" class="fila espera-p ${d ? "destacada" : ""}" data-espera="${h(p.id)}"><img src="assets/medios/${h(p.foto)}-360.webp" alt="" width="72" height="72" loading="lazy" decoding="async">
+      <span class="f-txt"><span class="f-nom">${h(p.nombre)} ${d ? `<span class="tag rec">${h(D.etiqueta)}</span>` : p.app.source.includes("express") && lanza ? `<span class="tag">Lanzamiento</span>` : ""}</span><span class="f-lema">${h(p.lema)}</span></span>
+      <span class="f-pre"><span class="cg-sk" aria-hidden="true"><b class="precio" data-precio="${h(p.id)}">${p.id === "478afcdc3f6c" ? "S/ 000" : "S/ 00"}</b></span><small>${duracion(p.minutos)}</small></span>${CHEV}${d ? `<span class="f-ventaja cg-sk" aria-hidden="true">${CHECK}<span>Ahorras S/&nbsp;00: el Completo con aros descontaminados, cera y aroma te saldría S/&nbsp;000.</span></span>` : ""}</button>`; }).join("");
+  $("#tamanos").innerHTML = ["Auto", "SUV", "Camioneta", "Van"].map((n, i) => `<button type="button" class="chip${i ? "" : " si"}" disabled>${n}</button>`).join("");
+  $("#planes-desde").textContent = "Planes al mes";
+  ["#elige", "#compara", "#planes-caja"].forEach(s => { $(s).classList.remove("oculto"); $(s).classList.add("aun-no"); });
+}
+function llegaronPrecios() {
+  $$(".aun-no").forEach(x => x.classList.remove("aun-no"));
+  if (!tocoAntes) return; const id = tocoAntes; tocoAntes = "";
+  if (P.servicios.some(s => s.id === id)) abrirReserva({ servicio: id, directo: true });
 }
 function pintarPrecios() {
   publicar();
@@ -571,6 +596,7 @@ function elegir(id, b) {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-t]"); if (t && P) { const antes = tam; tam = t.dataset.t; dispo = null; pintarPrecios(); if (paso === 2) cargarDias(); else adelantar(); if (tam !== antes) pintarProxima(); return; }
+  const w = e.target.closest("[data-espera]"); if (w && !P) { tocoAntes = w.dataset.espera; $$(".espera-p").forEach(x => { const c = x.querySelector(".chev, .cg-arco"); if (c) c.outerHTML = x === w ? '<span class="cg-arco" aria-hidden="true"></span>' : CHEV; }); return; }
   const f = e.target.closest("[data-elegir]"); if (f && P) { abrirReserva({ servicio: f.dataset.elegir, directo: true }); return; }
   const r = e.target.closest("[data-reserva]"); if (r) { e.preventDefault(); abrirReserva({}); return; }
   const b = e.target.closest("#reserva [data-s]"); if (b && P) { elegir(b.dataset.s, b); return; }
@@ -594,11 +620,11 @@ function pintarResumen() {
   const sig = $("#r-sig"), txt = $("#r-pie-txt"), tot = $("#r-total");
   const tt = l.length ? soles(total) : "", ta = tot.dataset.v || "";
   if (tt !== ta) { tot.dataset.v = tt; tot.textContent = tt; document.dispatchEvent(new CustomEvent("ac:total", { detail: { el: tot, antes: ta, ahora: tt } })); }
-  if (paso === 1) { txt.textContent = l.length ? nombres : "Elige un servicio"; sig.textContent = "Elegir día y hora"; sig.disabled = !l.length; }
-  if (paso === 2) { txt.textContent = fecha && hora ? `${DC[diaSem(fecha)]} ${Number(fecha.slice(8))}, ${hora}` : "Elige día y hora"; sig.textContent = "Continuar"; sig.disabled = !(fecha && hora); }
-  if (paso === 3) { txt.textContent = fecha && hora ? `${DC[diaSem(fecha)]} ${Number(fecha.slice(8))}, ${hora}` : nombres; sig.textContent = "Confirmar mi hora"; sig.disabled = !(l.length && fecha && hora); }
+  if (paso === 1) { txt.textContent = l.length ? nombres : "Elige un servicio"; boton("Elegir día y hora", true); sig.disabled = !l.length; }
+  if (paso === 2) { txt.textContent = fecha && hora ? `${DC[diaSem(fecha)]} ${Number(fecha.slice(8))}, ${hora}` : "Elige día y hora"; boton("Continuar", true); sig.disabled = !(fecha && hora); }
+  if (paso === 3) { txt.textContent = fecha && hora ? `${DC[diaSem(fecha)]} ${Number(fecha.slice(8))}, ${hora}` : nombres; boton("Confirmar mi hora"); sig.disabled = !(l.length && fecha && hora); }
   // la barra de abajo de la página recuerda lo que quedó a medias
-  $("#barra-btn").textContent = l.length && !listo ? `Seguir con mi reserva · ${soles(total)}` : "Quiero mi auto impecable";
+  rotulo($("#barra-t"), l.length && !listo ? `Seguir con mi reserva · ${soles(total)}` : "Quiero mi auto impecable");
 }
 
 // ------------------------------------------------------------------ paso 2: día y hora
@@ -652,7 +678,8 @@ async function cargarDias() {
   const antes = { fecha, hora };   // si el día elegido sigue libre con el cambio, se queda
   fecha = ""; hora = ""; $("#r-horas").innerHTML = ""; pintarResumen();
   if (!elegidos.length) { dispo = null; $("#r-dias").innerHTML = ""; $("#r-horas-nota").textContent = "Elige primero tu servicio."; return; }
-  const n = ++pedido; $("#r-horas-nota").textContent = "Buscando horas libres…"; $("#r-dias").innerHTML = `<p class="cargando" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>`;
+  const n = ++pedido; $("#r-dias").innerHTML = `<p class="cargando cg-sk cg-tarde" aria-hidden="true">${'<i class="h"></i>'.repeat(7)}</p>`;
+  $("#r-horas-nota").innerHTML = `<span class="buscando cg-tarde"><span class="cg-malla" aria-hidden="true">${"<i></i>".repeat(28)}</span><span>Buscando horas libres…</span></span>`;
   try {
     const r = await pedirDispo(elegidos, tam, REGLAS.dias);
     if (n !== pedido) return;
@@ -769,6 +796,11 @@ function calendario(c) {
   const p = n => String(n).padStart(2, "0"), [H, M] = String(c.hora).split(":").map(Number), fin = H * 60 + M + (c.minutos || 60), f = c.fecha.replace(/-/g, "");
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("AUTOCARE: " + c.servicios) + "&dates=" + f + "T" + p(H) + p(M) + "00/" + f + "T" + p(Math.min(23, Math.floor(fin / 60))) + p(fin % 60) + "00&ctz=America/Lima&location=" + encodeURIComponent(c.direccion === UBI ? "" : c.direccion || "") + "&details=" + encodeURIComponent("Lavado a domicilio. Total: " + soles(c.total) + ". Pagas al terminar.");
 }
+// El agua del botón es un adorno: si algo de ella fallara, la reserva sigue igual
+function aguaDe(b, t) {
+  let a = null; try { a = window.ACMOV ? window.ACMOV.agua(b, t) : null; } catch (e) { }
+  return { llena: async () => { try { if (a) await a.llena(); } catch (e) { } }, quita: () => { try { if (a) a.quita(); } catch (e) { } } };
+}
 async function enviar() {
   const f = $("#r-form"), d = Object.fromEntries(new FormData(f)), sig = $("#r-sig");
   $("#r-error").classList.add("oculto");
@@ -778,7 +810,8 @@ async function enviar() {
   const l = P.servicios.filter(s => elegidos.includes(s.id)), c0 = ctxActual();
   d.tel = d.tel.replace(/\D/g, "").slice(-9);
   const refe = String(d.referencia || "").trim(); d.nota = refe && "Referencia: " + refe;
-  sig.disabled = true; sig.textContent = "Separando tu hora…";
+  sig.disabled = true; rotulo($("#r-sig-t"), "Separando tu hora…");
+  const agua = aguaDe(sig, "Separando tu hora…");   // el botón se llena de agua mientras contesta el servidor
   try {
     const r = await api("reservar", Object.assign(d, { acepta: !!f.acepta.checked, fotos: !!f.fotos.checked, techada: !!(c0.techada && c0.ext > 0), ubicacion: porUbi, visto: totalWeb, servicios: elegidos, tamano: tam, fecha, hora, fuente, ref }));
     if (!r.cita) throw new Error("No pudimos separar tu hora. Escríbenos por WhatsApp y la vemos ahí mismo.");
@@ -790,17 +823,18 @@ async function enviar() {
     mis = { v: 1, nombre: f.nombre.value.trim(), tel: f.tel.value.replace(/\D/g, "").slice(-9), direccion: porUbi ? UBI : f.direccion.value.trim(), distrito: distrito(), tam, servicios: elegidos.slice() }; guarda.poner(DATOS, mis); delete f.dataset.edita;
     cacheDispo.clear();
     const F = (P && P.fidelidad) || {}, conTj = F.activo !== false && F.premio && !yaCliente();
+    await agua.llena();
     listo = true; elegidos = [];
     $("#r-listo").innerHTML = `<div class="ok-ani" aria-hidden="true">${CHECK}</div><h2 tabindex="-1">¡Listo! Tu hora quedó separada.</h2>
       <p class="listo-txt">${h(fechaLarga(c.fecha))} a las ${h(c.hora)}<br>${h(c.servicios)} · ${soles(c.total)}</p><p class="nota">${tel() ? `Último paso: mándanos este aviso${porUbi ? " y tu ubicación" : ""} por WhatsApp y te confirmamos.` : "Te confirmamos por WhatsApp."} ${total !== totalWeb ? `El total que quedó anotado es ${soles(total)}. ` : ""}${conAde ? "El resto lo pagas al terminar." : "Pagas al terminar."}</p>
       ${conAde ? `<div class="aviso">Para asegurarla, envía el adelanto de <b>${soles(c.adelanto)}</b> por Yape${c.yape && c.yape.numero ? ` al <b>${h(c.yape.numero)}</b>${c.yape.titular ? " (" + h(c.yape.titular) + ")" : ""}` : ""} y manda la captura por WhatsApp.</div>` : ""}
-      ${tel() ? `<a class="btn prim bloque avisar" id="r-avisar" target="_blank" rel="noopener" href="${h(wa(tel(), avisoWa))}">${porUbi ? "Avisar y mandar mi ubicación" : "Avisar por WhatsApp"}</a>` : ""}
+      ${tel() ? `<a class="btn prim bloque avisar" id="r-avisar" target="_blank" rel="noopener" href="${h(wa(tel(), avisoWa))}"><span class="mi-rodante">${porUbi ? "Avisar y mandar mi ubicación" : "Avisar por WhatsApp"}</span></a>` : ""}
       ${conTj ? `<div class="listo-tj" id="listo-tj"></div><p class="nota">¿Es tu primer lavado? Tu tarjeta arranca con ${Number(F.regalo) || 2} sellos de regalo.</p>` : ""}
       <div class="acc">${enlace(r.portal) ? `<a class="btn borde bloque" href="${h(enlace(r.portal))}">Ver mi reserva y mis sellos</a>` : ""}<a class="btn borde bloque" target="_blank" rel="noopener" href="${h(calendario(c))}">Agregar a mi calendario</a></div>
       <p class="nota guardado">Guardamos tus datos solo en ${equipo()}, para que la próxima reserva sea más rápida. <button type="button" class="enlace" id="r-olvida">Borrarlos</button></p>`;
     $("#r-olvida").onclick = e => { mis = null; try { localStorage.removeItem(DATOS); } catch (x) { } $("#r-form").reset(); ponerUbi(false); $("#r-distrito").value = ""; e.target.parentElement.textContent = `Listo: ya no están en ${equipo()}.`; };
-    irPaso(4, true); pintarResumen(); document.dispatchEvent(new CustomEvent("ac:reservado", { detail: { F } }));
-  } catch (e) { $("#r-error").textContent = e.message; $("#r-error").classList.remove("oculto"); sig.disabled = false; sig.textContent = "Confirmar mi hora"; $("#r-error").scrollIntoView({ block: "center" }); if (/ocup/i.test(e.message)) { cacheDispo.clear(); irPaso(2); cargarDias(); } }
+    irPaso(4, true); agua.quita(); pintarResumen(); document.dispatchEvent(new CustomEvent("ac:reservado", { detail: { F } }));
+  } catch (e) { agua.quita(); $("#r-error").textContent = e.message; $("#r-error").classList.remove("oculto"); sig.disabled = false; boton("Confirmar mi hora"); $("#r-error").scrollIntoView({ block: "center" }); if (/ocup/i.test(e.message)) { cacheDispo.clear(); irPaso(2); cargarDias(); } }
 }
 
 // ------------------------------------------------------------------ la hoja: abrir, pasos, atrás y cerrar
@@ -970,7 +1004,7 @@ function pintar(datos, vivo) {
   }
   if (vivo && planes.length && /^#planes/.test(location.hash)) { const c = $("#planes-caja"); c.open = true; c.scrollIntoView({ block: "start" }); }
   const pausadas = P.reservas && P.reservas.activo === false;
-  if (pausadas) { $("#px-cuando").textContent = "Coordinamos por WhatsApp"; }
+  if (pausadas) cuando("Coordinamos por WhatsApp");
   else if (vivo) { pxVivo = true; pintarProxima(); }
 }
 // Próxima hora libre: ayuda a decidir hoy (y es real), con las mismas reglas que la reserva y para el tamaño elegido arriba
@@ -979,30 +1013,31 @@ let pxVivo = false, pxPedido = 0;
 function pintarProxima() {
   const b = base(); if (!b || !pxVivo) return;
   const n = ++pxPedido, t = tam;
-  proxima = null;
+  proxima = null; $("#px-cuando").classList.add("cg-texto");
   pedirDispo([b.id], t, 7).then(r => {
     if (n !== pxPedido) return;   // ya se pidió otra (cambiaron el tamaño)
     const c = Object.assign(contexto([b], t, r.minutos), { techada: false });
     const d = r.dias.find(x => horasValidas(x, c).horas.length);
-    if (!d) { $("#px-cuando").textContent = "Esta semana está completa: elige otra fecha"; return; }
+    if (!d) { cuando("Esta semana está completa: elige otra fecha"); return; }
     proxima = { fecha: d.fecha, hora: aHora(horasValidas(d, c).horas[0]) };
     const hoy = d.fecha === hoyISO(), manana = d.fecha === diaSig(hoyISO());
-    $("#px-cuando").textContent = `Próxima hora libre: ${hoy ? "hoy" : manana ? "mañana" : DIAS[diaSem(d.fecha)] + " " + Number(d.fecha.slice(8))}, ${proxima.hora}`;
-  }).catch(() => { if (n === pxPedido) $("#px-cuando").textContent = "Elige tu día y hora"; });
+    cuando(`Próxima hora libre: ${hoy ? "hoy" : manana ? "mañana" : DIAS[diaSem(d.fecha)] + " " + Number(d.fecha.slice(8))}, ${proxima.hora}`);
+  }).catch(() => { if (n === pxPedido) cuando("Elige tu día y hora"); });
 }
 let deFrente = q.get("r") === "1";
 function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])r=1&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) { } setTimeout(() => { if (!hoja.open) abrirReserva({}); }, 350); }
 (async () => {
   const previo = guarda.leer("ac_pub");   // lo último que se vio se pinta al instante y luego se actualiza
   if (previo && previo.v === 1 && Date.now() - previo.t < 6048e5) { try { pintar(previo.P, false); abrirDeFrente(); } catch (e) { } }
+  if (!P) pintarEspera();
   try {
-    const r = await api("publico"); pintar(r, true); guarda.poner("ac_pub", { v: 1, t: Date.now(), P: r }); abrirDeFrente();
+    const r = await api("publico"); pintar(r, true); guarda.poner("ac_pub", { v: 1, t: Date.now(), P: r }); llegaronPrecios(); abrirDeFrente();
   } catch (e) {
-    if (!P) { $("#lista-paquetes").innerHTML = `<p class="nota">No pudimos cargar los precios. Escríbenos por WhatsApp y te los enviamos.</p>`; $("#px-cuando").textContent = "Escríbenos y coordinamos"; }
+    if (!P) { ["#elige", "#compara", "#planes-caja"].forEach(s => { $(s).classList.add("oculto"); $(s).classList.remove("aun-no"); }); $("#lista-paquetes").innerHTML = `<p class="nota">No pudimos cargar los precios. Escríbenos por WhatsApp y te los enviamos.</p>`; cuando("Escríbenos y coordinamos"); }
   }
   try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); api("visita", { pagina: "inicio", fuente }).catch(() => { }); } } catch (e) { }
 })();
 </script>
-<script type="module" src="assets/diseno.js?v=15"></script>
+<script type="module" src="assets/diseno.js?v=16"></script>
 </body>
 </html>

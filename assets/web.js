@@ -9,6 +9,22 @@ export async function api(a, d = {}) {
   if (!j.ok) throw Object.assign(new Error(j.error || "No se pudo completar."), { codigo: j.codigo || "", delServidor: true });
   return j;
 }
+// Un botón que está trabajando: dice qué hace, con el arco que gira. Devuelve una función que lo deja como estaba (por si algo falla)
+export const VISTO = '<svg class="mi-visto" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.2 4.2L19 7"/></svg>';
+export function trabaja(b, dice) {
+  if (!b) return () => { };
+  const era = b.innerHTML; b.disabled = true; b.classList.add("trabaja"); b.setAttribute("aria-busy", "true");
+  b.innerHTML = `<span class="cg-arco" aria-hidden="true"></span>${h(dice || b.textContent.trim())}`;
+  return () => { if (!b.isConnected) return; b.innerHTML = era; b.disabled = false; b.classList.remove("trabaja"); b.removeAttribute("aria-busy"); };
+}
+// Las páginas chicas (tarjeta del cliente, enlaces, reclamos): los botones con borde se llenan de cuadritos desde donde los tocas
+export function manos() {
+  const va = () => import("./movimiento.js?v=16").then(M => {
+    const f = e => { const b = e.target.closest && e.target.closest(".btn:not(.oro):not(.wa):not([disabled])"); if (b) M.cuadros(b); };
+    ["pointerover", "pointerdown"].forEach(k => document.addEventListener(k, f, { capture: true, passive: true })); return M;
+  }).catch(() => null);
+  return document.readyState === "complete" ? va() : new Promise(ok => addEventListener("load", () => ok(va()), { once: true }));
+}
 // Un enlace que viene de los datos solo sirve si es una dirección web de verdad
 export const enlace = x => /^https?:\/\/[^\s"'<>]+$/i.test(String(x || "").trim()) ? String(x).trim() : "";
 export const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

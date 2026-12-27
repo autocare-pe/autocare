@@ -5,7 +5,7 @@ import * as N from "../negocio.js";
 import { api, fijarEquipo } from "../api.js";
 import { ir, usarTitulo } from "../app.js";
 import { aplicarTema, aplicarMov } from "../main.js";
-import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b } from "../ui.js";
+import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b, Esqueleto, Esperando } from "../ui.js";
 import { soles, duracion, hoy, descargar, copiar, fechaHora, DIAS } from "../util.js";
 import { CATEGORIAS_SERVICIO, MODULOS, AREAS, PARTES, CALIDAD, estadoDe } from "../esquema.js";
 import { CampoFotos } from "../piezas.js";
@@ -231,7 +231,7 @@ function Usuarios() {
   const cargar = () => api("usuarios").then(setD).catch(e => setErr(e.message));
   useEffect(() => { cargar(); }, []);
   if (err) return html`<${AvisoLinea} c="rojo" icono="wifi-off">${err}<//>`;
-  if (!d) return html`<p class="nota">Cargando usuarios…</p>`;
+  if (!d) return html`<${Esqueleto} titulo filas=${2} texto="Cargando usuarios…" />`;
   const clave = async u => {
     if (!(await confirmar({ titulo: "Nueva clave para " + u.nombre, texto: "Se cierra su sesión y le das la clave temporal.", si: "Crear clave" }))) return;
     const r = await api("usuarioClave", { id: u.id });
@@ -274,7 +274,7 @@ function MiTelegram({ listo }) {
   const [v, setV] = useState(null), [err, setErr] = useState("");
   useEffect(() => { api("telegramVincular").then(setV).catch(e => setErr(e.message)); }, []);
   if (err) return html`<${AvisoLinea} c="rojo" icono="triangle-alert">${err}<//>`;
-  if (!v) return html`<p class="nota">Preparando tu enlace…</p>`;
+  if (!v) return html`<p class="nota"><${Esperando}>Preparando tu enlace…<//></p>`;
   return html`<p>Conecta <b>tu</b> Telegram para recibir los avisos de tus áreas. Cada persona del equipo lo hace desde su propio celular.</p>
     <a class="btn primario" href=${v.enlace} target="_blank" rel="noopener"><${Icono} n="send" />1. Abrir @${v.bot} y tocar Iniciar</a>
     <${BotonAccion} accion=${async () => listo(await api("telegramConectar", { codigo: v.codigo }))}>2. Ya toqué Iniciar, conectar<//>`;
@@ -285,7 +285,7 @@ function Integraciones() {
   const [i, setI] = useState(null), [tk, setTk] = useState(""), [ig, setIg] = useState(""), [fb, setFb] = useState({ token: "", pagina: "" }), [err, setErr] = useState("");
   useEffect(() => { api("integraciones").then(setI).catch(e => setErr(e.message)); }, []);
   if (err) return html`<${AvisoLinea} c="rojo" icono="wifi-off">${err}<//>`;
-  if (!i) return html`<p class="nota">Revisando conexiones…</p>`;
+  if (!i) return html`<div class="columnas mitad"><${Esqueleto} titulo filas=${3} texto="Revisando conexiones…" /><${Esqueleto} titulo filas=${2} texto="Revisando conexiones…" /></div>`;
   const t = i.telegram, ta = i.tareas;
   // El piloto automático (Piloto.gs) deja su estado junto a las tareas; si está encendido, la agenda de la noche y el resumen del lunes ya los manda él
   const pil = (ta.opciones || {}).piloto, pilOn = !!(pil && pil.on !== false && Date.now() - Number(pil.ult || 0) < 3 * 3600000);

@@ -1,10 +1,11 @@
 // AUTOCARE · armazón de la app: menú, rutas, barra superior, búsqueda y botón "+"
 import { html, useState, useEffect, useMemo, useRef } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
-import { Icono, Logo, LogoHorizontal, Boton, Hoja, Capas, menu, capaExtra, aviso } from "./ui.js";
+import { Icono, Logo, LogoHorizontal, Boton, Hoja, Capas, menu, capaExtra, aviso, useSalto, Esqueleto } from "./ui.js";
 import { GUIAS } from "./guias.js";
 import { clases, coincide, nombreDe, telBonito, esMovil, fechaCorta, plural, hoy as hoyISO } from "./util.js";
 import { srcFoto } from "./datos.js";
+import { cuadros } from "../../assets/movimiento.js";
 import { soyWhatsapp, bandeja, caminosPorAvisar, modoTrabajo } from "./negocio.js";
 
 // ---------------------------------------------------------------- menú
@@ -153,8 +154,8 @@ function Marca() {
 }
 function Lateral({ ruta }) {
   const c = cuentas(), u = D.yo() || {}, [todo, setTodo] = useState(false);
-  const ocultos = itemsNav().filter(puedeRuta).filter(it => !esMio(it)).length;
-  return html`<aside class="lateral" aria-label="Menú principal">
+  const ocultos = itemsNav().filter(puedeRuta).filter(it => !esMio(it)).length, caja = useSalto(".nav-item.activo", ruta.modulo, { alto: 0 });
+  return html`<aside class="lateral" aria-label="Menú principal" ref=${caja}>
     <${Marca} />
     ${navOrdenado().map(g => {
       const items = g.items.filter(puedeRuta).filter(it => todo || esMio(it) || ruta.modulo === it.r || c[it.r] > 0);
@@ -177,7 +178,7 @@ function EstadoSync({ chico }) {
     if (e.sync === "error") aviso(e.error || "Revisa tu conexión.", { error: true, accion: { n: "Reintentar", f: () => D.enviar() } });
     else { D.enviar(); D.traerSeguro(); aviso(p ? "Enviando tus cambios…" : "Todo está guardado en tu hoja de Google.", { icono: "cloud" }); }
   };
-  return html`<button class=${clases("sync", e.sync)} onClick=${clic} title=${e.error || txt}><span class="punto"></span>${!chico && html`<span>${txt}</span>`}</button>`;
+  return html`<button class=${clases("sync", e.sync)} onClick=${clic} title=${e.error || txt}><span class="punto"></span>${!chico && html`<span>${txt}</span>`}</button>${e.sync === "enviando" && html`<span class="cg-barra cg-tarde sync-linea" aria-hidden="true"></span>`}`;
 }
 // ---------------------------------------------------------------- ayuda de cada pantalla (botón «?»)
 // FRIDAY vive en friday-*.js: su cuerpo (el logo vivo) llega un momento después de abrir la app, para no pesarle al arranque.
@@ -254,8 +255,8 @@ const TABS = {
 function Tabbar({ ruta }) {
   const c = cuentas();
   const tabs = (TABS[modoTrabajo()] || TABS.campo).filter(puedeRuta);
-  const enMas = !tabs.some(t => t.r === ruta.modulo);
-  return html`<nav class="tabbar" style=${{ gridTemplateColumns: `repeat(${tabs.length + 1}, 1fr)` }} aria-label="Navegación">
+  const enMas = !tabs.some(t => t.r === ruta.modulo), caja = useSalto(".activo", enMas ? "mas" : ruta.modulo, { alto: -9 });
+  return html`<nav class="tabbar" ref=${caja} style=${{ gridTemplateColumns: `repeat(${tabs.length + 1}, 1fr)` }} aria-label="Navegación">
     ${tabs.map(t => { const n = c[t.r] || 0, g = golpeTab(t.r, n); return html`<a class=${clases("tab", ruta.modulo === t.r && "activo")} href=${"#/" + t.r}><${Icono} n=${t.i} clase=${n > 0 && g > 0 ? "suena" : ""} key=${"i" + g} /><span>${t.n}</span>${n ? html`<span class="cuenta" key=${"n" + n}>${n}</span>` : null}</a>`; })}
     ${(() => { const n = tabs.some(t => t.r === "ventas") ? 0 : c.ventas || 0, g = golpeTab("mas", n); return html`<a class=${clases("tab", enMas && "activo")} href="#/mas"><${Icono} n="layout-grid" clase=${n > 0 && g > 0 ? "suena" : ""} key=${"i" + g} /><span>Más</span>${n ? html`<span class="cuenta" key=${"n" + n}>${n}</span>` : null}</a>`; })()}
   </nav>`;
@@ -303,10 +304,13 @@ function Paleta({ cerrar }) {
 
 // ---------------------------------------------------------------- la app
 const cacheVistas = {};
+// Los botones sin color se llenan de cuadritos desde donde los tocas (movimiento.js). Se preparan la primera vez que alguien se acerca
+["pointerover", "pointerdown"].forEach(k => document.addEventListener(k, e => { const b = e.target.closest && e.target.closest(".btn:not(.primario):not(.fantasma):not(.peligro):not(.verde):not([disabled])"); if (b) cuadros(b); }, { capture: true, passive: true }));
 export function App() {
   D.useDatos();
   const ruta = useRuta();
-  const [mod, setMod] = useState(() => cacheVistas[ruta.modulo] || null);
+  const clave = VISTAS[ruta.modulo] ? ruta.modulo : "";
+  const [mod, setMod] = useState(() => (cacheVistas[clave] ? { clave, m: cacheVistas[clave] } : null));
   const [paleta, setPaleta] = useState(false);
   const [titulo, setTitulo] = useState(tituloActual);
   useEffect(() => {
@@ -316,10 +320,9 @@ export function App() {
     return () => { subsTitulo.delete(setTitulo); window.removeEventListener("hashchange", limpiar); };
   }, []);
   useEffect(() => {
-    const clave = VISTAS[ruta.modulo] ? ruta.modulo : "";
-    if (cacheVistas[clave]) { setMod(cacheVistas[clave]); return; }
+    if (cacheVistas[clave]) { setMod({ clave, m: cacheVistas[clave] }); return; }
     let vivo = true;
-    VISTAS[clave]().then(m => { cacheVistas[clave] = m; if (vivo) setMod(m); }).catch(e => { console.error(e); aviso("No se pudo abrir esta sección. Revisa tu conexión.", { error: true }); });
+    VISTAS[clave]().then(m => { cacheVistas[clave] = m; if (vivo) setMod({ clave, m }); }).catch(e => { console.error(e); aviso("No se pudo abrir esta sección. Revisa tu conexión.", { error: true }); });
     return () => { vivo = false; };
   }, [ruta.modulo]);
   useEffect(() => { window.scrollTo(0, 0); }, [ruta.modulo, ruta.partes[0]]);
@@ -329,7 +332,7 @@ export function App() {
   }, []);
   const item = itemsNav().find(i => i.r === ruta.modulo);
   const permitido = !item || puedeRuta(item);
-  const Vista = mod && mod.default;
+  const Vista = mod && mod.clave === clave && mod.m.default;   // si la sección todavía baja, se ve su forma y no la anterior
   const conFab = ["", "agenda", "ordenes", "clientes"].includes(ruta.modulo) && !ruta.partes.length;
   return html`<div class="app">
     <${Lateral} ruta=${ruta} />
@@ -341,7 +344,7 @@ export function App() {
       <main class="contenido" id="contenido">
         ${permitido && !ruta.partes.length && html`<${PrimeraVez} key=${ruta.modulo} modulo=${ruta.modulo} />`}
         ${!permitido ? html`<div class="vacio"><h3>No tienes acceso a esta sección</h3><p>Pídele al administrador que te dé permiso en Configuración → Usuarios.</p></div>`
-          : Vista ? html`<${Vista} key=${ruta.modulo} ruta=${ruta} />` : null}
+          : Vista ? html`<${Vista} key=${ruta.modulo} ruta=${ruta} />` : html`<${Esqueleto} titulo filas=${4} texto="Abriendo la sección…" />`}
       </main>
     </div>
     <${Tabbar} ruta=${ruta} />

@@ -9,7 +9,7 @@
 import { html, useState, useMemo } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
-import { Hoja, Boton, Fila, AvisoLinea, Segmentos, Entrada, aviso, confirmar } from "../ui.js";
+import { Hoja, Boton, Fila, AvisoLinea, Segmentos, Entrada, aviso, confirmar, Esperando } from "../ui.js";
 import { enviarWa } from "../piezas.js";
 import { copiar, llave, nombreDe, hoy, sumarDias } from "../util.js";
 const fechaCorta = iso => { try { return new Date(iso + "T12:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "short" }).replace(/\./g, ""); } catch (e) { return iso; } };
@@ -90,8 +90,8 @@ export function AccesoCliente({ id, cerrar }) {
       <${Fila} icono="link" titulo="Copiar su enlace" sub="Para pegarlo donde quieras" flecha onClick=${async () => { await copiar(url("enlace")); aviso("Enlace copiado."); }} />
       <${Fila} icono="nfc" titulo="Grabarla en una tarjeta o sticker NFC" sub="La acerca a su celular y se abre sola" flecha onClick=${() => setNfc(!nfc)} />
       ${nfc && html`<${PasosNfc} url=${url("nfc")} />`}
-      <${Fila} icono="id-card" titulo="Tarjeta para imprimir" sub="Tamaño tarjeta de crédito, con su nombre y su QR" der=${haciendo === "tarjeta" ? "Preparando…" : ""} flecha onClick=${() => preparar("tarjeta")} />
-      <${Fila} icono="sticker" titulo="Sticker para su auto" sub="Le recuerda su próximo lavado cada vez que sube" der=${haciendo === "sticker" ? "Preparando…" : ""} flecha onClick=${() => preparar("sticker")} />
+      <${Fila} icono="id-card" titulo="Tarjeta para imprimir" sub="Tamaño tarjeta de crédito, con su nombre y su QR" der=${haciendo === "tarjeta" ? html`<${Esperando}>Preparando…<//>` : ""} flecha onClick=${() => preparar("tarjeta")} />
+      <${Fila} icono="sticker" titulo="Sticker para su auto" sub="Le recuerda su próximo lavado cada vez que sube" der=${haciendo === "sticker" ? html`<${Esperando}>Preparando…<//>` : ""} flecha onClick=${() => preparar("sticker")} />
     </div>
     ${pieza && html`<${Vista} pieza=${pieza} cerrar=${() => setPieza(null)} />`}
     ${!c.tel && html`<div style="margin-top:12px"><${AvisoLinea} c="ambar" icono="triangle-alert">No tiene WhatsApp registrado: agrégalo en «Editar datos» para enviarle su tarjeta y para que pueda recuperarla si la pierde.<//></div>`}

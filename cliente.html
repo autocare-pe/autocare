@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/web.css?v=15">
+<link rel="stylesheet" href="assets/web.css?v=16">
+<link rel="stylesheet" href="assets/movimiento.css?v=16">
 <link rel="stylesheet" href="assets/tarjeta.css?v=14">
 <link rel="modulepreload" href="assets/tarjeta.js?v=14">
 <script src="assets/casa.js"></script>
@@ -23,9 +24,9 @@
 </head>
 <body>
 <header class="cab"><div class="envoltura"><a class="logo" href="./" aria-label="AUTOCARE"><img src="assets/logo-chico-claro.svg" alt="AUTOCARE"></a><a class="btn oro chico" href="./?src=portal&amp;r=1#paquetes" style="margin-left:auto">Separar mi hora</a></div></header>
-<main class="envoltura" style="max-width:720px;padding:28px 0 80px" id="app"><div class="esqueleto" role="status" aria-label="Cargando tu información"><div class="sk sk-e"></div><div class="sk sk-t"></div><div class="sk sk-s"></div><div class="sk sk-img"></div><div class="sk sk-b"></div><div class="sk sk-b2"></div></div></main>
+<main class="envoltura" style="max-width:720px;padding:28px 0 80px" id="app"><div class="esqueleto cg-sk" role="status" aria-label="Cargando tu información"><div class="sk sk-e"></div><div class="sk sk-t"></div><div class="sk sk-s"></div><div class="sk sk-img"></div><div class="sk sk-b"></div><div class="sk sk-b2"></div></div></main>
 <script type="module">
-import { api, h, soles, fechaLarga, wa, firma, precioHoy, enlace, CFG } from "./assets/web.js";
+import { api, h, soles, fechaLarga, wa, firma, precioHoy, enlace, CFG, trabaja, manos, VISTO } from "./assets/web.js";
 import { tarjetaHtml, vivirTarjeta, salpicar } from "./assets/tarjeta.js?v=14";
 const $ = s => document.querySelector(s);
 // La tarjeta se recuerda en este celular: la próxima vez entra directo (y sirve como ícono en su pantalla de inicio)
@@ -46,13 +47,15 @@ document.addEventListener("click", e => {
   if (destino) { e.preventDefault(); destino.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
 });
 let D = null, PUB = null, M = null, recien = "";
+let deja = () => { };   // si algo falla, el botón que estaba trabajando vuelve a como estaba y se puede tocar otra vez
+manos();
 const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const accion = async (accion, d = {}, ir = "") => {
   try {
     await api("portalAccion", Object.assign({ t, accion }, d)); await cargar({ animar: false });
     const el = ir ? document.getElementById(ir) : $(".hecho-m.nuevo");
     if (el) el.scrollIntoView({ behavior: RM() ? "auto" : "smooth", block: "center" }); else if (!ir) window.scrollTo({ top: 0, behavior: RM() ? "auto" : "smooth" });
-  } catch (e) { alerta(e.message); }
+  } catch (e) { deja(); alerta(e.message); }
 };
 // Lo último que vio se guarda en su celular: la próxima vez la página aparece al instante y se actualiza sola
 const cacheLeer = k => { try { const x = JSON.parse(localStorage.getItem(k) || "null"); return x && Date.now() - x.t < 7 * 864e5 ? x.v : null; } catch (e) { return null; } };
@@ -82,7 +85,7 @@ function pintar(animar = true) {
     <nav class="atajos"><a href="#sellos">Mis sellos</a>${D.historial.length ? `<a href="#mi-auto">Mi auto</a>` : ""}<a href="#recomendar">Recomendar</a><a href="#precios">Precios</a></nav></div>
     <div id="alerta" class="aviso rojo oculto" style="margin-bottom:14px"></div>`;
   // 1) lo que necesita tu respuesta: cada momento se resuelve en su propia pantalla (un toque, Fogg)
-  D.recepciones.forEach(r => out += `<a class="pendiente-m" href="#t=${t}&o=${r.id}"><span class="ico-m" aria-hidden="true">${r.respuesta ? "✓" : "📸"}</span><span><b>${r.respuesta ? "Tu auto está en servicio" : "Revisa cómo recibimos tu auto"}</b><small>${h(r.vehiculo || "Tu auto")} · ${r.respuesta ? "ya lo revisaste" : "10 segundos"}</small></span><span class="flecha" aria-hidden="true">›</span></a>`);
+  D.recepciones.forEach(r => out += `<a class="pendiente-m" href="#t=${t}&o=${r.id}"><span class="ico-m" aria-hidden="true">${r.respuesta ? "✓" : "📸"}</span><span><b>${r.respuesta ? "Tu auto está en servicio" : "Revisa cómo recibimos tu auto"}</b><small>${h(r.vehiculo || "Tu auto")} · ${r.respuesta ? "ya lo revisaste" : "10 segundos"}</small></span><span class="mi-flecha" aria-hidden="true"></span></a>`);
   D.cotizaciones.filter(x => x.estado === "enviada").forEach(q => out += caja("Tu cotización " + h(q.numero || ""), `${q.items.map(i => `<div class="par"><span>${h(i.nombre)}${i.cant > 1 ? " ×" + i.cant : ""}</span><b>${soles(i.precio * (i.cant || 1))}</b></div>`).join("")}
     ${q.descuento ? `<div class="par"><span>Descuento</span><b>−${soles(q.descuento)}</b></div>` : ""}<div class="par total"><span>Total</span><b>${soles(q.total)}</b></div>
     ${q.nota ? `<p style="margin:8px 0">${h(q.nota)}</p>` : ""}<p class="nota">Válida hasta el ${fechaLarga(q.vence)}.</p>
@@ -151,40 +154,40 @@ function conectar() {
     else if (ds.firmar) {
       const [tipo, id] = [ds.firmar.slice(0, 3), ds.firmar.slice(4)], nombre = $("#nom-" + ds.firmar).value.trim(), dibujo = firmas[ds.firmar].datos();
       if (!nombre) return alerta("Escribe tu nombre."); if (!dibujo) return alerta("Firma en el recuadro blanco, por favor.");
-      b.disabled = true; await accion(tipo === "rec" ? "firmarRecepcion" : "aprobarCotizacion", { id, nombre, firma: dibujo });
-    } else if (ds.rechazar) { const m = prompt("¿Nos cuentas por qué? (opcional)") ; if (m !== null) accion("rechazarCotizacion", { id: ds.rechazar, motivo: m }); }
-    else if (ds.confirmar) accion("confirmarCita", { id: ds.confirmar });
-    else if (ds.cancelar) { const m = prompt("¿Por qué cancelas? (opcional)"); if (m !== null) accion("cancelarCita", { id: ds.cancelar, motivo: m }); }
-    else if (ds.recOk) { b.disabled = true; b.classList.add("cargando"); recien = "llegada"; if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) { } await accion("recepcion", { id: ds.recOk, estado: "conforme", nota: (($("#rec-nota-" + ds.recOk) || {}).value || "").trim() }); }
+      deja = trabaja(b, "Enviando tu firma…"); await accion(tipo === "rec" ? "firmarRecepcion" : "aprobarCotizacion", { id, nombre, firma: dibujo });
+    } else if (ds.rechazar) { const m = prompt("¿Nos cuentas por qué? (opcional)") ; if (m !== null) { deja = trabaja(b, "Avisando…"); accion("rechazarCotizacion", { id: ds.rechazar, motivo: m }); } }
+    else if (ds.confirmar) { deja = trabaja(b, "Confirmando…"); accion("confirmarCita", { id: ds.confirmar }); }
+    else if (ds.cancelar) { const m = prompt("¿Por qué cancelas? (opcional)"); if (m !== null) { deja = trabaja(b, "Cancelando…"); accion("cancelarCita", { id: ds.cancelar, motivo: m }); } }
+    else if (ds.recOk) { deja = trabaja(b, "Un momento…"); recien = "llegada"; if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) { } await accion("recepcion", { id: ds.recOk, estado: "conforme", nota: (($("#rec-nota-" + ds.recOk) || {}).value || "").trim() }); }
     else if (ds.recObs) { $("#rec-obs-" + ds.recObs).classList.toggle("oculto"); const tx = $("#rec-txt-" + ds.recObs); if (tx) tx.focus(); }
-    else if (ds.recEnviar) { const tx = $("#rec-txt-" + ds.recEnviar).value.trim(); if (!tx) return alerta("Cuéntanos qué viste."); b.disabled = true; recien = "llegada"; await accion("recepcion", { id: ds.recEnviar, estado: "observacion", texto: tx, nota: (($("#rec-nota-" + ds.recEnviar) || {}).value || "").trim() }); }
+    else if (ds.recEnviar) { const tx = $("#rec-txt-" + ds.recEnviar).value.trim(); if (!tx) return alerta("Cuéntanos qué viste."); deja = trabaja(b, "Enviando…"); recien = "llegada"; await accion("recepcion", { id: ds.recEnviar, estado: "observacion", texto: tx, nota: (($("#rec-nota-" + ds.recEnviar) || {}).value || "").trim() }); }
     else if (ds.recCambiar) { $("#rec-acc-" + ds.recCambiar).classList.remove("oculto"); b.remove(); }
     else if (ds.cal) { b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("si", Number(x.dataset.est) <= Number(ds.est))); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } await accion("calificar", { id: ds.cal, estrellas: Number(ds.est) }, "cal-" + ds.cal); }
-    else if (ds.comentar) { const tx = $("#com-" + ds.comentar).value.trim(); if (!tx) return alerta("Escribe tu comentario o déjalo así: ya contamos tu nota."); b.disabled = true; await accion("calificar", { id: ds.comentar, estrellas: Number(ds.est), comentario: tx }, "cal-" + ds.comentar); }
+    else if (ds.comentar) { const tx = $("#com-" + ds.comentar).value.trim(); if (!tx) return alerta("Escribe tu comentario o déjalo así: ya contamos tu nota."); deja = trabaja(b, "Enviando…"); await accion("calificar", { id: ds.comentar, estrellas: Number(ds.est), comentario: tx }, "cal-" + ds.comentar); }
     else if (ds.girar) girar(b, ds.girar);
     else if (ds.e) { const p = b.parentElement; sel["e" + p.dataset.orden] = Number(ds.e); p.querySelectorAll("button").forEach(x => x.classList.toggle("si", Number(x.dataset.e) <= Number(ds.e))); }
     else if (ds.n !== undefined) { const p = b.parentElement; sel["n" + p.dataset.orden] = Number(ds.n); p.querySelectorAll("button").forEach(x => x.classList.toggle("si", x === b)); }
     else if (ds.calificar) {
       const id = ds.calificar; if (!sel["e" + id]) return alerta("Elige de 1 a 5 estrellas.");
-      b.disabled = true;
+      const vuelve = trabaja(b, "Enviando…");
       try {
         await api("portalAccion", { t, accion: "calificar", id, estrellas: sel["e" + id], nps: sel["n" + id] ?? "", comentario: $("#com-" + id).value });
         const g = D.negocio.google;
-        b.closest("section").innerHTML = `<h2>¡Gracias por tu opinión!</h2><p style="margin:8px 0 14px">Nos ayuda a mejorar cada servicio.</p>${g ? `<p class="nota" style="margin-bottom:10px">¿Nos ayudas contándolo también en Google? Toma un minuto.</p><a class="btn oro" href="${h(g)}" target="_blank" rel="noopener">Dejar reseña en Google</a>` : ""}`;
-      } catch (err) { alerta(err.message); b.disabled = false; }
+        b.closest("section").innerHTML = `<h2>${VISTO}¡Gracias por tu opinión!</h2><p style="margin:8px 0 14px">Nos ayuda a mejorar cada servicio.</p>${g ? `<p class="nota" style="margin-bottom:10px">¿Nos ayudas contándolo también en Google? Toma un minuto.</p><a class="btn oro" href="${h(g)}" target="_blank" rel="noopener">Dejar reseña en Google</a>` : ""}`;
+      } catch (err) { vuelve(); alerta(err.message); }
     } else if (b.id === "ver-tarjeta") { history.replaceState(null, "", location.pathname + location.search + "#t=" + t); O = ""; M = null; window.scrollTo(0, 0); cargar(); }
-    else if (b.id === "d-guardar") accion("datos", { email: $("#d-email").value, cumple: $("#d-cumple").value, acepta: $("#d-acepta").checked });
+    else if (b.id === "d-guardar") { deja = trabaja(b, "Guardando…"); accion("datos", { email: $("#d-email").value, cumple: $("#d-cumple").value, acepta: $("#d-acepta").checked }); }
     else if (b.id === "compartir") {
       const txt = `Te recomiendo ${D.negocio.nombre}: llegan donde estés y tu auto queda impecable. Reserva con mi código ${D.referido.codigo}: ${D.referido.enlace}`;
       if (navigator.share) navigator.share({ text: txt }).catch(() => { }); else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
     } else if (b.id === "g-guardar") {
       const val = k => (document.querySelector(`input[name="${k}"]:checked`) || {}).value || "";
-      b.disabled = true; accion("datos", { gustos: { importa: val("g-importa"), aroma: val("g-aroma"), mascota: val("g-mascota"), nota: $("#g-nota").value } }, M ? "gracias-gustos" : "gustos");
+      deja = trabaja(b, "Guardando…"); accion("datos", { gustos: { importa: val("g-importa"), aroma: val("g-aroma"), mascota: val("g-mascota"), nota: $("#g-nota").value } }, M ? "gracias-gustos" : "gustos");
     } else if (b.id === "qr-ref") {
       const caja = $("#qr-ref-caja");
       if (!caja.querySelector("svg")) { const { qrSvg } = await import("./assets/qr.js"); caja.querySelector(".qr").innerHTML = qrSvg(D.referido.enlace || D.referido.codigo, { margen: 3 }); }
       caja.classList.toggle("oculto"); b.textContent = caja.classList.contains("oculto") ? "Mostrar mi QR" : "Ocultar mi QR";
-    } else if (b.id === "copiar-cod") { try { await navigator.clipboard.writeText(D.referido.enlace || D.referido.codigo); b.textContent = "¡Copiado!"; } catch (err) { } }
+    } else if (b.id === "copiar-cod") { try { await navigator.clipboard.writeText(D.referido.enlace || D.referido.codigo); b.innerHTML = VISTO + "¡Copiado!"; } catch (err) { } }
   };
 }
 // Sin enlace: pide su número y le llega su tarjeta por WhatsApp. Nunca mostramos datos con solo un número.
@@ -212,17 +215,17 @@ function entrada(error) {
   despertar($("#tj-nueva .tj"), { espuma: true });
   $("#pedir").addEventListener("submit", async e => {
     e.preventDefault();
-    const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "Enviando…";
+    const vuelve = trabaja(e.target.querySelector("button"), "Enviando…");
     try {
       await api("portalPedir", { tel: $("#p-tel").value, web: $("#p-web").value });
-      $("#caja-pedir").innerHTML = `<h2>¡Listo!</h2><p style="margin-top:6px">Si tu número está registrado, te enviamos tu enlace por WhatsApp lo antes posible.</p>
+      $("#caja-pedir").innerHTML = `<h2>${VISTO}¡Listo!</h2><p style="margin-top:6px">Si tu número está registrado, te enviamos tu enlace por WhatsApp lo antes posible.</p>
         ${tel ? `<p class="nota" style="margin-top:12px">¿No te llega? <a href="${wa(tel, "Hola, quiero el enlace de mi tarjeta AUTOCARE.")}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>` : ""}`;
-    } catch (err) { const p = $("#p-error"); p.textContent = err.message; p.classList.remove("oculto"); b.disabled = false; b.textContent = "Recibir mi enlace por WhatsApp"; }
+    } catch (err) { const p = $("#p-error"); p.textContent = err.message; p.classList.remove("oculto"); vuelve(); }
   });
 }
 let RUL = null;
 async function girar(b, id) {
-  b.disabled = true; b.textContent = "Girando…";
+  const vuelve = trabaja(b, "Girando…");
   const sv = $("#ruleta .rueda"), res = $("#ruleta-res");
   try {
     const r = await api("portalAccion", { t, accion: "girar", id }), p = r.premio, R = (M && M.ruleta) || (D && D.ruleta);
@@ -235,7 +238,7 @@ async function girar(b, id) {
     res.classList.remove("oculto"); b.remove();
     if (!esNada(p)) { const caja = $("#ruleta"), g = res.getBoundingClientRect(), c = caja.getBoundingClientRect(); caja.style.position = "relative"; salpicar(caja, g.left - c.left + g.width / 2, g.top - c.top + 30, 34, 1.4); }
     if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) { }
-  } catch (e) { alerta(e.message); b.disabled = false; b.textContent = "Girar la ruleta"; }
+  } catch (e) { vuelve(); alerta(e.message); }
 }
 function errorCarga(e) {
   if (/no es válido|cambió/i.test(e.message)) { recordar(""); t = ""; return entrada("Este enlace ya no funciona (quizá lo cambiamos por tu seguridad). Pide el nuevo aquí abajo."); }

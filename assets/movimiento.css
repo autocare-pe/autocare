@@ -1,0 +1,214 @@
+/* AUTOCARE · movimiento compartido (movimiento.css). Lo usan la web, la app del equipo y FRIDAY. Código propio: sin librerías.
+
+   PRIMERA PARTE · CARGAS: trece maneras de decir «espera», cada una con un solo significado
+     cg-sk       Skeleton Shimmer    lo que viene tiene esta forma (precios, usuarios, una sección de la app). Lo recorre el jalador
+     cg-arco     Spinner Arc         este botón está trabajando
+     cg-barra    Indeterminate Bar   se está guardando y no se sabe cuánto falta
+     cg-pct      Percent Bar         sí se sabe cuánto falta (fotos, la IA de la laptop)
+     cg-malla    Dot Grid Wave       buscando en el calendario
+     cg-agua     Liquid Fill         separando tu hora: el botón se llena de agua
+     cg-orbita   Orbit               FRIDAY está pensando
+     cg-texto    Text Shimmer        el texto de algo que todavía no llega
+     cg-escribe  Typing Dots         FRIDAY está escribiendo
+     cg-eco      Equalizer Bars      FRIDAY escucha o habla
+     cg-pulso    Pulse Rings         esperando algo de afuera (tu huella, el piloto, tu voz)
+     cg-bateria  Battery Charge      el kit, antes de salir
+     cg-anillo   Gradient Ring       conectando con el servidor
+
+   SEGUNDA PARTE · MICRO-INTERACCIONES: once respuestas a la mano (la lógica está en movimiento.js)
+
+   REGLAS
+     · Una animación, un significado. Para avisar algo nuevo se busca la que ya lo dice, no se inventa otra.
+     · Lo que tarda menos de 1 segundo no avisa: aparecería y se iría como un parpadeo (NN/g). Por eso .cg-tarde espera 350 ms.
+     · Se mueve con transform y opacity, que no obligan a acomodar la página de nuevo.
+     · Siempre va con su texto. Con «Reducir movimiento» se queda quieta y se entiende igual. */
+
+/* ================================================================== CARGAS */
+.cg-tarde { animation: cg-llega .22s .35s both; }
+@keyframes cg-llega { from { opacity: 0; } }
+@keyframes cg-gira { to { transform: rotate(1turn); } }
+
+/* Skeleton Shimmer: los huecos se quedan quietos y un solo jalador limpia todo el grupo (así no parpadea cada pedazo por su lado) */
+.cg-sk { position: relative; overflow: hidden; }
+.cg-sk .h { display: block; border-radius: 8px; background: var(--cg-hueco, #E9EBE0); }
+.cg-sk::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 46%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--cg-luz, rgba(255, 255, 255, .85)) calc(100% - 5px), var(--cg-goma, #0A0A0A) calc(100% - 5px) calc(100% - 3px), #D0FF14 calc(100% - 3px));
+  transform: translateX(-101%); animation: cg-jala 1.9s cubic-bezier(.45, .05, .3, 1) infinite; }
+@keyframes cg-jala { 74%, 100% { transform: translateX(220%); } }
+
+/* Spinner Arc */
+.cg-arco { --cg-t: 18px; display: inline-block; flex: none; box-sizing: border-box; width: var(--cg-t); height: var(--cg-t); border-radius: 50%; border: calc(var(--cg-t) * .13) solid rgba(127, 127, 127, .3); border-top-color: currentColor; animation: cg-gira .72s linear infinite; }
+@supports (color: color-mix(in srgb, red, blue)) { .cg-arco { border-color: color-mix(in srgb, currentColor 26%, transparent); border-top-color: currentColor; } }
+
+/* Indeterminate Bar */
+.cg-barra { position: relative; display: block; height: 3px; border-radius: 3px; overflow: hidden; background: var(--cg-pista, rgba(127, 127, 127, .22)); }
+.cg-barra::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--cg, #D0FF14); transform-origin: 0 50%; animation: cg-desliza 1.3s cubic-bezier(.5, .1, .35, 1) infinite; }
+@keyframes cg-desliza { from { transform: translateX(-60%) scaleX(.6); } 55% { transform: translateX(28%) scaleX(.55); } to { transform: translateX(101%) scaleX(.25); } }
+
+/* Percent Bar: --p va de 0 a 1 */
+.cg-pct { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; font-size: 13px; }
+.cg-pct i { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--cg-pista, rgba(127, 127, 127, .22)); }
+.cg-pct i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--cg, #D0FF14); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.cg-pct b { font-variant-numeric: tabular-nums; }
+
+/* Dot Grid Wave: siete días por cuatro partes del día; la ola es la búsqueda */
+.cg-malla { display: inline-grid; flex: none; grid-template-columns: repeat(7, 7px); gap: 7px 8px; }
+.cg-malla i { --x: 0; --y: 0; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .16; animation: cg-ola 1.5s calc(var(--x) * 90ms + var(--y) * 110ms) ease-in-out infinite; }
+.cg-malla i:nth-child(7n+2) { --x: 1; } .cg-malla i:nth-child(7n+3) { --x: 2; } .cg-malla i:nth-child(7n+4) { --x: 3; } .cg-malla i:nth-child(7n+5) { --x: 4; } .cg-malla i:nth-child(7n+6) { --x: 5; } .cg-malla i:nth-child(7n) { --x: 6; }
+.cg-malla i:nth-child(n+8) { --y: 1; } .cg-malla i:nth-child(n+15) { --y: 2; } .cg-malla i:nth-child(n+22) { --y: 3; }
+@keyframes cg-ola { 0%, 55%, 100% { opacity: .16; transform: none; } 24% { opacity: 1; transform: scale(1.45); } }
+
+/* Liquid Fill: la capa de agua lleva el mismo texto en el color contrario, así la palabra se lee dentro y fuera del agua.
+   El nivel lo sube movimiento.js: rápido al inicio y cada vez más lento, y solo se llena cuando la hora quedó separada. */
+.cg-agua { position: relative; overflow: hidden; }
+.cg-agua[disabled] { opacity: 1; cursor: progress; }
+.cg-ag { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--cg-ag, #D0FF14); color: var(--cg-ag-t, #0A0A0A); font: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200' preserveAspectRatio='none'%3E%3Cpath d='M0 7C20 0 40 0 60 7S100 14 120 7V200H0Z'/%3E%3C/svg%3E") 0 100px / 120px 200px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='200' preserveAspectRatio='none'%3E%3Cpath d='M0 7C20 0 40 0 60 7S100 14 120 7V200H0Z'/%3E%3C/svg%3E") 0 100px / 120px 200px repeat-x; }
+.cg-ag b { font-weight: inherit; }
+
+/* Orbit */
+.cg-orbita { --cg-t: 24px; position: relative; display: inline-block; flex: none; width: var(--cg-t); height: var(--cg-t); }
+.cg-orbita::before { content: ""; position: absolute; inset: 37%; border-radius: 50%; background: currentColor; }
+.cg-orbita i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(127, 127, 127, .34); animation: cg-gira 1.5s linear infinite; }
+.cg-orbita i::after { content: ""; position: absolute; left: 50%; top: -4px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--cg, #D0FF14); }
+.cg-orbita i + i { inset: 20%; border-color: transparent; animation-duration: .95s; animation-direction: reverse; }
+
+/* Text Shimmer: el texto nunca baja del 60 % de su color, para que se lea todo el tiempo */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
+  .cg-texto { background: linear-gradient(100deg, color-mix(in srgb, currentColor 60%, transparent) 38%, currentColor 48% 52%, color-mix(in srgb, currentColor 60%, transparent) 62%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: cg-lee 1.7s linear infinite; }
+}
+@keyframes cg-lee { to { background-position: -30% 0; } }
+
+/* Typing Dots */
+.cg-escribe { display: inline-flex; align-items: center; gap: 5px; height: 1.4em; }
+.cg-escribe i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; animation: cg-tecla 1.05s ease-in-out infinite; }
+.cg-escribe i:nth-child(2) { animation-delay: .15s; } .cg-escribe i:nth-child(3) { animation-delay: .3s; }
+@keyframes cg-tecla { 0%, 70%, 100% { opacity: .35; transform: none; } 35% { opacity: 1; transform: translateY(-4px); } }
+
+/* Equalizer Bars */
+.cg-eco { display: inline-flex; align-items: center; gap: 3px; height: 20px; flex: none; }
+.cg-eco i { width: 3px; height: 100%; border-radius: 2px; background: var(--cg, currentColor); transform: scaleY(.25); animation: cg-voz .85s ease-in-out infinite alternate; }
+.cg-eco i:nth-child(2) { animation-duration: .6s; animation-delay: -.3s; } .cg-eco i:nth-child(3) { animation-duration: .74s; animation-delay: -.5s; } .cg-eco i:nth-child(4) { animation-duration: .55s; animation-delay: -.1s; } .cg-eco i:nth-child(5) { animation-duration: .9s; animation-delay: -.7s; }
+@keyframes cg-voz { to { transform: none; } }
+
+/* Pulse Rings: van alrededor de lo que espera */
+.cg-pulso { position: relative; }
+.cg-pulso::before, .cg-pulso::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--cg, currentColor); pointer-events: none; animation: cg-onda 1.9s cubic-bezier(.2, .6, .4, 1) infinite; }
+.cg-pulso::after { animation-delay: .75s; }
+@keyframes cg-onda { from { transform: none; opacity: .75; } to { transform: scale(var(--cg-lejos, 1.9)); opacity: 0; } }
+.cg-punto.cg-pulso::before, .cg-punto.cg-pulso::after { border-width: 1px; }
+.cg-punto { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cg, currentColor); }
+
+/* Battery Charge: cuatro celdas; la que sigue por cargar parpadea */
+.cg-bateria { position: relative; display: inline-flex; flex: none; gap: 2px; box-sizing: border-box; width: 46px; height: 24px; padding: 3px; border: 2px solid currentColor; border-radius: 7px; }
+.cg-bateria::after { content: ""; position: absolute; right: -6px; top: 6px; width: 3px; height: 8px; border-radius: 0 2px 2px 0; background: currentColor; }
+.cg-bateria i { flex: 1; border-radius: 2px; background: var(--cg, #D0FF14); opacity: .16; transition: opacity .25s; }
+.cg-bateria i.si { opacity: 1; }
+.cg-bateria i.va { animation: cg-celda 1.1s ease-in-out infinite; }
+.cg-bateria svg { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; fill: currentColor; stroke: var(--cg-borde, #0A0A0A); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+@keyframes cg-celda { 0%, 100% { opacity: .16; } 50% { opacity: 1; } }
+
+/* Gradient Ring */
+.cg-anillo { --cg-t: 44px; display: inline-block; flex: none; width: var(--cg-t); height: var(--cg-t); border-radius: 50%; background: conic-gradient(rgba(208, 255, 20, 0) 6%, var(--cg, #D0FF14)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); animation: cg-gira .95s linear infinite; }
+
+/* ================================================================== MICRO-INTERACCIONES
+   1 Arrow relay · 2 Letter roll · 3 Square fill · 4 Tracing line · 5 Lift and tilt · 6 Brackets · 7 To Sent · 8 Selection hop ·
+   9 Plus to cross · 10 Pen underline · 11 Cursor ring */
+
+/* 1 · relevo de flecha: una sale por la derecha y otra entra por la izquierda. Solo en lo que lleva a otro lado */
+.mi-flecha, .btn.sigue::after { --f: 20px; content: ""; display: inline-block; flex: none; width: var(--f); height: var(--f); background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") 0 50% / calc(var(--f) * 1.5) var(--f) repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E") 0 50% / calc(var(--f) * 1.5) var(--f) repeat-x; }
+@keyframes mi-relevo { to { -webkit-mask-position: calc(var(--f) * 1.5) 50%; mask-position: calc(var(--f) * 1.5) 50%; } }
+.btn.sigue:active::after, .btn.sigue.releva::after { animation: mi-relevo .42s cubic-bezier(.5, 0, .2, 1); }
+/* la misma idea en los dibujos con dos trazos (.rel lleva la flecha y su relevo, 24 unidades más atrás) */
+@keyframes mi-relevo-g { to { transform: translateX(24px); } }
+.releva .rel { animation: mi-relevo-g .42s calc(var(--k, 0) * 90ms) cubic-bezier(.5, 0, .2, 1); }
+
+/* 2 · letras que ruedan: el texto de verdad sigue en el botón (lo leen los lectores de pantalla); ruedan dos copias encima */
+.mi-rodante { position: relative; display: inline-block; white-space: pre; }
+.mi-rodante.rueda { -webkit-text-fill-color: transparent; }
+.mi-rueda { position: absolute; inset: 0; pointer-events: none; -webkit-clip-path: inset(-.08em -60vw); clip-path: inset(-.08em -60vw); -webkit-text-fill-color: currentColor; }
+.mi-rueda > span { position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: pre; }
+.mi-rueda.izq > span { left: 0; transform: none; }
+.mi-rueda i { display: inline-block; font-style: normal; white-space: pre; }
+
+/* 3 · cuadritos: el botón con borde se llena desde donde lo tocas */
+[data-cuadros] { position: relative; isolation: isolate; overflow: hidden; }
+.mi-cuadros { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(var(--c, 12), 1fr); pointer-events: none; }
+.mi-cuadros i { background: var(--mi-lleno, currentColor); transform: scale(0); transition: transform .17s cubic-bezier(.3, .7, .3, 1) var(--d, 0ms); }
+.llena > .mi-cuadros i { transform: scale(1.06); }
+
+/* 4 · línea que recorre el borde */
+.mi-traza { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; }
+
+/* 5 · se levanta y se inclina hacia donde está el dedo o el mouse */
+.mi-incl { transform: perspective(760px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) translateY(var(--alza, 0px)); transition: transform .6s cubic-bezier(.2, 1.35, .4, 1), box-shadow .3s; }
+.mi-incl.toca { transition-duration: .1s, .3s; transition-timing-function: linear, ease; }
+
+/* 6 · esquinas de cámara: enfocan lo que estás mirando */
+.mi-esq { position: relative; }
+.mi-esq::after { --l: 13px; --g: 2.5px; content: ""; position: absolute; inset: -6px; pointer-events: none; opacity: 0; transform: scale(1.16);
+  background: linear-gradient(currentColor 0 0) 0 0 / var(--l) var(--g), linear-gradient(currentColor 0 0) 0 0 / var(--g) var(--l), linear-gradient(currentColor 0 0) 100% 0 / var(--l) var(--g), linear-gradient(currentColor 0 0) 100% 0 / var(--g) var(--l),
+    linear-gradient(currentColor 0 0) 0 100% / var(--l) var(--g), linear-gradient(currentColor 0 0) 0 100% / var(--g) var(--l), linear-gradient(currentColor 0 0) 100% 100% / var(--l) var(--g), linear-gradient(currentColor 0 0) 100% 100% / var(--g) var(--l);
+  background-repeat: no-repeat; transition: transform .32s cubic-bezier(.2, 1.4, .4, 1), opacity .18s; }
+.mi-esq.enfoca::after { opacity: 1; transform: none; }
+
+/* 7 · de «Enviar» a «Enviado»: el visto se dibuja */
+.mi-visto { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mi-visto path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mi-dibuja .34s .06s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes mi-dibuja { to { stroke-dashoffset: 0; } }
+
+.btn.trabaja[disabled] { opacity: .9; cursor: progress; }
+
+/* 8 · la elección salta de una opción a otra: su color vive en ::before y viaja (movimiento.js) */
+.mi-sello { position: relative; isolation: isolate; }
+.mi-sello::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: 0 0; }
+.mi-salta { z-index: 3; }
+
+/* 9 · de más a equis: dos rayas que giran; abierto, es una equis que dice «cerrar» */
+.mi-mas { position: relative; display: inline-block; flex: none; width: 14px; height: 14px; }
+.mi-mas::before, .mi-mas::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; border-radius: 1px; background: currentColor; transition: transform .32s cubic-bezier(.3, 1.3, .5, 1); }
+.mi-mas::after { transform: rotate(90deg); }
+.mi-mas.equis::before, [aria-expanded="true"] > .mi-mas::before { transform: rotate(135deg); }
+.mi-mas.equis::after, [aria-expanded="true"] > .mi-mas::after { transform: rotate(225deg); }
+
+/* 10 · subrayado a mano */
+.mi-pluma { position: relative; }
+.mi-pluma::after { content: ""; position: absolute; left: -1%; right: -3%; bottom: -.23em; height: .26em; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath fill='%23D0FF14' d='M2 11C58 4.5 150 .8 296 3.4c3 .1 3 5.6.1 5.9C205 10.4 122 13.4 52 22.5c-5.4.5-6.6-5-1.2-6.3 12-2.7 24-4.7 36-6.2C58 11.7 31 14.2 5 17.8c-4 .5-6.8-6.3-3-6.8Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-clip-path: inset(-20% 0 -20% 0); clip-path: inset(-20% 0 -20% 0); }
+.mi-pluma.espera-pluma::after { -webkit-clip-path: inset(-20% 100% -20% 0); clip-path: inset(-20% 100% -20% 0); }
+.mi-pluma.escribe::after { animation: mi-escribe .62s cubic-bezier(.55, .1, .25, 1) both; }
+@keyframes mi-escribe { from { -webkit-clip-path: inset(-20% 100% -20% 0); clip-path: inset(-20% 100% -20% 0); } to { -webkit-clip-path: inset(-20% 0 -20% 0); clip-path: inset(-20% 0 -20% 0); } }
+
+/* 11 · anillo del cursor: solo con mouse. Se abre sobre lo que se puede tocar; la flecha de siempre no se esconde */
+.mi-anillo { position: fixed; z-index: 90; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.mi-anillo.ya { opacity: 1; }
+.mi-anillo span { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; border: 1.5px solid #D0FF14; background: rgba(208, 255, 20, .1); box-shadow: 0 0 0 1px rgba(10, 10, 10, .32), inset 0 0 0 1px rgba(10, 10, 10, .14); color: #0A0A0A; font-size: 12px; font-weight: 700; transition: transform .28s cubic-bezier(.2, 1.4, .4, 1), background-color .2s; }
+.mi-anillo.abre span { transform: scale(1.55); background: rgba(208, 255, 20, .24); }
+.mi-anillo.aprieta span { transform: scale(.8); }
+
+/* ================================================================== con «Reducir movimiento» todo se queda quieto y se entiende igual */
+html[data-mov="suave"] :is(.cg-sk, .cg-barra, .cg-pulso)::after, html[data-mov="suave"] .cg-pulso::before { animation: none !important; }
+html[data-mov="suave"] .cg-sk::after { display: none; }
+html[data-mov="suave"] .cg-barra::after { transform: none; opacity: .7; }
+html[data-mov="suave"] .cg-pulso::before { transform: scale(1.35); opacity: .5; } html[data-mov="suave"] .cg-pulso::after { display: none; }
+html[data-mov="suave"] :is(.cg-malla i, .cg-escribe i, .cg-bateria i.va) { animation: none !important; opacity: .6; }
+html[data-mov="suave"] .cg-eco i { animation: none !important; transform: scaleY(.6); }
+html[data-mov="suave"] .cg-texto { animation: none !important; background: none; -webkit-text-fill-color: currentColor; }
+html[data-mov="suave"] :is(.cg-arco, .cg-anillo, .cg-orbita i) { animation: none !important; }
+html[data-mov="suave"] .mi-visto path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-mov="completo"]) :is(.cg-sk, .cg-barra, .cg-pulso)::after, html:not([data-mov="completo"]) .cg-pulso::before { animation: none !important; }
+  html:not([data-mov="completo"]) .cg-sk::after { display: none; }
+  html:not([data-mov="completo"]) .cg-barra::after { transform: none; opacity: .7; }
+  html:not([data-mov="completo"]) .cg-pulso::before { transform: scale(1.35); opacity: .5; } html:not([data-mov="completo"]) .cg-pulso::after { display: none; }
+  html:not([data-mov="completo"]) :is(.cg-malla i, .cg-escribe i, .cg-bateria i.va) { animation: none !important; opacity: .6; }
+  html:not([data-mov="completo"]) .cg-eco i { animation: none !important; transform: scaleY(.6); }
+  html:not([data-mov="completo"]) .cg-texto { animation: none !important; background: none; -webkit-text-fill-color: currentColor; }
+  html:not([data-mov="completo"]) :is(.cg-arco, .cg-anillo, .cg-orbita i) { animation: none !important; }
+  html:not([data-mov="completo"]) .mi-visto path { stroke-dashoffset: 0; }
+}
+@media print { .cg-sk::after, .mi-anillo { display: none; } }

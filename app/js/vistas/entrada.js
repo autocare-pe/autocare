@@ -20,7 +20,7 @@ export default function Entrada({ listo }) {
     <${P} revisar=${revisar} ir=${setPaso} listo=${listo} setError=${setError} />
   </div><${Capas} /></div>`;
 }
-function Revisando() { return html`<p class="tenue">Conectando con tu servidor…</p>`; }
+function Revisando() { return html`<div class="conectando cg-tarde" role="status"><span class="cg-anillo" aria-hidden="true"></span><p class="tenue">Conectando con tu servidor…</p></div>`; }
 
 function Servidor({ revisar }) {
   const [u, setU] = useState(urlServidor());

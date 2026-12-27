@@ -150,7 +150,7 @@ export default function Cuerpo({ sobre }) {
   return html`<div class=${clases("fc", abierto && "dentro", oculta && "aparte", salio && "fuera", estado.oyendo && "oyendo")} ref=${el} data-lado="der" data-alto="abajo">
       ${G && !abierto && html`<div class=${clases("fc-globo", G.oye && "oye", G.animo === "alerta" && "alerta")} role="status">
         ${!G.oye && !G.piensa && html`<button type="button" class="fc-x" aria-label="Cerrar el aviso" onClick=${() => { clearTimeout(reloj.current); setGlobo(null); callar(); }}><${Icono} n="x" t=${15} /></button>`}
-        <p class="fc-t" onClick=${() => G.mas && abrir()}>${G.texto}</p>${G.sub && html`<p class="fc-s">${G.sub}</p>`}
+        <p class=${clases("fc-t", (G.piensa || G.oye) && "fc-espera")} onClick=${() => G.mas && abrir()}>${G.piensa ? (estado.escribiendo ? html`<span class="cg-escribe" aria-hidden="true"><i></i><i></i><i></i></span>Escribiendo…` : html`<span class="cg-orbita" aria-hidden="true"><i></i><i></i></span><span class="cg-texto">${G.texto}</span>`) : G.oye ? html`<span class="cg-eco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>${G.texto}</span>` : G.texto}</p>${G.sub && html`<p class="fc-s">${G.sub}</p>`}
         ${G.tarjeta && html`<p class="fc-s">${[G.tarjeta.t, ...G.tarjeta.l.slice(0, 3).map(x => x[1]), G.tarjeta.total].filter(Boolean).join(" · ")}</p>`}
         ${G.lista && html`<ul class="fc-l">${G.lista.slice(0, 3).map(x => html`<li>${x}</li>`)}</ul>`}
         ${G.filas && G.filas.length > 0 && html`<ul class="fc-l">${G.filas.slice(0, 3).map(x => html`<li>${x.t}</li>`)}</ul>`}

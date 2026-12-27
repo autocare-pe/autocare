@@ -8,7 +8,7 @@ import { hablar, escuchar, callar, dejarDeOir, MOTIVOS, puedeOir } from "./frida
 import { pensar, conQue, estadoCerebro } from "./friday-cerebro.js";
 
 export const HILO = [];
-export const estado = { pensando: false, oyendo: false, parcial: "", ocupada: 0 };
+export const estado = { pensando: false, escribiendo: false, oyendo: false, parcial: "", ocupada: 0 };   // escribiendo: la IA está redactando la respuesta
 const pausa = ms => new Promise(r => setTimeout(r, ms)), quieto = () => document.documentElement.dataset.mov === "suave";
 const pon = x => { HILO.push(x); if (HILO.length > 80) HILO.splice(0, HILO.length - 60); };
 export const ultima = () => { for (let i = HILO.length - 1; i >= 0; i--) if (HILO[i].de === "ella") return HILO[i].r; return null; };
@@ -25,7 +25,7 @@ const noEntendi = texto => responderCharla({ tipo: "nose", texto });
 /** Cuando las reglas no alcanzan: si tiene cerebro, lo usa; si no, lo dice y ofrece guardarlo. */
 async function pensarlo(texto) {
   if (await conQue()) {
-    const p = await pensar(texto);
+    estado.escribiendo = true; decir("hilo"); let p; try { p = await pensar(texto); } finally { estado.escribiendo = false; }
     if (p && p.orden && p.orden.trim()) { const r = await procesarSync(p.orden); if (r) return Object.assign({ entendi: p.orden.trim() }, r); }
     if (p && p.respuesta && p.respuesta.trim()) return { texto: p.respuesta.trim(), nota: p.donde === "laptop" ? "Lo pensó la IA de tu laptop: revísalo antes de usarlo." : "Lo pensó la IA: revísalo antes de usarlo.", acciones: [{ n: "Copiar", i: "copy", copia: p.respuesta.trim() }, { n: "Guardar como nota", i: "notebook-pen", f: () => guardarComoNota(texto) }] };
   }

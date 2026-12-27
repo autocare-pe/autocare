@@ -4,7 +4,8 @@ import { html, useState, useEffect, useRef } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
 import * as N from "./negocio.js";
 import { ir } from "./app.js";
-import { Icono, Interruptor } from "./ui.js";
+import { Icono, Interruptor, Rodante } from "./ui.js";
+import { trazar, despega } from "../../assets/movimiento.js";
 import { enviarWa } from "./piezas.js";
 import { hoy, soles, suma, minutos, duracion, primerNombre, esMovil, esIOS, instalada, clases } from "./util.js";
 import { alOir, decir, gusto, gustos, jefe, saludoHora, ahoraMin, animoActual, METAS_MES, fechaDe } from "./friday-base.js";
@@ -30,16 +31,18 @@ export function Fila({ f, r }) {
     ${f.ir && html`<button type="button" class="fp-b mini" aria-label="Abrir" onClick=${() => { ir(f.ir); decir("toco", { ir: 1 }); }}><${Icono} n="chevron-right" t=${17} /></button>`}</div>`;
 }
 export function Respuesta({ r, viva }) {
-  const [abierto, setAbierto] = useState(0), acc = (r.acciones || []).filter(Boolean);
+  const [abierto, setAbierto] = useState(0), acc = (r.acciones || []).filter(Boolean), tarj = useRef();
+  // una línea recorre la tarjeta que espera tu sí, para que no se confunda con un aviso
+  useEffect(() => { if (viva && r.tarjeta && acc.length && !r.usado) trazar(tarj.current, { color: "var(--oro-texto)", grosor: 2, ms: 1500, vuelta: true }); }, []);
   return html`<div class=${clases("fp-ella", r.ok && "ok", r.animo === "alerta" && "alerta")}>
     ${r.entendi && html`<p class="fp-entendi"><${Icono} n="sparkles" t=${14} />Entendí: «${r.entendi}»</p>`}
     ${r.texto && html`<p class="fp-t">${r.texto}</p>`}
-    ${r.tarjeta && html`<div class="fp-tarj"><div class="fp-tarj-c"><${Icono} n=${r.tarjeta.i || "info"} t=${18} /><b>${r.tarjeta.t}</b>${r.tarjeta.total && html`<span class="fp-total">${r.tarjeta.total}</span>`}</div>${r.tarjeta.l.map(([i, t]) => html`<p><${Icono} n=${i} t=${16} /><span>${t}</span></p>`)}</div>`}
+    ${r.tarjeta && html`<div class="fp-tarj" ref=${tarj}><div class="fp-tarj-c"><${Icono} n=${r.tarjeta.i || "info"} t=${18} /><b>${r.tarjeta.t}</b>${r.tarjeta.total && html`<span class="fp-total">${r.tarjeta.total}</span>`}</div>${r.tarjeta.l.map(([i, t]) => html`<p><${Icono} n=${i} t=${16} /><span>${t}</span></p>`)}</div>`}
     ${r.progreso > 0 && html`<div class="fp-barra"><i style=${{ width: Math.round(r.progreso * 100) + "%" }}></i></div>`}
     ${r.lista && r.lista.length > 0 && html`<ul class="fp-lista">${r.lista.map(x => html`<li>${x}</li>`)}</ul>`}
     ${r.mensaje && html`<div class="burbuja-wa fp-wa">${r.mensaje}</div>`}
     ${r.filas && r.filas.length > 0 && html`<div class="fp-filas">${r.filas.map(f => html`<${Fila} f=${f} r=${r} key=${f.t + (f.d || "")} />`)}</div>`}
-    ${r.grupos && html`<div class="fp-grupos">${r.grupos.map((g, i) => html`<div class=${clases("fp-grupo", abierto === i && "abierto")}><button type="button" onClick=${() => setAbierto(abierto === i ? -1 : i)} aria-expanded=${abierto === i}><${Icono} n=${g.i} t=${17} /><b>${g.t}</b><${Icono} n=${abierto === i ? "chevron-up" : "chevron-down"} t=${16} /></button>${abierto === i && html`<div class="fp-chips">${g.l.map(x => html`<button type="button" class="fp-chip" onClick=${() => enviar(x)}>${x}</button>`)}</div>`}</div>`)}</div>`}
+    ${r.grupos && html`<div class="fp-grupos">${r.grupos.map((g, i) => html`<div class=${clases("fp-grupo", abierto === i && "abierto")}><button type="button" onClick=${() => setAbierto(abierto === i ? -1 : i)} aria-expanded=${abierto === i}><${Icono} n=${g.i} t=${17} /><b>${g.t}</b><i class="mi-mas" aria-hidden="true"></i></button>${abierto === i && html`<div class="fp-chips">${g.l.map(x => html`<button type="button" class="fp-chip" onClick=${() => enviar(x)}>${x}</button>`)}</div>`}</div>`)}</div>`}
     ${r.sub && html`<p class="fp-s">${r.sub}</p>`}
     ${r.opciones && r.opciones.length > 0 && html`<div class="fp-chips">${r.opciones.map(o => html`<button type="button" class=${clases("fp-chip", r.usado === (o.n || o) && "usado")} disabled=${!viva && !!r.usado} onClick=${() => elegir(r, o)}>${o.n || o}</button>`)}</div>`}
     ${acc.length > 0 && html`<div class="fp-acc">${acc.map(a => html`<button type="button" class=${clases("fp-b", a.primario && "p", a.peligro && "r", r.usado === a.n && "usado")} disabled=${!!r.usado && (a.primario || a.peligro || a.n === "No") && !!a.f && !/WhatsApp|Copiar|Abrir|Llamar|mapa|ruta|Avisarle|Paso listo/i.test(a.n)} onClick=${() => tocar(r, a)}>${a.i && html`<${Icono} n=${a.i} t=${17} />`}<span>${a.n}</span></button>`)}</div>`}
@@ -84,7 +87,7 @@ function Ajustes({ volver }) {
       ${nom !== "no" && nom !== "…" && html`<${Interruptor} etiqueta="Atender cuando digas «Friday»" ayuda=${nom === "bajar" ? "La primera vez tu laptop descarga el reconocimiento de voz. Después todo corre ahí: no se envía audio a internet." : "Corre en tu laptop: no se envía audio a internet mientras espero."} valor=${g.siempre} cambiar=${async v => { if (!v) return apagarNombre(); const ok = await activarNombre(); if (!ok) { gusto("siempre", false); decir("gusto"); } puedeNombre().then(setNom); }} />`}
     </section>
     ${(lap || nube) && html`<section><h3>Mi cerebro</h3><p>Lo de siempre lo entiendo con reglas: al instante, gratis y sin internet. Para frases raras o para escribir textos me ayuda una IA:</p>
-      ${cer === "no" || cer === "…" ? (lap ? html`<p class="fp-nota">Este navegador no trae la IA gratis. En la laptop funciona con Chrome actualizado.</p>` : null) : html`<div class="fp-cerebro"><${Icono} n=${cer === "listo" ? "circle-check" : "sparkles"} t=${20} /><div><b>La IA de tu laptop</b><small>${cer === "listo" ? (g.cerebro === false ? "Lista, pero apagada." : "Activa. Corre en tu laptop y nada sale de ella.") : cer === "bajando" ? `Descargando… ${avanceCerebro()} %. Puedes seguir trabajando.` : "Gratis. Se descarga una sola vez (unos 4 GB, mejor con wifi) y corre en tu laptop."}</small></div>${cer === "bajable" && html`<button type="button" class="fp-b p" onClick=${() => { activarCerebro(); ver(); }}>Activar</button>`}${cer === "listo" && html`<button type="button" class="fp-b" onClick=${() => gusto("cerebro", g.cerebro === false)}>${g.cerebro === false ? "Prender" : "Apagar"}</button>`}</div>`}
+      ${cer === "no" || cer === "…" ? (lap ? html`<p class="fp-nota">Este navegador no trae la IA gratis. En la laptop funciona con Chrome actualizado.</p>` : null) : html`<div class="fp-cerebro"><${Icono} n=${cer === "listo" ? "circle-check" : "sparkles"} t=${20} /><div><b>La IA de tu laptop</b><small>${cer === "listo" ? (g.cerebro === false ? "Lista, pero apagada." : "Activa. Corre en tu laptop y nada sale de ella.") : cer === "bajando" ? html`Se está descargando. Puedes seguir trabajando.<span class="cg-pct" role="progressbar" aria-label="Descarga de la IA" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${avanceCerebro()} style=${{ "--p": avanceCerebro() / 100 }}><i></i><span>${avanceCerebro() ? "Descargando" : "Empezando"}</span><b>${avanceCerebro()} %</b></span>` : "Gratis. Se descarga una sola vez (unos 4 GB, mejor con wifi) y corre en tu laptop."}</small></div>${cer === "bajable" && html`<button type="button" class="fp-b p" onClick=${() => { activarCerebro(); ver(); }}>Activar</button>`}${cer === "listo" && html`<button type="button" class="fp-b" onClick=${() => gusto("cerebro", g.cerebro === false)}>${g.cerebro === false ? "Prender" : "Apagar"}</button>`}</div>`}
       ${nube && html`<${Interruptor} etiqueta="IA en la nube (sirve en el celular)" ayuda="Gratis, con un límite diario. Solo viaja la frase que no entendí, con los nombres, teléfonos, placas y direcciones tapados." valor=${g.nube} cambiar=${v => gusto("nube", v)} />`}</section>`}
     <section><h3>Más</h3><div class="fp-chips"><button type="button" class="fp-chip" onClick=${() => { gusto("alto", null); gusto("lado", "der"); location.reload(); }}>Devolverme a mi esquina</button><button type="button" class="fp-chip" onClick=${() => { limpiarHilo(); volver(); }}>Borrar esta conversación</button></div>
       <p class="fp-nota">La conversación vive solo en esta pantalla: se borra al cerrar la app. Tus citas, notas y cobros sí se guardan.${lap ? " Atajo: ⌘J o Ctrl J." : esIOS() && !instalada() ? " Para hablarme mejor en el iPhone, usa la app desde el ícono de tu pantalla de inicio." : ""}</p></section></div>`;
@@ -98,11 +101,11 @@ export default function Friday({ cerrar, pedido = {} }) {
   useEffect(() => { const e = hilo.current; if (!e) return; if (aj || !HILO.length) { e.scrollTop = 0; return; } requestAnimationFrame(() => { const l = e.querySelectorAll(".fp-yo"), u = l[l.length - 1], desde = u ? u.offsetTop - e.offsetTop - 14 : 0, fin = e.scrollHeight - e.clientHeight; e.scrollTo({ top: u && HILO.slice(-3).some(m => m.de === "yo") ? Math.min(fin, desde) : fin, behavior: document.documentElement.dataset.mov === "suave" ? "auto" : "smooth" }); }); }, [HILO.length, estado.pensando, aj]);
   useEffect(() => { if (!movil && inp.current) inp.current.focus(); const f = e => { if (e.key === "Escape" && !document.querySelector(".velo, .dialogo")) { if (estado.oyendo) terminarDeOir(); else cerrar(); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
   useEffect(() => { if (movil) { const a = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; return () => { document.documentElement.style.overflow = a; }; } }, []);
-  const mandar = e => { e && e.preventDefault(); const t = v.trim(); if (!t) return; setV(""); setAj(false); enviar(t); };
+  const env = useRef(), mandar = e => { e && e.preventDefault(); const t = v.trim(); if (!t) return; despega(env.current && env.current.querySelector("svg")); setV(""); setAj(false); enviar(t); };
   const oye = estado.oyendo, A = { oye: "Te escucho", piensa: "Pensando", habla: "Hablando", feliz: "Listo", alerta: "Ojo con esto", duerme: "Descansando" }[animoActual], ultima = HILO.length - 1, voz = g.voz !== false, pip = !movil && "documentPictureInPicture" in window;
   return html`<div class=${clases("fp-velo", movil && "si")} onClick=${cerrar}></div><section class="fp" role="dialog" aria-label="FRIDAY, tu asistente">
     <header class="fp-cab"><${Orbe} t=${movil ? 52 : 56} progreso=${avanceDia()} />
-      <div class="fp-id"><h2>FRIDAY</h2><p>${A || (g.libre ? "Manos libres" : `${saludoHora()}, ${jefe()}`)}</p></div>
+      <div class="fp-id"><h2>FRIDAY</h2><p>${["oye", "habla"].includes(animoActual) && html`<span class="cg-eco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`}<${Rodante} izq t=${A || (g.libre ? "Manos libres" : `${saludoHora()}, ${jefe()}`)} /></p></div>
       ${puedeHablar && html`<button type="button" class=${clases("fp-ic", voz && "si")} title=${voz ? "Voz activada: toca para silenciarme" : "En silencio: toca para que te hable"} aria-pressed=${voz} onClick=${() => { if (voz) { callar(); gusto("voz", false); gusto("libre", false); } else { gusto("voz", "auto"); hablar("Aquí estoy.", { meHablaste: true }); } }}><${Altavoz} no=${!voz} /></button>`}
       ${pip && html`<button type="button" class="fp-ic" title="Salir a la pantalla: me quedo encima de todas tus ventanas" onClick=${() => decir("fuera")}><${Ventanita} /></button>`}
       <button type="button" class=${clases("fp-ic", aj && "si")} title="Mis ajustes" onClick=${() => setAj(!aj)}><${Icono} n="sliders-horizontal" t=${19} /></button>
@@ -111,13 +114,14 @@ export default function Friday({ cerrar, pedido = {} }) {
     <div class="fp-hilo" ref=${hilo} aria-live="polite">${aj ? html`<${Ajustes} volver=${() => setAj(false)} />` : html`
       ${!HILO.length && html`<${Bienvenida} />`}
       ${HILO.map((m, i) => m.de === "yo" ? html`<div class="fp-yo" key=${i + "y" + m.en}>${m.voz && html`<${Mic} t=${14} />`}<span>${m.t}</span></div>` : html`<${Respuesta} r=${m.r} viva=${i >= ultima - 1} key=${i + "e" + m.en} />`)}
-      ${estado.pensando && html`<div class="fp-ella fr-escribe" aria-label="FRIDAY está pensando"><span></span><span></span><span></span></div>`}`}</div>
+      ${estado.pensando && (estado.escribiendo ? html`<div class="fp-ella fp-espera" role="status"><span class="cg-escribe" aria-hidden="true"><i></i><i></i><i></i></span><span>Escribiendo…</span></div>`
+        : html`<div class="fp-ella fp-espera" role="status"><span class="cg-orbita" aria-hidden="true"><i></i><i></i></span><span class="cg-texto">Pensando…</span></div>`)}`}</div>
     ${!aj && html`<${Tiempos} /><footer class="fp-pie">
       ${!oye && html`<div class="fp-sug">${propuestas().map(t => html`<button type="button" class="fp-chip" onClick=${() => enviar(t)}>${t}</button>`)}</div>`}
       <form class="fp-entrada" onSubmit=${mandar}>
-        ${puedeOir && html`<button type="button" class=${clases("fp-mic", oye && "oye")} aria-label=${oye ? "Dejar de escuchar" : "Hablarle a FRIDAY"} onClick=${() => (oye ? terminarDeOir() : conversar())}><${Mic} /></button>`}
-        ${oye ? html`<div class="fp-oido" aria-live="off"><span class="fp-ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>${estado.parcial || "Te escucho…"}</b></div>` : html`<input ref=${inp} value=${v} onInput=${e => setV(e.currentTarget.value)} placeholder="Pídeme algo…" aria-label="Escríbele a FRIDAY" autocomplete="off" enterkeyhint="send" />`}
-        ${oye || g.libre ? html`<button type="button" class="fp-env" aria-label="Terminar" onClick=${pararTodo}><${Icono} n="x" /></button>` : html`<button type="submit" class="fp-env" aria-label="Enviar" disabled=${!v.trim()}><${Icono} n="send" /></button>`}
+        ${puedeOir && html`<button type="button" class=${clases("fp-mic", oye && "oye cg-pulso")} aria-label=${oye ? "Dejar de escuchar" : "Hablarle a FRIDAY"} onClick=${() => (oye ? terminarDeOir() : conversar())}><${Mic} /></button>`}
+        ${oye ? html`<div class="fp-oido" aria-live="off"><span class="cg-eco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>${estado.parcial || "Te escucho…"}</b></div>` : html`<input ref=${inp} value=${v} onInput=${e => setV(e.currentTarget.value)} placeholder="Pídeme algo…" aria-label="Escríbele a FRIDAY" autocomplete="off" enterkeyhint="send" />`}
+        ${oye || g.libre ? html`<button type="button" class="fp-env" aria-label="Terminar" onClick=${pararTodo}><${Icono} n="x" /></button>` : html`<button type="submit" class="fp-env" ref=${env} aria-label="Enviar" disabled=${!v.trim()}><${Icono} n="send" /></button>`}
       </form></footer>`}
   </section>`;
 }

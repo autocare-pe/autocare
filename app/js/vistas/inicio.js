@@ -4,7 +4,8 @@ import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo, menuCrear, abrir, etapa, guardadas, ETAPAS } from "../app.js";
 import { api } from "../api.js";
-import { Boton, Icono, Fila, Insignia, Resumen, Bloque, Vacio, Progreso, Segmentos, Cifra, aviso, preguntar, celebrar } from "../ui.js";
+import { Boton, Icono, Fila, Insignia, Resumen, Bloque, Vacio, Progreso, Segmentos, Cifra, aviso, preguntar, celebrar, Rodante } from "../ui.js";
+import { trazar } from "../../../assets/movimiento.js";
 import { FilaCita } from "./agenda.js";
 import { progresoArranque } from "./arranque.js";
 import { enviarWa } from "../piezas.js";
@@ -120,6 +121,9 @@ function DiaCampo() {
       : actual.k === "camino" ? { t: "Llegué: empezar con " + primerNombre({ nombre: actual.c._cliente }), f: () => empezar(actual.c) }
       : { t: "Voy en camino donde " + primerNombre({ nombre: actual.c._cliente }) + " · " + (actual.c.hora || ""), f: () => camino(actual.c) })
     : !cierre ? { t: "Cerrar el día", f: () => document.getElementById("paso-cierre").scrollIntoView({ behavior: "smooth", block: "start" }) } : null;
+  // cuando el día avanza, una línea recorre la tarjeta del paso que sigue: así la encuentras sin leer todo
+  const cual = !kitListo ? "kit" : actual ? actual.c.id : cierre ? "" : "cierre", era = useRef(cual);
+  useEffect(() => { if (era.current === cual) return; era.current = cual; const c = cual && document.querySelector(".sec-paso.actual .sec-cuerpo"); if (c) trazar(c, { color: "var(--oro)", grosor: 3, ms: 1400, vuelta: true }); }, [cual]);
   if (!citas.length) return html`<${PendientesHoy} /><div class="panel al-dia"><b>Hoy no tienes servicios</b><p class="tenue">Revisa la agenda de mañana o ayuda a la oficina con lo que toca.</p><div class="btns" style="margin-top:10px"><${Boton} href="#/agenda" icono="calendar-days">Ver agenda<//></div></div>`;
   return html`<section class="dia-resumen panel"><${Anillo} v=${listos} max=${pasos} t="pasos" /><div style="flex:1;min-width:0"><b>${citas.length} ${citas.length === 1 ? "servicio" : "servicios"} hoy</b>
       <p class="tenue chico">${duracion(suma(citas, c => n0(c.minutos) || 60))} de trabajo · ${hechos} ${hechos === 1 ? "entregado" : "entregados"}</p></div></section>
@@ -129,7 +133,7 @@ function DiaCampo() {
     <ol class="secuencia">
       <li id="paso-kit" class=${clases("sec-paso", kitListo ? "hecho" : "actual")}><span class="sec-n">${kitListo ? "✓" : "1"}</span><div class="sec-cuerpo">
         <p class="sec-etq">Antes de salir</p><h3>Prepara el kit del día</h3>
-        ${!kitListo ? html`<div class="kit">${items.map(i => html`<label class=${clases("kit-it", kit[i.k] && "si", i.falta && "falta")}><input type="checkbox" checked=${!!kit[i.k]} onChange=${e => marcarKit(i.k, e.currentTarget.checked)} /><span><b>${i.n}</b><small>${i.d}</small></span></label>`)}</div>
+        ${!kitListo ? html`<p class="kit-bat"><${Bateria} v=${items.filter(i => kit[i.k]).length} max=${items.length} /><b>${items.filter(i => kit[i.k]).length} de ${items.length} listos</b></p><div class="kit">${items.map(i => html`<label class=${clases("kit-it", kit[i.k] && "si", i.falta && "falta")}><input type="checkbox" checked=${!!kit[i.k]} onChange=${e => marcarKit(i.k, e.currentTarget.checked)} /><span><b>${i.n}</b><small>${i.d}</small></span></label>`)}</div>
           <div class="btns"><${Boton} tipo="primario" icono="check" onClick=${e => { celebrar(e.currentTarget, .6); marcarKit("listo", true); }}>Listo, salgo<//>${insumos.some(i => i.falta) && html`<${Boton} icono="bell" onClick=${() => { N.avisarA(D.responsable("logistica") || N.idWhatsapp(), "📦 <b>Faltan insumos</b> para hoy: " + insumos.filter(i => i.falta).map(i => i.n).join(", "), "inventario"); aviso("Le avisé a la oficina."); }}>Avisar lo que falta<//>`}</div>`
           : html`<p class="tenue chico">Kit listo. <button class="enlace-btn" onClick=${() => { setKit({}); ponerLS("autocare.kit." + H, {}); }}>Revisar otra vez</button></p>`}</div></li>
       ${est.map((e, i) => html`<${PasoServicio} e=${e} n=${i + 2} actual=${kitListo && actual && actual.c.id === e.c.id} camino=${camino} empezar=${empezar} />`)}
@@ -139,7 +143,18 @@ function DiaCampo() {
           <div class="btns"><${Boton} icono="receipt" onClick=${() => abrir(() => import("./finanzas.js"), "FormGasto", {})}>Registrar gasto<//><${Boton} icono="package" onClick=${async () => { const t = await preguntar({ titulo: "¿Qué se acabó o está por acabarse?", etiqueta: "Producto o equipo", si: "Avisar" }); if (t) { D.guardar("porComprar", { item: t, cant: 1, estado: "pendiente", tipo: "insumo", prioridad: 1, notas: "Lo pidió " + ((D.yo() || {}).nombre || "campo") }); N.avisarA(D.responsable("logistica") || N.idWhatsapp(), "📦 <b>Por comprar</b>: " + t, "inventario/comprar"); aviso("Anotado en Por comprar."); } }}>Avisar qué reponer<//>
             <${Boton} tipo="primario" icono="check" onClick=${e => { celebrar(e.currentTarget, 1.3); setCierre(true); ponerLS("autocare.cierre." + H, true); aviso("¡Buen trabajo hoy!"); }}>Día cerrado<//></div>` : html`<p class="tenue chico">¡Buen trabajo! Mañana: ${N.citasDelDia(sumarDias(H, 1)).filter(N.citaActiva).length} servicios.</p>`}</div></li>
     </ol>
-    ${sig && html`<div class="siguiente-paso" key=${sig.t}><${Boton} tipo="primario" grande bloque icono="arrow-right" onClick=${sig.f}>${sig.t}<//></div>`}`;
+    ${sig && html`<${SiguientePaso} t=${sig.t} f=${sig.f} />`}`;
+}
+/** El botón que siempre dice qué sigue: cuando el día avanza, la frase rueda a la nueva y vuelve a llamar la atención */
+function SiguientePaso({ t, f }) {
+  const caja = useRef(), antes = useRef(t);
+  useEffect(() => { if (antes.current === t) return; antes.current = t; const b = caja.current && caja.current.querySelector(".btn"); if (b) { b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; } }, [t]);
+  return html`<div class="siguiente-paso" ref=${caja}><${Boton} tipo="primario" grande bloque icono="arrow-right" onClick=${f}><${Rodante} t=${t} izq /><//></div>`;
+}
+/** La batería del kit: se carga con cada cosa que marcas; la celda que sigue parpadea */
+function Bateria({ v, max }) {
+  const n = v >= max ? 4 : Math.min(3, Math.ceil(v / max * 4));
+  return html`<span class="cg-bateria" aria-hidden="true">${[0, 1, 2, 3].map(i => html`<i class=${i < n ? "si" : i === n ? "va" : ""}></i>`)}<svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h5.5L10 22l8.5-12H13z" /></svg></span>`;
 }
 const PASOS_SERV = ["ir", "recepcion", "proceso", "calidad", "listo"];
 const N_PASO = { ir: "Ir", recepcion: "Recepción", proceso: "Trabajo", calidad: "Calidad", listo: "Entrega" };

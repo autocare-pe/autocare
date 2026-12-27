@@ -10,7 +10,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="app/icons/icon-180.png?v=2">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/sitio.css?v=2">
+<link rel="stylesheet" href="assets/sitio.css?v=3">
+<link rel="stylesheet" href="assets/movimiento.css?v=16">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 <script>document.documentElement.className = "js"; if ((window.AUTOCARE || {}).TEMA === "oscuro") document.documentElement.setAttribute("data-tema", "oscuro");</script>
@@ -116,7 +117,8 @@
 </div></footer>
 
 <script type="module">
-import { api, CFG, h, soles, wa } from "./assets/web.js";
+import { api, CFG, h, soles, wa, trabaja, manos, VISTO } from "./assets/web.js";
+manos();
 const $ = s => document.querySelector(s);
 const hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
@@ -146,14 +148,13 @@ $("#lr-form").onsubmit = async e => {
   }
   const d = Object.fromEntries(new FormData(f));
   d.menor = f.menor.checked; d.conforme = f.conforme.checked; d.copia = f.copia.checked;
-  const b = $("#lr-enviar");
-  b.disabled = true; b.textContent = "Registrando…";
+  const vuelve = trabaja($("#lr-enviar"), "Registrando…");
   let r = null;
   try { r = await api("reclamo", d); }
   catch (x) {
     // Un dato por corregir lo dice el servidor. Si lo que falló fue la conexión o el sistema, el reclamo no se pierde: se manda por WhatsApp.
     if (x.delServidor && !["TEMPORAL", "OCUPADO"].includes(x.codigo) && !/No conozco la acción/.test(x.message)) {
-      err.textContent = x.message; err.classList.remove("oculto"); b.disabled = false; b.textContent = "Registrar mi reclamo"; return;
+      err.textContent = x.message; err.classList.remove("oculto"); vuelve(); return;
     }
   }
   try {
@@ -166,7 +167,7 @@ $("#lr-form").onsubmit = async e => {
     const hoja = [entro ? "HOJA DE RECLAMACIÓN N° " + num : "HOJA DE RECLAMACIÓN", "Código del libro: " + $("#lr-codigo").textContent, "Fecha: " + fLarga(hoy), "Proveedor: " + $("#lr-nombre").textContent + " · RUC " + $("#lr-ruc").textContent + ($("#lr-dom").textContent ? " · " + $("#lr-dom").textContent : ""), "",
       "Tipo: " + (d.tipo === "queja" ? "Queja" : "Reclamo"), "Consumidor: " + d.nombre + " · " + d.docTipo + " " + d.doc, "Domicilio: " + (d.direccion || "—"), "Contacto: " + d.tel + " · " + d.correo, d.menor ? "Representante: " + d.tutorNombre + " · " + d.tutorDoc : "",
       "Servicio: " + d.servicio + (d.fechaServicio ? " (" + fLarga(d.fechaServicio) + ")" : "") + (d.monto ? " · S/ " + d.monto : ""), "", "Detalle: " + d.detalle, "", "Pedido: " + d.pedido].filter((x, i, l) => x || l[i - 1]).join("\n");
-    L.innerHTML = `${entro ? `<h3>Quedó registrado.</h3>
+    L.innerHTML = `${entro ? `<h3>${VISTO}Quedó registrado.</h3>
       <p class="lr-num">Hoja de Reclamación N° <b>${h(num)}</b></p>
       <p style="margin:6px 0 0;color:var(--t2)">Libro ${h($("#lr-codigo").textContent)}</p>
       <p style="margin:12px 0 0;color:var(--t2)">Fecha de registro: ${h(fLarga(hoy))}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
@@ -188,7 +189,7 @@ $("#lr-form").onsubmit = async e => {
   } catch (x) {
     err.textContent = x.message || "No pudimos registrar tu reclamo. Escríbenos por WhatsApp y lo hacemos nosotros.";
     err.classList.remove("oculto");
-    b.disabled = false; b.textContent = "Registrar mi reclamo";
+    vuelve();
   }
 };
 </script>

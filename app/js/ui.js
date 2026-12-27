@@ -3,8 +3,11 @@ import { html, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallbac
 import { ICONOS } from "./iconos.js";
 import { AYUDA_CAMPOS, EJEMPLOS } from "./guias.js";
 import { clases, esMovil, num, soles, iniciales } from "./util.js";
+import { saltar, rodar } from "../../assets/movimiento.js";
 
 // ---------------------------------------------------------------- íconos y marca
+// la flecha de las filas trae su relevo: el segundo trazo espera afuera, a la izquierda (movimiento.css)
+ICONOS.relevo = '<path class="rel" d="m9 18 6-6-6-6M-15 18l6-6-6-6"/>';
 const ALIAS = { whatsapp: "message-circle", inicio: "house", agenda: "calendar-days", ordenes: "clipboard-list", clientes: "users", mas: "ellipsis" };
 export function Icono({ n, t, clase, titulo }) {
   const d = ICONOS[ALIAS[n] || n] || ICONOS["circle"];
@@ -20,23 +23,52 @@ export function LogoHorizontal() {
 }
 
 // ---------------------------------------------------------------- botones
-export function Boton({ tipo, icono, children, onClick, cargando, chico, grande, bloque, href, disabled, titulo, clase, enviar, nueva, ...resto }) {
-  const c = clases("btn", tipo, chico && "chico", grande && "grande", bloque && "bloque", !children && icono && "icono", clase);
-  const dentro = html`${cargando ? html`<span class="giro"></span>` : icono ? html`<${Icono} n=${icono} />` : null}${children}`;
+export const Visto = () => html`<svg class="mi-visto" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.2 4.2L19 7" /></svg>`;
+export function Boton({ tipo, icono, children, onClick, cargando, visto, chico, grande, bloque, href, disabled, titulo, clase, enviar, nueva, ...resto }) {
+  // sin ícono, el arco y el visto van encima de la palabra: el botón no cambia de ancho mientras trabaja
+  const c = clases("btn", tipo, chico && "chico", grande && "grande", bloque && "bloque", !children && icono && "icono", (cargando || visto) && !icono && children && "encima", cargando && "trabaja", clase);
+  const dentro = html`${cargando ? html`<span class="cg-arco" aria-hidden="true"></span>` : visto ? html`<${Visto} />` : icono ? html`<${Icono} n=${icono} />` : null}${children}`;
   if (href) return html`<a class=${c} href=${href} target=${nueva || /^https?:/.test(href) ? "_blank" : null} rel="noopener" title=${titulo} aria-label=${!children ? titulo : null} onClick=${onClick} ...${resto}>${dentro}</a>`;
-  return html`<button type=${enviar ? "submit" : "button"} class=${c} onClick=${onClick} disabled=${disabled || cargando} title=${titulo} aria-label=${!children ? titulo : null} ...${resto}>${dentro}</button>`;
+  return html`<button type=${enviar ? "submit" : "button"} class=${c} onClick=${onClick} disabled=${disabled || cargando} aria-busy=${cargando ? "true" : null} title=${titulo} aria-label=${!children ? titulo : null} ...${resto}>${dentro}</button>`;
 }
-// Un botón que muestra "cargando" mientras la acción termina, y el error si falla
+// Un botón que dice que está trabajando mientras la acción termina, el visto si de verdad se hizo, y el error si falla
 export function BotonAccion({ accion, children, ...resto }) {
-  const [c, setC] = useState(false);
+  const [c, setC] = useState(0), vivo = useRef(true);   // 0: en reposo · 1: trabajando · 2: listo
+  useEffect(() => () => { vivo.current = false; }, []);
   const clic = async e => {
-    if (c) return;
-    setC(true);
-    try { await accion(e); } catch (err) { aviso(err.message || String(err), { error: true }); }
-    finally { setC(false); }
+    if (c === 1) return;
+    setC(1); const t0 = performance.now(), preguntas = nDialogo; let bien = true;
+    try { await accion(e); } catch (err) { bien = false; aviso(err.message || String(err), { error: true }); }
+    if (!vivo.current) return;
+    // si en el camino hubo una pregunta, no se sabe si dijo que sí: no se pone el visto
+    if (bien && preguntas === nDialogo && performance.now() - t0 > 350) { setC(2); setTimeout(() => vivo.current && setC(x => (x === 2 ? 0 : x)), 1400); } else setC(0);
   };
-  return html`<${Boton} ...${resto} cargando=${c} onClick=${clic}>${children}<//>`;
+  return html`<${Boton} ...${resto} cargando=${c === 1} visto=${c === 2} onClick=${clic}>${children}<//>`;
 }
+/** Un texto que, al cambiar, rueda letra por letra: el botón del siguiente paso, el estado de FRIDAY */
+export function Rodante({ t, izq }) {
+  const el = useRef(), antes = useRef(t);
+  useLayoutEffect(() => { if (antes.current !== t) { rodar(el.current, antes.current, t, { izq }); antes.current = t; } }, [t]);
+  return html`<span class="mi-rodante" ref=${el}>${t}</span>`;
+}
+/** La marca de lo elegido salta de una opción a otra. sel: cuál está elegida; su color vive en ::before (movimiento.js) */
+export function useSalto(sel, valor, op) {
+  const caja = useRef(), previa = useRef(null);
+  useLayoutEffect(() => {
+    const c = caja.current, n = c && c.querySelector(sel), p = previa.current; if (!n) { previa.current = null; return; }
+    const b = c.getBoundingClientRect(), r = n.getBoundingClientRect(), a = { x: r.left - b.left + c.scrollLeft, y: r.top - b.top + c.scrollTop, width: r.width, height: r.height };
+    if (p && (Math.abs(p.x - a.x) > 1 || Math.abs(p.y - a.y) > 1)) saltar(n, { left: b.left + p.x - c.scrollLeft, top: b.top + p.y - c.scrollTop, width: p.width, height: p.height }, op);
+    previa.current = a;
+  }, [valor]);
+  return caja;
+}
+/** Lo que viene, con su forma, mientras llega. No aparece si tarda menos de 350 ms */
+export function Esqueleto({ filas = 3, titulo, texto = "Cargando…" }) {
+  return html`<div class="cg-sk cg-tarde esq" role="status" aria-label=${texto}>${titulo && html`<span class="h esq-t"></span>`}
+    <div class="grupo">${Array.from({ length: filas }, (_, i) => html`<div class="fila"><span class="h esq-i"></span><span class="cuerpo"><span class="h esq-l" style=${{ width: [62, 48, 71, 55, 66][i % 5] + "%" }}></span><span class="h esq-s" style=${{ width: [38, 56, 44, 61, 35][i % 5] + "%" }}></span></span></div>`)}</div></div>`;
+}
+/** Un texto que todavía no es la respuesta: «Preparando tu enlace…» */
+export const Esperando = ({ children }) => html`<span class="cg-texto">${children}</span>`;
 
 // ---------------------------------------------------------------- campos
 // Si el formulario no trae su propia ayuda, usamos la de guias.js según la etiqueta del campo
@@ -102,7 +134,8 @@ export function Interruptor({ etiqueta, ayuda, valor, cambiar, disabled }) {
   </label>`;
 }
 export function Segmentos({ valor, cambiar, opciones, bloque, etiqueta }) {
-  const s = html`<div class=${clases("segmentos", bloque && "bloque")} role="tablist">
+  const caja = useSalto(".activo", valor, { alto: 0 });
+  const s = html`<div class=${clases("segmentos", bloque && "bloque")} role="tablist" ref=${caja}>
     ${opciones.map(o => html`<button type="button" role="tab" aria-selected=${o.v === valor} class=${o.v === valor ? "activo" : ""} onClick=${() => cambiar(o.v)}>${o.n}</button>`)}
   </div>`;
   return etiqueta ? html`<${Campo} etiqueta=${etiqueta}>${s}<//>` : s;
@@ -169,7 +202,7 @@ export function Hoja({ titulo, sub, cerrar, children, pie, ancha, centro, media,
 const CAPAS = { avisos: [], dialogo: null, menu: null, visor: null, extra: null };
 const subsCapas = new Set();
 const repintarCapas = () => subsCapas.forEach(f => f({}));
-let nAviso = 0;
+let nAviso = 0, nDialogo = 0;
 export function aviso(texto, op = {}) {
   const id = ++nAviso;
   CAPAS.avisos = [...CAPAS.avisos.slice(-2), { id, texto, error: op.error, accion: op.accion, icono: op.icono }];
@@ -177,10 +210,10 @@ export function aviso(texto, op = {}) {
   setTimeout(() => { CAPAS.avisos = CAPAS.avisos.filter(a => a.id !== id); repintarCapas(); }, op.duracion || (op.accion ? 6500 : op.error ? 6000 : 3200));
 }
 export function confirmar({ titulo, texto, si = "Sí, continuar", no = "Cancelar", peligro }) {
-  return new Promise(ok => { CAPAS.dialogo = { titulo, texto, si, no, peligro, ok }; repintarCapas(); });
+  return new Promise(ok => { nDialogo++; CAPAS.dialogo = { titulo, texto, si, no, peligro, ok }; repintarCapas(); });
 }
 export function preguntar({ titulo, texto, etiqueta, valor = "", si = "Guardar", tipo = "text", ayuda, area }) {
-  return new Promise(ok => { CAPAS.dialogo = { titulo, texto, si, no: "Cancelar", ok, entrada: { etiqueta, valor, tipo, ayuda, area } }; repintarCapas(); });
+  return new Promise(ok => { nDialogo++; CAPAS.dialogo = { titulo, texto, si, no: "Cancelar", ok, entrada: { etiqueta, valor, tipo, ayuda, area } }; repintarCapas(); });
 }
 // opciones: [{n, icono, f, peligro, d}]
 export function menu(titulo, opciones) { CAPAS.menu = { titulo, opciones: opciones.filter(Boolean) }; repintarCapas(); }
@@ -233,13 +266,16 @@ export function Fila({ icono, colorIcono, avatar, titulo, sub, der, onClick, hre
   const dentro = html`
     ${avatar !== undefined ? html`<span class="avatar">${iniciales(avatar)}</span>` : icono ? html`<span class=${clases("ico", colorIcono)}><${Icono} n=${icono} /></span>` : null}
     <span class="cuerpo"><span class="t">${titulo}</span>${sub && html`<span class=${clases("s", multi && "multi")}>${sub}</span>`}${children}</span>
-    ${(der || flecha) && html`<span class="der">${der}${flecha && html`<${Icono} n="chevron-right" clase="flecha" />`}</span>`}`;
+    ${(der || flecha) && html`<span class="der">${der}${flecha && html`<${Icono} n="relevo" clase="flecha" />`}</span>`}`;
   if (href) return html`<a class=${clases("fila", clase)} href=${href}>${dentro}</a>`;
   if (onClick) return html`<button type="button" class=${clases("fila", clase)} onClick=${onClick}>${dentro}</button>`;
   return html`<div class=${clases("fila", clase)}>${dentro}</div>`;
 }
 export function Pestanas({ valor, cambiar, opciones }) {
-  return html`<nav class="pestanas" role="tablist">
+  const caja = useSalto(".activa", valor, { alto: 0 });
+  // en el celular, la pestaña elegida se trae a la vista (antes podía quedar escondida a la derecha)
+  useLayoutEffect(() => { const c = caja.current, n = c && c.querySelector(".activa"); if (n && c.scrollWidth > c.clientWidth) c.scrollLeft = n.offsetLeft - (c.clientWidth - n.offsetWidth) / 2; }, [valor]);
+  return html`<nav class="pestanas" role="tablist" ref=${caja}>
     ${opciones.filter(Boolean).map(o => html`<button type="button" role="tab" aria-selected=${o.v === valor} class=${clases("pestana", o.v === valor && "activa")} onClick=${() => cambiar(o.v)}>
       ${o.n}${o.cuenta ? html`<span class="cuenta">${o.cuenta}</span>` : null}</button>`)}
   </nav>`;
