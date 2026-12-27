@@ -601,7 +601,8 @@ button.kpi:hover { border-color: var(--linea-2); }
 .foto-agregar { --l: 18px; aspect-ratio: 1; border-radius: 12px; border: 0; background: var(--capa); margin: 0; color: var(--texto-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .foto-agregar.mi-esq::after { inset: 8px; color: var(--texto-3); } .foto-agregar:active::after { transform: scale(.8); }
 .foto-agregar:hover { color: var(--texto); } .foto-agregar:hover::after { color: var(--oro-texto); }
-.fotos-pct { margin-top: 12px; color: var(--texto-2); } .fotos-pct b { color: var(--texto); }
+.fotos-pie { display: block; color: var(--texto-2); } .fotos-pie b { color: var(--texto); }
+.fotos-pie .cg-pct { grid-template-columns: auto minmax(48px, 1fr) auto; font-size: 12.5px; line-height: 17px; } .fotos-pie .cg-pct i { grid-column: auto; height: 6px; }
 .foto-agregar input { display: none; }
 .visor { position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, .94); display: grid; place-items: center; padding: 20px; }
 .visor img { max-height: 90dvh; border-radius: 12px; }

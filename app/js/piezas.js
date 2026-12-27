@@ -1,5 +1,5 @@
 // AUTOCARE · piezas que usan tus datos: elegir cliente, vehículo y servicios, fotos y WhatsApp
-import { html, useState, useMemo, useRef } from "../vendor/preact-htm.js";
+import { html, useState, useEffect, useMemo, useRef } from "../vendor/preact-htm.js";
 import * as D from "./datos.js";
 import * as N from "./negocio.js";
 import { Icono, Boton, Entrada, Selector, Campo, Insignia, aviso, confirmar, verFoto, useFicha, b } from "./ui.js";
@@ -108,7 +108,11 @@ export function CampoFotos({ valor = [], cambiar, tipo = "orden", nombre = "", m
   D.useDatos();
   // cuánto falta de verdad: las que se están preparando más las que todavía no llegan a Drive, sobre las que se agregaron juntas
   const faltan = subiendo + valor.filter(r => D.fotoPendiente(r)).length; if (!faltan) lote.current = 0; else if (lote.current < faltan) lote.current = faltan;
-  const van = lote.current - faltan, sinRed = D.estado.sync === "sinred";
+  const van = lote.current - faltan, sinRed = D.estado.sync === "sinred", caja = useRef(null), alto = useRef(0);
+  // el avance va donde está el texto de ayuda y ocupa lo mismo: lo de abajo no se mueve mientras suben
+  useEffect(() => { if (!faltan && caja.current) { const a = caja.current.parentElement.querySelector(":scope > .ayuda"); alto.current = a ? a.offsetHeight : 0; } });
+  const pie = faltan > 0 && html`<span class="fotos-pie" style=${{ minHeight: alto.current + "px" }}>${sinRed ? (faltan === 1 ? "1 foto guardada en este equipo: sube sola" : faltan + " fotos guardadas en este equipo: suben solas") + " cuando vuelva la señal."
+    : html`<span class="cg-pct cg-tarde" role="progressbar" aria-label="Fotos subidas" aria-valuemin="0" aria-valuemax=${lote.current} aria-valuenow=${van} style=${{ "--p": van / lote.current }}><span>${lote.current === 1 ? "Subiendo la foto" : `Subidas ${van} de ${lote.current} fotos`}</span><i></i><b>${Math.round(van / lote.current * 100)} %</b></span>`}</span>`;
   const agregar = async e => {
     const archivos = Array.from(e.currentTarget.files || []).slice(0, Math.max(0, max - valor.length));
     e.currentTarget.value = "";
@@ -122,8 +126,8 @@ export function CampoFotos({ valor = [], cambiar, tipo = "orden", nombre = "", m
     setSubiendo(0);
     cambiar([...valor, ...nuevas]);
   };
-  return html`<${Campo} etiqueta=${etiqueta} ayuda=${ayuda}>
-    <div class="fotos">
+  return html`<${Campo} etiqueta=${etiqueta} ayuda=${pie || ayuda}>
+    <div class="fotos" ref=${caja}>
       ${valor.map((r, i) => html`<div class="foto" key=${r}>
         <button type="button" style="all:unset;display:block;width:100%;height:100%;cursor:zoom-in" onClick=${() => verFoto(D.srcFoto(r, 1600))}><img src=${D.srcFoto(r, 400)} alt=${"Foto " + (i + 1)} loading="lazy" /></button>
         ${!soloLeer && html`<button type="button" class="quitar" aria-label="Quitar foto" onClick=${() => cambiar(valor.filter(x => x !== r))}><${Icono} n="x" /></button>`}
@@ -131,9 +135,7 @@ export function CampoFotos({ valor = [], cambiar, tipo = "orden", nombre = "", m
       </div>`)}
       ${Array.from({ length: subiendo }, () => html`<div class="foto cg-sk" aria-hidden="true"><span class="h" style="height:100%;border-radius:0"></span></div>`)}
       ${!soloLeer && valor.length < max && html`<label class="foto-agregar mi-esq enfoca"><${Icono} n="camera" /><span>Agregar</span><input type="file" accept="image/*" multiple onChange=${agregar} /></label>`}
-    </div>
-    ${faltan > 0 && (sinRed ? html`<p class="nota" style="margin-top:10px">${faltan === 1 ? "1 foto guardada en este equipo: sube sola" : faltan + " fotos guardadas en este equipo: suben solas"} cuando vuelva la señal.</p>`
-      : html`<div class="cg-pct cg-tarde fotos-pct" role="progressbar" aria-label="Fotos subidas" aria-valuemin="0" aria-valuemax=${lote.current} aria-valuenow=${van} style=${{ "--p": van / lote.current }}><i></i><span>${lote.current === 1 ? "Subiendo la foto" : `Subidas ${van} de ${lote.current} fotos`}</span><b>${Math.round(van / lote.current * 100)} %</b></div>`)}<//>`;
+    </div><//>`;
 }
 
 // ---------------------------------------------------------------- WhatsApp
