@@ -15,16 +15,17 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/web.css?v=14">
+<link rel="stylesheet" href="assets/web.css?v=15">
 <link rel="stylesheet" href="assets/tarjeta.css?v=14">
 <link rel="modulepreload" href="assets/tarjeta.js?v=14">
+<script src="assets/casa.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
 <header class="cab"><div class="envoltura"><a class="logo" href="./" aria-label="AUTOCARE"><img src="assets/logo-chico-claro.svg" alt="AUTOCARE"></a><a class="btn oro chico" href="./?src=portal&amp;r=1#paquetes" style="margin-left:auto">Separar mi hora</a></div></header>
 <main class="envoltura" style="max-width:720px;padding:28px 0 80px" id="app"><div class="esqueleto" role="status" aria-label="Cargando tu información"><div class="sk sk-e"></div><div class="sk sk-t"></div><div class="sk sk-s"></div><div class="sk sk-img"></div><div class="sk sk-b"></div><div class="sk sk-b2"></div></div></main>
 <script type="module">
-import { api, h, soles, fechaLarga, wa, firma, CFG } from "./assets/web.js";
+import { api, h, soles, fechaLarga, wa, firma, precioHoy, enlace, CFG } from "./assets/web.js";
 import { tarjetaHtml, vivirTarjeta, salpicar } from "./assets/tarjeta.js?v=14";
 const $ = s => document.querySelector(s);
 // La tarjeta se recuerda en este celular: la próxima vez entra directo (y sirve como ícono en su pantalla de inicio)
@@ -70,6 +71,7 @@ const miTarjeta = (f, nombre, pie = "") => `<section class="mi-tj" id="sellos">$
 const faltan = f => f.disponibles ? `<b>¡Completaste tu tarjeta!</b> Pide tu regalo en tu próxima cita.${f.actuales ? ` Y ya llevas ${f.actuales} de la siguiente.` : ""}` : f.actuales ? `<b>Llevas ${f.actuales} de ${f.cada}.</b> ${f.cada - f.actuales === 1 ? "¡Te falta solo 1 sello!" : `Te faltan ${f.cada - f.actuales} para tu regalo.`}` : `Tu primer lavado trae ${Number(f.regalo) || 2} sellos de regalo.`;
 const comparador = (a, d) => `<div class="comparar"><img src="${h(a)}" alt="Antes" loading="lazy"><img class="despues" src="${h(d)}" alt="Después" loading="lazy"><span class="et" style="left:10px">Antes</span><span class="et" style="right:10px">Después</span><span class="barra-c"></span><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>`;
 function pintar(animar = true) {
+  D.negocio.google = enlace(D.negocio.google);
   const n = D.negocio, c = D.cliente, f = D.fidelidad, P = PUB || {};
   const caja = (titulo, cuerpo, id = "") => `<section class="caja tarjeta" ${id ? `id="${id}"` : ""}><h2>${titulo}</h2>${cuerpo}</section>`;
   const reservar = "./?src=portal&r=1#paquetes";
@@ -109,14 +111,13 @@ function pintar(animar = true) {
     out += caja("Tu auto", `${conFotos ? `<p class="nota" style="margin-bottom:10px">${h(conFotos.servicios)} · ${fechaLarga(conFotos.fecha)}. Desliza para comparar.</p>${comparador(conFotos.antes[0], conFotos.despues[0])}` : ""}
       <div style="margin-top:${conFotos ? 16 : 0}px">${D.historial.map(o => `<div class="par hist"><span>${fechaLarga(o.fecha)}<br><small>${h(o.servicios)}${o.vehiculo ? " · " + h(o.vehiculo) : ""}</small></span><b>${o.cobro === "normal" ? soles(o.total) : o.cobro === "premio" ? "🎁 Regalo" : o.cobro === "plan" ? "Plan" : ""}</b></div>`).join("")}</div>`, "mi-auto");
   }
-  // 5b) sus gustos. Danny Meyer (colecciona los puntos), Nir Eyal (inversión: mientras más nos cuenta, más vale
-  // quedarse) y Clayton Christensen (Jobs to Be Done: para qué nos «contrata» de verdad)
+  // 5b) sus gustos: para atenderlo mejor sin que tenga que repetirlo
   const g = c.gustos || {}, formGustos = formGustosHtml(g);
   out += g.fecha ? `<details class="caja tarjeta datos" id="gustos"><summary><h2 style="display:inline">Cómo te gusta tu auto ✓</h2></summary><div style="margin-top:6px">${formGustos}</div></details>`
     : caja("Cuéntanos cómo te gusta tu auto", `<p class="nota">30 segundos, y la próxima vez lo atendemos sin que tengas que repetirlo.</p>${formGustos}`, "gustos");
   // 6) para tu próxima visita: paquetes y adicionales
   const pq = (P.servicios || []).filter(x => x.paquete), ex = (P.servicios || []).filter(x => !x.paquete);
-  if (pq.length || ex.length) out += caja("Para tu próxima visita", `${pq.map(x => `<a class="paq-mini ${x.destacado ? "dest" : ""}" href="${reservar}"><span><b>${h(x.nombre)}</b>${x.destacado ? ` <i>Recomendado</i>` : ""}<small>${h(x.descripcion && x.incluye ? String(x.descripcion) : String(x.incluye || x.descripcion || "").split("\n").filter(y => y && !/\+$/.test(y)).slice(0, 2).join(" · "))}</small></span><b class="p">${soles(x.precio)}</b></a>`).join("")}
+  if (pq.length || ex.length) out += caja("Para tu próxima visita", `${pq.map(x => `<a class="paq-mini ${x.destacado ? "dest" : ""}" href="${reservar}"><span><b>${h(x.nombre)}</b>${x.destacado ? ` <i>Recomendado</i>` : ""}<small>${h(x.descripcion && x.incluye ? String(x.descripcion) : String(x.incluye || x.descripcion || "").split("\n").filter(y => y && !/\+$/.test(y)).slice(0, 2).join(" · "))}</small></span><b class="p">${soles(precioHoy(x, P.tarifas))}</b></a>`).join("")}
     ${ex.length ? `<p class="nota" style="margin:12px 0 6px">Súmale:</p><div class="chips">${ex.map(x => `<span class="chip" style="cursor:default">${h(x.nombre)} · ${soles(x.precio)}</span>`).join("")}</div>` : ""}
     ${!D.plan && (P.planes || []).length ? `<div class="aviso" style="margin-top:14px">💡 <b>${h(P.planes[0].nombre)}:</b> ${h(P.planes[0].incluye)} por ${soles(P.planes[0].precio)} al mes. <a href="${wa(n.tel, "Hola, quiero el " + P.planes[0].nombre)}" target="_blank" rel="noopener" style="color:var(--oro)">Quiero mi plan</a></div>` : ""}
     <a class="btn oro bloque" style="margin-top:14px" href="${reservar}">Separar mi próxima hora</a><p class="nota" style="margin-top:8px">Precios para auto o sedán.</p>`, "precios");
@@ -129,7 +130,7 @@ function pintar(animar = true) {
   out += `<details class="caja tarjeta datos"><summary><h2 style="display:inline">Tus datos</h2></summary><div class="campos" style="margin-top:14px"><label class="campo">Correo<input class="entrada" id="d-email" value="${h(c.email)}"></label><label class="campo">Cumpleaños (te damos un regalo)<input class="entrada" type="date" id="d-cumple" value="${h(c.cumple)}"></label>
     <label class="check todo"><input type="checkbox" id="d-acepta" ${c.acepta ? "checked" : ""}> Quiero recibir recordatorios y promociones por WhatsApp</label></div><button class="btn chico" style="margin-top:12px" id="d-guardar">Guardar mis datos</button></details>`;
   if (/iP(hone|ad)/.test(navigator.userAgent) && !navigator.standalone) out += `<p class="nota" style="text-align:center;margin-top:18px">Ten tu tarjeta siempre a mano: toca Compartir → «Agregar a pantalla de inicio».</p>`;
-  out += `<p class="nota" style="text-align:center;margin-top:14px">${n.tel ? `<a href="${wa(n.tel, "Hola, soy " + c.nombre + ".")}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> · ` : ""}<a href="./">Ver la web</a> · <a href="privacidad.html">Tu privacidad</a></p>`;
+  out += `<p class="nota" style="text-align:center;margin-top:14px">${n.tel ? `<a href="${wa(n.tel, "Hola, soy " + c.nombre + ".")}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> · ` : ""}<a href="./">Ver la web</a> · <a href="terminos.html">Términos del servicio</a> · <a href="privacidad.html">Tu privacidad</a> · <a href="reclamos.html">Libro de Reclamaciones</a></p>`;
   $("#app").innerHTML = out;
   conectar(); vivo(animar);
 }
@@ -137,7 +138,7 @@ const firmas = {};
 function firmaForm(id, texto, boton) {
   return `<div style="margin-top:14px"><label class="campo">Tu nombre completo<input class="entrada" id="nom-${id}" value="${h([(D || M).cliente.nombre, (D || M).cliente.apellido].filter(Boolean).join(" "))}"></label>
     <p class="nota" style="margin:10px 0 6px">${texto}. Firma con el dedo:</p><canvas class="firma" id="cv-${id}"></canvas>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn oro" data-firmar="${id}">${boton}</button><button class="btn chico" data-limpiar="${id}">Borrar firma</button></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn oro" data-firmar="${id}">${boton}</button><button class="btn chico" data-limpiar="${id}">Borrar firma</button></div></div>`;
 }
 function conectar() {
   document.querySelectorAll("canvas.firma").forEach(cv => (firmas[cv.id.slice(3)] = firma(cv)));
@@ -204,7 +205,7 @@ function entrada(error) {
         <div id="p-error" class="aviso rojo oculto" style="margin-top:10px"></div>
         <button class="btn oro bloque" style="margin-top:12px" type="submit">Recibir mi enlace por WhatsApp</button></form>
       <p class="nota" style="margin-top:12px">¿Tienes tu tarjeta o el sticker de tu auto? Escanea su QR o acércala a tu celular.</p>
-      <p class="nota" style="margin-top:12px"><a href="privacidad.html">Tu privacidad</a></p></section>
+      <p class="nota" style="margin-top:12px"><a href="privacidad.html">Tu privacidad</a> · <a href="reclamos.html">Libro de Reclamaciones</a></p></section>
     <section class="caja tarjeta aun-no"><h2>¿Todavía no eres cliente?</h2><p class="nota">Tu primer lavado trae 2 sellos de regalo. Lava la tarjeta con el dedo y mira qué ganas al completarla.</p>
       <div id="tj-nueva">${tarjetaHtml({ actuales: 2, cada: 8, premio: "un Express gratis o 40% de descuento en la Exposición AUTOCARE" })}</div>
       <a class="btn oro bloque" href="./?src=portal#paquetes">Separar mi primera hora</a></section>`;
@@ -280,7 +281,7 @@ function calificarHtml(o) {
       <button class="btn chico" style="margin-top:8px" data-comentar="${o.id}" data-est="${e}">Enviar comentario</button>`}
       ${g ? `<p class="nota" style="margin:14px 0 8px">Si tienes un minuto, contarlo en Google ayuda a otras personas de Arequipa a elegir. Bueno o malo, nos sirve.</p><a class="btn oro" href="${h(g)}" target="_blank" rel="noopener">Contarlo en Google</a>` : ""}`}</section>`;
 }
-// Ruleta de premios: el cierre que se recuerda (Kahneman, pico y final). Casi siempre gana algo; el premio es para su próxima visita.
+// Ruleta de premios: un giro por servicio, con sus probabilidades a la vista. El premio es para su próxima visita.
 const esNada = p => !!p && (p.tipo === "nada" || /vuelve a intentarlo/i.test(p.n || ""));
 function ruletaHtml(R, id, fecha) {
   return `<section class="caja tarjeta ruleta-caja" id="ruleta"><h2>Tienes un giro de premios 🎁</h2><p class="nota">${fecha ? "Por tu servicio del " + fechaLarga(fecha) + ". " : ""}Puedes ganar un descuento, un adicional o un lavado gratis para tu próxima visita.</p>
@@ -291,7 +292,6 @@ function ruletaHtml(R, id, fecha) {
       Premios: ${R.premios.map(p => `${h(p.n)} (${p.prob}%${p.max ? `, máximo ${p.max} al mes` : ""})`).join("; ")}. Si un premio con tope se agota en el mes, ese giro se reparte entre los demás.
       Se usa en tu siguiente visita, uno por visita, dentro de ${R.vence} días. Es personal y no se cambia por dinero ni se suma a otras promociones.</p></details></section>`;
 }
-// sus gustos. Danny Meyer (colecciona los puntos), Nir Eyal (inversión) y Christensen (Jobs to Be Done)
 function formGustosHtml(g) {
   const opc = (nombre, vals) => `<div class="chips" role="radiogroup">${vals.map(v => `<label class="chip-r"><input type="radio" name="${nombre}" value="${h(v)}" ${g[nombre.slice(2)] === v ? "checked" : ""}><span>${h(v)}</span></label>`).join("")}</div>`;
   return `<p class="campo-t">Lo que más te importa</p>${opc("g-importa", ["Que se vea impecable", "Cuidar la pintura del sol", "Interior limpio (niños o mascotas)", "Venderlo a mejor precio", "Ahorrar mi tiempo"])}
@@ -307,6 +307,7 @@ function carrusel(fotos, alt) {
 
 // ---------------------------------------------------------------- un momento, una pantalla (Fogg: un aviso, una acción)
 function pintarMomento(animar = true) {
+  M.negocio.google = enlace(M.negocio.google);
   const o = M.orden, n = M.negocio, c = M.cliente, nom = h(String(c.nombre || "").split(" ")[0]);
   const veh = h(String(o.vehiculo || "auto").replace(/\s*\(.*\)$/, "")) || "auto";
   let out = `<div id="alerta" class="aviso rojo oculto" style="margin-bottom:14px"></div>`;

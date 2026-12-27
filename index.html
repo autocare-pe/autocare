@@ -27,7 +27,8 @@
 <link rel="preload" href="assets/archivo-v.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="stylesheet" href="assets/diseno.css?v=14">
+<link rel="stylesheet" href="assets/diseno.css?v=15">
+<script src="assets/casa.js"></script>
 <script src="config.js"></script>
 <script>document.documentElement.className = "js";</script>
 <!-- Ficha para Google y para los asistentes de IA. La web la actualiza sola con los datos de la app; esto es lo que lee quien no ejecuta JavaScript. -->
@@ -49,7 +50,7 @@
      La barra de arriba es la de las historias de Instagram y TikTok, de donde llega la mayoría. Un solo botón. -->
 <section class="heroe" id="heroe">
   <div class="h-media" id="h-media">
-    <video class="h-video" id="h-video" muted playsinline loop preload="none" poster="assets/medios/portada-1080.webp" aria-label="Honda Pilot plateada recién lavada por AUTOCARE, estacionada frente a unos edificios" role="img" tabindex="-1"
+    <video class="h-video" id="h-video" muted playsinline loop preload="none" poster="assets/medios/portada-1080.webp" aria-label="Honda Pilot plateada recién lavada por AUTOCARE, estacionada frente a unos edificios" tabindex="-1"
       data-av1="assets/medios/heroe.av1.mp4" data-hevc="assets/medios/heroe.hevc.mp4" data-mp4="assets/medios/heroe.mp4" data-cortes="0,5.08,10.76"></video>
     <div class="h-historia" aria-hidden="true">
       <div class="h-barras"><i></i><i></i><i></i></div>
@@ -85,14 +86,13 @@
     <div class="elige oculto" id="elige"><span class="elige-t" id="elige-t">Tu vehículo</span><div class="chips" id="tamanos" role="group" aria-labelledby="elige-t"></div></div>
     <div class="filas" id="lista-paquetes"><p class="nota">Cargando precios…</p></div>
     <p class="nota-precios" id="nota-precios">Precios para suciedad normal. Con barro, pelos de mascota o manchas fuertes se suma «Suciedad fuerte»; te lo decimos antes de empezar.</p>
-    <!-- Como la carta de un detailing de local: cada fila es algo que se hace, y se ve cuánto más trae cada paquete por S/ 15 o S/ 59
-         más (efecto de «desempacar» el servicio: Van Boven y Epley, 2003). La llena el código con COMPARA, más abajo. -->
+    <!-- Cada fila es algo que se hace, para comparar los paquetes punto por punto. La llena el código con COMPARA, más abajo. -->
     <details class="planes compara oculto" id="compara">
       <summary><span><b>¿Qué incluye cada uno?</b><small>Compáralos punto por punto</small></span></summary>
       <div class="cmp-env"><table class="cmp" id="cmp-tabla"></table></div>
       <p class="cmp-nota">APC: limpiador multiuso para plásticos, vinil y alfombras.</p>
     </details>
-    <noscript><ul class="sin-js"><li>Express: S/ 39, 45 minutos (precio de lanzamiento: S/ 35 hasta el 31 de enero de 2027; después, S/ 35 el día de tu zona). Solo por fuera: lavado a mano, aros, vidrios y llantas con protector UV.</li><li>Completo: S/ 55, 2 horas. Por fuera y por dentro: todo el Express más el interior aspirado y limpio.</li><li>Impecable (el recomendado): S/ 70, 3 horas y media. Todo el Completo a detalle, con cera a mano, aros descontaminados y aroma.</li><li>Exposición AUTOCARE: S/ 129, 4 horas y media. Para exhibir: todo el Impecable con sellado cerámico de 3 meses, motor y bajos.</li></ul><p>Precios para auto o sedán con suciedad normal; con suciedad fuerte (barro, pelos de mascota o manchas) se suma un adicional. Escríbenos por WhatsApp al 918 091 293 para separar tu hora.</p></noscript>
+    <noscript><ul class="sin-js"><li>Express: S/ 39, 45 minutos (precio de lanzamiento: S/ 35 hasta el 31 de enero de 2027; después, S/ 35 el día de tu zona). Solo por fuera: lavado a mano, aros, vidrios y llantas con protector UV.</li><li>Completo: S/ 55, 2 horas. Por fuera y por dentro: todo el Express más el interior aspirado y limpio.</li><li>Impecable (el recomendado): S/ 70, 3 horas y media. Todo el Completo a detalle, con cera a mano, aros descontaminados y aroma.</li><li>Exposición AUTOCARE: S/ 129, 4 horas y media. Para exhibir: todo el Impecable con sellado cerámico de hasta 3 meses, motor y bajos.</li></ul><p>Precios para auto o sedán con suciedad normal; con suciedad fuerte (barro, pelos de mascota o manchas) se suma un adicional. Escríbenos por WhatsApp al 918 091 293 para separar tu hora.</p></noscript>
     <details class="planes oculto" id="planes-caja">
       <summary><span><b>¿Lo quieres siempre limpio?</b><small id="planes-desde"></small></span></summary>
       <div class="lista-planes" id="lista-planes"></div>
@@ -184,19 +184,21 @@
     <p class="cierre-t">¿Listo para verlo impecable?</p>
     <a class="btn prim grande" href="#paquetes" data-reserva>Quiero mi auto impecable</a>
     <a class="btn borde" id="wa-cierre" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener">Escribir por WhatsApp</a>
-    <button type="button" class="mini-tj" id="mini-tj" aria-label="Ver la tarjeta de regalo"><span class="mini-s" id="mini-s" aria-hidden="true"></span><span class="sellos" id="premio">Tu primer servicio ya trae 2 sellos de regalo en tu tarjeta.</span><b class="mini-ir" aria-hidden="true">Abrir la tarjeta</b></button>
+    <button type="button" class="mini-tj" id="mini-tj"><span class="mini-s" id="mini-s" aria-hidden="true"></span><span class="sellos" id="premio">Tu primer servicio ya trae 2 sellos de regalo en tu tarjeta.</span><b class="mini-ir">Abrir la tarjeta</b></button>
   </div>
 </div></section>
 </main>
 
 <footer class="pie-web"><div class="envoltura">
   <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
-  <span>Lavado y detailing a domicilio en Arequipa</span>
-  <span class="der"><span id="pie-redes"></span><a href="reclamos.html">Libro de Reclamaciones</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a></span>
+  <span id="pie-negocio">Lavado y detailing a domicilio en Arequipa</span>
+  <span class="der"><span id="pie-redes"></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a></span>
 </div></footer>
 
+<aside aria-label="Reservar o escribirnos">
 <a class="wa-flotante" id="wa-flotante" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"></a>
 <div class="barra-cta" id="barra"><a class="btn prim" id="barra-btn" href="#paquetes" data-reserva>Quiero mi auto impecable</a><a class="btn wa" id="wa-barra" href="https://wa.me/51918091293?text=Hola%2C%20quiero%20saber%20el%20precio%20para%20mi%20auto." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"></a></div>
+</aside>
 
 <!-- ============================================================ RESERVA EN 3 PASOS
      Se abre encima de la página, sin perder dónde estaba el cliente. Un paso por pantalla y un solo botón abajo.
@@ -247,7 +249,7 @@
       </form>
       <div class="r-resumen" id="r-resumen"></div>
       <div id="r-error" class="aviso rojo oculto" role="alert"></div>
-      <p class="nota">Usamos tus datos solo para coordinar tu servicio y para lo que marques arriba. <a href="privacidad.html" target="_blank" rel="noopener">Tu privacidad</a></p>
+      <p class="nota">Al confirmar aceptas los <a href="terminos.html" target="_blank" rel="noopener">Términos del servicio</a>. Usamos tus datos solo para coordinar tu servicio y para lo que marques arriba. <a href="privacidad.html" target="_blank" rel="noopener">Tu privacidad</a></p>
     </section>
     <section class="paso listo" data-paso="4" hidden id="r-listo"></section>
   </div>
@@ -273,7 +275,7 @@
 </dialog>
 
 <script type="module">
-import { api, CFG, WA_ICONO, h, soles, duracion, fechaLarga, diaSem, DIAS, DC, MESES, wa } from "./assets/web.js";
+import { api, CFG, WA_ICONO, h, soles, duracion, fechaLarga, diaSem, DIAS, DC, MESES, wa, enlace } from "./assets/web.js";
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const q = new URLSearchParams(location.search);
 const ref = q.get("ref") || "";
@@ -294,53 +296,38 @@ const REGLAS = {
 // Los minutos por fuera de cada servicio (van primero y tienen que caer en una franja de sol) y si usa la hidrolavadora
 // están en PAQUETES y ADICIONALES, más abajo.
 const MIN_TAM = { auto: 0, suv: 15, pickup: 20, van: 30 };   // minutos de más por tamaño (los mismos del servidor)
+// Los precios de todo salen de la app. Aquí solo está el precio especial del Express: hasta una fecha es para todos y, después, vale el
+// día en que se atiende cada zona. La regla la manda el servidor («tarifas»), que es quien pone el precio de la reserva; estos valores
+// son los mismos y se usan solo mientras llega esa respuesta.
 const PRECIOS = {
-  // Precios del 4 dic, v9 (decididos por el dueño): Express 39 (35 de lanzamiento), Completo 55, Impecable 70, Exposición AUTOCARE 129.
-  // Redondos en lo que más se compara; el más caro termina en 9 (dígito izquierdo: Thomas y Morwitz, 2005).
-  // Express (sedán): S/ 39. S/ 35 para todos hasta el 31 de enero de 2027 (lanzamiento); desde el 1 de febrero, solo en el día de la zona del cliente.
-  // Con 3 o más autos en el mismo condominio también es S/ 35, pero eso se coordina por WhatsApp.
-  express: { normal: 39, especial: 35, si: 39, lanzamientoHasta: "2027-01-31" },   // si: precio que aún tiene la app (mientras tanto manda el de la web)
+  express: { especial: 35, lanzamientoHasta: "2027-01-31" },
   zonas: { 2: ["Cayma", "Yanahuara"], 5: ["Cayma", "Yanahuara"], 3: ["Cerro Colorado"], 4: ["Sachaca", "Cercado"] },   // sábado y domingo no hay precio de zona
-  lanzamiento: [],                                  // paquetes con la etiqueta «Precio de lanzamiento» (desde la v9 ninguno: S/ 129 es el precio normal de la Exposición)
-  // El paquete del recuadro pintado: el Impecable, «Recomendado». El 5 dic el dueño decidió que es el recomendado y no el más vendido
-  // («Más vendido» necesita ventas que lo prueben: D. L. 1044). Por qué se recomienda: por S/ 15 más que el Completo trae cera a mano,
-  // aros descontaminados y aroma (S/ 60 si se suman aparte) y el detalle fino por dentro; y a ustedes les deja unos S/ 8 más por auto
-  // que el Completo. Su «ventaja» lo compara con armarlo por separado (Completo + aros + cera + aroma = S/ 115), que siempre sale más
-  // caro (efecto señuelo: Huber, Payne y Puto, 1982; efecto compromiso: Simonson, 1989).
+  // El paquete del recuadro pintado. «Recomendado» y no «Más vendido»: eso necesita ventas que lo prueben (D. L. 1044, art. 8).
+  // «ventaja»: cuánto se ahorra frente a pedir lo mismo por separado; se calcula con los precios de hoy.
   destacado: { nombre: /^impecable$/i, etiqueta: "Recomendado", ventaja: { base: /^completo$/i, extras: ["aros", "cera", "aroma"] } },
-  // Planes: mientras la app tenga el precio viejo («si»), la web muestra el nuevo. Cuando se cambie en la app, la regla deja de actuar sola.
-  // Quincenal: 2 Express (S/ 70 en el día de zona) → S/ 65. Club: 2 Completo (S/ 110) → S/ 99. Cerca de 10 % menos que pagar suelto.
-  planes: [{ nombre: /semanal/i, si: 135, ocultar: true }, { nombre: /quincenal/i, si: 70, precio: 65 }, { nombre: /club impecable/i, si: 125, precio: 99 }],
-  // Servicios sueltos con otro precio en la web (mientras la app tenga el viejo): el «¿También por dentro?» pasa de S/ 15 a S/ 18,
-  // y la limpieza de motor de S/ 30 a S/ 35 (lo que cobra Detagli en su local por su Motor Clean, 4 dic).
-  servicios: [{ nombre: /interior r[aá]pido/i, si: 15, precio: 18 }, { nombre: /motor/i, si: 30, precio: 35 }],
 };
 // ================================================================== LO QUE SE VENDE EN LA WEB
-// Nombre, contenido, duración y foto de cada paquete, como se ven en la web. Se reconocen por su código en la app (y si la
-// app no tiene esos códigos, por el nombre que tenían el 30 de nov). precio: mientras la app tenga el precio viejo («si»), la web
-// muestra el nuevo («web») y lo deja escrito en la nota de la reserva; cuando se cambie en la app, la regla deja de actuar sola.
-// Si la app tiene menos minutos que aquí, la web usa estos, revisa que el final también esté libre y deja la duración en la nota.
+// Nombre, contenido, duración y foto de cada paquete, como se ven en la web. Se reconocen por su código en la app (y si la app no
+// tiene esos códigos, por su nombre). El precio siempre es el de la app.
+// Si la app tiene menos minutos que aquí, la web usa estos y revisa que el final también esté libre.
 // fuera: minutos del lavado por fuera (van primero, en una franja de sol); extras: adicionales que se ofrecen con ese paquete.
 const PAQUETES = [
-  // Escalera (5 dic, v12): cada paquete dice primero «Todo el anterior» y luego lo que suma, para que se vea qué agrega cada uno.
-  // Express = solo por fuera (dicho sin rodeos); Completo = por fuera y por dentro; Impecable (recomendado) = el Completo a detalle con
-  // cera a mano, aros descontaminados y aroma; Exposición = el Impecable con sellado cerámico en vez de cera, más motor y bajos.
-  { id: "99f8dfaf74a5", app: /express/i, nombre: "Express", foto: "pq-express", minutos: 45, fuera: "todo",
+  // Cada paquete dice primero «Todo el anterior» y luego lo que suma, para que se vea qué agrega cada uno.
+  { id: "99f8dfaf74a5", app: /^express/i, nombre: "Express", foto: "pq-express", minutos: 45, fuera: "todo",
     lema: "Solo por fuera: lavado a mano, aros, vidrios y llantas con protector UV.",
     incluye: ["Solo por fuera: el interior no está incluido", "Lavado a mano con shampoo con cera carnauba", "Aros y llantas lavados con cepillo", "Vidrios por fuera", "Llantas y plásticos exteriores con protector UV", "Secado con microfibra"],
     extras: ["aros", "sellado", "motor", "cera", "aroma"] },
-  { id: "4459bc99e0a6", app: /impecable/i, nombre: "Completo", foto: "pq-completo", minutos: 120, fuera: 45, precio: { si: 70, web: 55 },
+  { id: "4459bc99e0a6", app: /^completo/i, nombre: "Completo", foto: "pq-completo", minutos: 120, fuera: 45,
     lema: "Por fuera y por dentro: todo el Express más el interior aspirado y limpio.",
     incluye: ["Todo el Express: lavado a mano por fuera, aros, vidrios y protector UV", "Aspirado de asientos, alfombras y maletera", "Tablero, consola y puertas limpios con APC (limpiador multiuso)", "Tablero y puertas con protector UV", "Vidrios por dentro"],
     extras: ["aros", "sellado", "motor", "cera", "aroma"] },
-  // Impecable: 30 min más que en la v11 por la cera a mano (va por fuera: 60 + 30). La cera y los aros ya vienen, así que no se ofrecen
-  // de adicional; el sellado tampoco (para eso está la Exposición, que lo pone en vez de la cera).
-  { id: "61beb3f1d0a3", app: /interior total/i, nombre: "Impecable", foto: "pq-impecable", minutos: 210, fuera: 90, precio: { si: 120, web: 70 },
+  // La cera y los aros ya vienen en el Impecable, así que no se ofrecen de adicional; el sellado va en la Exposición, en vez de la cera.
+  { id: "61beb3f1d0a3", app: /^impecable/i, nombre: "Impecable", foto: "pq-impecable", minutos: 210, fuera: 90,
     lema: "Todo el Completo a detalle, con cera a mano, aros descontaminados y aroma.",
     incluye: ["Todo el Completo: por fuera y por dentro", "Cera carnauba a mano en toda la pintura: brillo profundo", "Aros descontaminados: sale el polvo de freno pegado que el lavado no quita", "Detalle fino: rieles de asiento, pedales, jaladores y tapasol", "Cinturones, rejillas de aire, portavasos y marcos de puertas", "Alfombras y maletera lavadas con APC, no solo aspiradas", "Aromatizante de perfumería fina"],
     extras: ["motor"] },
-  { id: "478afcdc3f6c", app: /exposici/i, nombre: "Exposición AUTOCARE", foto: "pq-exposicion", minutos: 270, fuera: 90, precio: { si: 180, web: 129 },
-    lema: "Para exhibir: todo el Impecable con sellado cerámico de 3 meses, motor y bajos.",
+  { id: "478afcdc3f6c", app: /exposici/i, nombre: "Exposición AUTOCARE", foto: "pq-exposicion", minutos: 270, fuera: 90,
+    lema: "Para exhibir: todo el Impecable con sellado cerámico de hasta 3 meses, motor y bajos.",
     incluye: ["Todo el Impecable: detalle fino, alfombras lavadas, aros descontaminados y aroma", "Sellado cerámico en vez de la cera: brillo y protección hasta por 3 meses", "Motor desengrasado y acondicionado", "Pasos de rueda y bajos desengrasados (sin elevar el auto)"],
     extras: [] },
 ];
@@ -352,60 +339,56 @@ const COMPARA = {
     ["Aspirado de asientos, alfombras y maletera", "CIX"], ["APC en tablero, consola y puertas", "CIX"], ["Tablero y puertas con protector UV", "CIX"], ["Vidrios por dentro", "CIX"],
     ["Rieles, pedales, jaladores y tapasol", "IX"], ["Cinturones, rejillas, portavasos y marcos", "IX"], ["Alfombras y maletera lavadas con APC", "IX"],
     ["Aros descontaminados (polvo de freno pegado)", "IX"], ["Aromatizante de perfumería fina", "IX"],
-    ["Cera carnauba a mano", "I"], ["Sellado cerámico de 3 meses (en vez de la cera)", "X"],
+    ["Cera carnauba a mano", "I"], ["Sellado cerámico de hasta 3 meses (en vez de la cera)", "X"],
     ["Motor desengrasado y acondicionado", "X"], ["Pasos de rueda y bajos desengrasados", "X"],
   ],
 };
-// Adicionales de la ventana «¿Le sumamos algo?», en este orden. Si la app ya tiene el servicio, manda su precio y sus minutos;
-// si no lo tiene, la web lo cobra con este precio y lo deja escrito en la nota de la reserva (hasta que se agregue en la app).
+// Adicionales de la ventana «¿Le sumamos algo?», en este orden: su texto y su foto. El precio y los minutos son los de la app; si en la
+// app se pausa uno (por ejemplo, se acabó la cera), la web deja de ofrecerlo.
 const ADICIONALES = [
-  // Aros descontaminados (antes «Aros sin polvo de freno»): el descontaminante férrico Iron Blood (Detagli cobra S/ 35, 45 y 50 según el
-  // tamaño, 15 min). Todos los paquetes lavan aros y llantas; esto saca el polvo de freno pegado que el lavado no quita. Viene en el
-  // Impecable y la Exposición; con el Express y el Completo es adicional, y arma la comparación del recuadro.
-  { k: "aros", app: /\baros\b|f[eé]rric/i, nombre: "Aros descontaminados", txt: "Saca el polvo de freno pegado que el lavado no quita: el producto se pone morado al actuar.", precio: 35, minutos: 20, fuera: true, porTamano: true },
-  { k: "sellado", app: /sellad/i, nombre: "Sellado cerámico", txt: "Sellador con SiO2: protege la pintura hasta por 3 meses; el agua y el polvo resbalan.", precio: 40, minutos: 20, fuera: true, porTamano: true },
-  { k: "motor", app: /motor/i, nombre: "Limpieza de motor", txt: "Motor desengrasado y acondicionado: limpio y sin grasa.", precio: 35, minutos: 30, fuera: true },
-  // Cera carnauba: viene en el Impecable; con el Express y el Completo es adicional.
-  { k: "cera", app: /\bcera\b/i, nombre: "Cera carnauba", txt: "Brillo profundo, aplicada a mano.", precio: 15, minutos: 30, fuera: true, porTamano: true },
-  { k: "aroma", app: /aroma|perfum/i, nombre: "Aromatizante", txt: "Perfumería fina para la cabina, al terminar.", precio: 10, minutos: 5 },
-  // Desde la v10 no se ofrece el «Renovador de plásticos»: todos los paquetes ya acondicionan llantas y plásticos de afuera,
-  // y se veía repetido. Si la app lo tiene, la web ya no lo muestra.
+  { k: "aros", app: /\baros\b|f[eé]rric/i, nombre: "Aros descontaminados", txt: "Saca el polvo de freno pegado que el lavado no quita: el producto se pone morado al actuar.", fuera: true },
+  { k: "sellado", app: /sellad/i, nombre: "Sellado cerámico", txt: "Sellador con SiO2: protege la pintura hasta por 3 meses; el agua y el polvo resbalan.", fuera: true },
+  { k: "motor", app: /motor/i, nombre: "Limpieza de motor", txt: "Motor desengrasado y acondicionado: limpio y sin grasa.", fuera: true },
+  { k: "cera", app: /\bcera\b/i, nombre: "Cera carnauba", txt: "Brillo profundo, aplicada a mano.", fuera: true },
+  { k: "aroma", app: /aroma|perfum/i, nombre: "Aromatizante", txt: "Perfumería fina para la cabina, al terminar." },
 ];
-// Planes con otro nombre en la web: el Club era «2 Impecable», que ahora se llama Completo
-const PLANES_WEB = [{ nombre: /club impecable/i, web: "Club Completo", incluye: t => String(t || "").replace(/Impecable/g, "Completo") }];
 function vista(servs) {   // los servicios de la app, como se ven en la web
   const porId = servs.some(s => PAQUETES.some(p => p.id === s.id)), usados = new Set();
-  const l = servs.map(s => {
+  return servs.map(s => {
     const p = porId ? PAQUETES.find(x => x.id === s.id) : s.paquete ? PAQUETES.find(x => x.app.test(s.nombre || "")) : null;
     if (p) {
-      const nuevo = p.precio && Number(s.precio) === p.precio.si;   // la app aún tiene el precio viejo: la web muestra el nuevo
       const D = PRECIOS.destacado;
-      return Object.assign({}, s, { appNombre: s.nombre, nombre: p.nombre, lema: p.lema, incluye: p.incluye.join("\n"), descripcion: p.lema, destacado: D ? D.nombre.test(p.nombre) : !!s.destacado,
-        minutos: Math.max(Number(s.minutos) || 0, p.minutos), fuera: p.fuera, hidro: true, foto: s.foto || `assets/medios/${p.foto}-360.webp`, extras: p.extras, paquete: true },
-        nuevo ? { precio: p.precio.web, appPrecio: Number(s.precio) } : {});
+      return Object.assign({}, s, { nombre: p.nombre, lema: p.lema, incluye: p.incluye.join("\n"), descripcion: p.lema, destacado: D ? D.nombre.test(p.nombre) : !!s.destacado,
+        minutos: Math.max(Number(s.minutos) || 0, p.minutos), fuera: p.fuera, hidro: true, foto: s.foto || `assets/medios/${p.foto}-360.webp`, extras: p.extras, paquete: true });
     }
-    // servicio suelto con otro precio en la web mientras la app tenga el viejo (Interior rápido, motor): manda el de la web
-    const ps = (PRECIOS.servicios || []).find(r => r.nombre.test(s.nombre || "") && Number(s.precio) === r.si);
-    const pw = ps ? { precio: ps.precio, appPrecio: Number(s.precio) } : {};
     const a = !s.paquete && ADICIONALES.find(x => !usados.has(x.k) && x.app.test(s.nombre || ""));
-    if (a) { usados.add(a.k); return Object.assign({}, s, { appNombre: s.nombre, nombre: a.nombre, txt: a.txt, k: a.k, img: `assets/medios/ad-${a.k}.webp`, fuera: a.fuera ? "todo" : 0 }, pw); }
-    return Object.assign({}, s, { fuera: 0 }, pw);
+    if (a) { usados.add(a.k); return Object.assign({}, s, { nombre: a.nombre, txt: a.txt, k: a.k, img: `assets/medios/ad-${a.k}.webp`, fuera: a.fuera ? "todo" : 0 }); }
+    return Object.assign({}, s, { fuera: 0 });
   });
-  ADICIONALES.filter(a => !usados.has(a.k)).forEach(a => l.push({ id: "web-" + a.k, k: a.k, nombre: a.nombre, txt: a.txt, precio: a.precio, minutos: a.minutos,
-    porTamano: !!a.porTamano, paquete: false, soloWeb: true, img: `assets/medios/ad-${a.k}.webp`, fuera: a.fuera ? "todo" : 0 }));
-  return l;
 }
-const idsApp = ids => ids.filter(id => !String(id).startsWith("web-"));   // al servidor solo van los servicios que la app conoce
 const DISTRITOS = ["Cayma", "Yanahuara", "Cerro Colorado", "Sachaca", "Cercado"];   // si la app no manda zonas
 
-// Medición de anuncios (opcional): se enciende solo si pones META_PIXEL, TIKTOK_PIXEL o GA4 en config.js
-(function medicion() {
+// Medición de anuncios (opcional, hoy apagada): existe solo si pones META_PIXEL, TIKTOK_PIXEL o GA4 en config.js. Esas herramientas dejan
+// cookies y mandan datos a otra empresa, así que no se cargan hasta que la persona dice que sí, y «No» se ve y pesa igual que «Sí»
+// (Ley 29733: consentimiento previo; D. Leg. 1729: nada de botones que empujen). Si enciendes una, cuéntalo también en privacidad.html.
+const MIDE = "ac_mide";
+function medicion() {
   try {
     if (CFG.META_PIXEL) { (function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = true; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js"); window.fbq("init", String(CFG.META_PIXEL)); window.fbq("track", "PageView"); }
     if (CFG.TIKTOK_PIXEL) { (function (w, d, t) { w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || []; ttq.methods = ["page", "track", "identify", "instances", "debug", "on", "off", "once", "ready", "alias", "group", "enableCookie", "disableCookie"]; ttq.setAndDefer = function (o, m) { o[m] = function () { o.push([m].concat(Array.prototype.slice.call(arguments, 0))); }; }; for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]); ttq.load = function (id) { var u = "https://analytics.tiktok.com/i18n/pixel/events.js"; ttq._i = ttq._i || {}; ttq._i[id] = []; ttq._i[id]._u = u; ttq._t = ttq._t || {}; ttq._t[id] = +new Date(); ttq._o = ttq._o || {}; ttq._o[id] = {}; var s = d.createElement("script"); s.async = true; s.src = u + "?sdkid=" + id + "&lib=" + t; var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(s, a); }; ttq.load(String(CFG.TIKTOK_PIXEL)); ttq.page(); })(window, document, "ttq"); }
     if (CFG.GA4) { const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(CFG.GA4); document.head.appendChild(s); window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", CFG.GA4); }
   } catch (e) { }
-})();
+}
+if (CFG.META_PIXEL || CFG.TIKTOK_PIXEL || CFG.GA4) {
+  const dijo = guarda.leer(MIDE);
+  if (dijo === "si") medicion();
+  else if (dijo !== "no") {
+    const c = document.createElement("section"); c.className = "permiso"; c.setAttribute("aria-label", "Permiso para medir anuncios");
+    c.innerHTML = `<p>¿Nos dejas medir cómo te enteraste de nosotros? Usa cookies de ${[CFG.META_PIXEL && "Meta", CFG.TIKTOK_PIXEL && "TikTok", CFG.GA4 && "Google"].filter(Boolean).join(" y ")}. Tu reserva funciona igual. <a href="privacidad.html#web">Más detalles</a></p><div><button type="button" class="btn borde chico" data-mide="no">No</button><button type="button" class="btn borde chico" data-mide="si">Sí, está bien</button></div>`;
+    c.addEventListener("click", e => { const b = e.target.closest("[data-mide]"); if (!b) return; guarda.poner(MIDE, b.dataset.mide); c.remove(); if (b.dataset.mide === "si") medicion(); });
+    document.body.append(c);
+  }
+}
 const NOMBRES = { paquete: ["ViewContent", "ViewContent", "select_item"], reserva: ["Schedule", "SubmitForm", "generate_lead"], whatsapp: ["Contact", "Contact", "contact"], abrir: ["InitiateCheckout", "ClickButton", "begin_checkout"] };
 function evento(n, d = {}) { const x = NOMBRES[n]; if (!x) return; try { window.fbq && window.fbq("track", x[0], d); window.ttq && window.ttq.track(x[1], d); window.gtag && window.gtag("event", x[2], d); } catch (e) { } }
 
@@ -439,7 +422,7 @@ function pedirDispo(servicios, tamano, dias) {
   return p;
 }
 let tAdelanta = 0;
-function adelantar() { clearTimeout(tAdelanta); tAdelanta = setTimeout(() => { const ids = idsApp(elegidos); if (ids.length && hoja.open && paso === 1) pedirDispo(ids, tam, REGLAS.dias).catch(() => { }); }, 380); }
+function adelantar() { clearTimeout(tAdelanta); tAdelanta = setTimeout(() => { const ids = elegidos.slice(); if (ids.length && hoja.open && paso === 1) pedirDispo(ids, tam, REGLAS.dias).catch(() => { }); }, 380); }
 const esExpress = s => !!s && !!s.paquete && /express/i.test(s.nombre || "");
 const sExpress = () => P && P.servicios.find(esExpress);
 const sIR = () => P && P.servicios.find(s => !s.paquete && /interior r[aá]pido/i.test(s.nombre || ""));
@@ -450,7 +433,8 @@ function textoZonas() {   // «martes y viernes Cayma y Yanahuara; miércoles Ce
   return [...g].map(([z, ds]) => ds.join(" y ") + " " + z).join("; ");
 }
 function tarifaExpress(s, f, dist) {   // precio del Express (sedán) para un día y un distrito, y por qué
-  const E = PRECIOS.express, ap = Number(s.precio), normal = ap === E.si || !(ap > E.especial) ? E.normal : ap;
+  const E = PRECIOS.express, normal = Number(s.precio);
+  if (!(normal > E.especial)) return { p: normal, por: "general", normal };
   if ((f || hoyISO()) <= E.lanzamientoHasta) return { p: E.especial, por: "lanzamiento", normal };
   if (!f) return { p: normal, por: "general", normal };
   const dw = diaSem(f), mias = zonasDe(dist);
@@ -463,6 +447,7 @@ const precioDe = (s, f, dist) => porTam(s, precioBase(s, f, dist));
 const precio = s => precioDe(s, "", "");   // el de hoy, para las filas
 function notaExpress(s) {   // la línea bajo el precio del Express
   const E = PRECIOS.express, t = tarifaExpress(s, "", ""), esp = soles(porTam(s, E.especial)), n = soles(porTam(s, t.normal));
+  if (esp === n) return "";
   return t.por === "lanzamiento" ? `Precio de lanzamiento hasta el ${diaMes(E.lanzamientoHasta)}. Después, ${n} (${esp} en el día de tu zona).`
     : `${esp} en el día de tu zona o con 3 o más autos en tu condominio (por WhatsApp).`;
 }
@@ -479,15 +464,7 @@ function lineaPrecio(l) {   // en el resumen: una línea que explica el precio d
     default: return `Express a ${p}. Cuesta ${esp} si eliges el día de tu zona.`;
   }
 }
-function notaPrecio(l, total) {   // queda escrita en la reserva, para cobrar lo mismo que vio el cliente
-  const e = l.find(esExpress); if (!e) return "";
-  const t = tarifaExpress(e, fecha, distrito());
-  return `Precio de la web: Express ${soles(porTam(e, t.p))} (${{ lanzamiento: "precio de lanzamiento", zona: "día de su zona" }[t.por] || "precio normal"}). Total ${soles(total)}.`;
-}
-function planesWeb() {
-  return (P.planes || []).map(p => { const r = PRECIOS.planes.find(x => x.nombre.test(p.nombre || "") && Number(p.precio) === x.si); return !r ? p : r.ocultar ? null : Object.assign({}, p, { precio: r.precio }); }).filter(Boolean)
-    .map(p => { const w = PLANES_WEB.find(x => x.nombre.test(p.nombre || "")); return w ? Object.assign({}, p, { nombre: w.web, incluye: w.incluye(p.incluye) }) : p; });
-}
+const planesWeb = () => P.planes || [];
 function publicar() {   // para assets/diseno.js: el «Desde S/ …» de la portada y la galería de la app
   const pq = paquetes().filter(s => Number(s.precio) > 0);
   window.ACWEB = { desde: pq.length ? Math.min(...pq.map(s => esExpress(s) ? Math.min(PRECIOS.express.especial, precioBase(s, "", "")) : Number(s.precio))) : 0,
@@ -499,7 +476,7 @@ const paquetes = () => { let l = P.servicios.filter(s => s.paquete); if (!l.leng
 const paqElegido = () => paquetes().find(p => elegidos.includes(p.id));
 const extrasDe = p => !p ? [] : (p.extras || []).map(k => P.servicios.find(s => s.k === k)).filter(Boolean);   // los de la ventana, para ese paquete
 const base = () => paquetes().find(s => s.destacado) || paquetes()[0];
-// De menor a mayor precio: el más barato arriba engancha con el «Desde S/ 35» de la portada (lo que se prometió es lo primero que se ve)
+// De menor a mayor precio: arriba, el del «Desde S/ 35» de la portada
 const ordenados = () => paquetes().slice().sort((a, b) => precio(a) - precio(b));
 const fotoDe = s => s.foto || "";
 const incluyeDe = s => String(s.incluye || s.descripcion || "").split(/\n|·|;/).map(x => x.trim()).filter(Boolean);
@@ -509,7 +486,7 @@ function chipsTam() {
   return (P.tamanos || []).map(t => `<button type="button" class="chip ${t.id === tam ? "si" : ""}" data-t="${h(t.id)}" aria-pressed="${t.id === tam}">${h(t.n.replace(/ o .*$/, "").replace(/^Camioneta.*/, "Camioneta"))}</button>`).join("");
 }
 const etiquetaDestacado = () => (PRECIOS.destacado && PRECIOS.destacado.etiqueta) || "Recomendado";
-function ventajaDestacado(s) {   // «Ahorras S/ 45: el Completo con aros descontaminados, cera y aroma te saldría S/ 115.» (el ancla a la vista; lo demás ya lo dice la fila)
+function ventajaDestacado(s) {   // «Ahorras S/ 45: el Completo con aros descontaminados, cera y aroma te saldría S/ 115.»
   const V = PRECIOS.destacado && PRECIOS.destacado.ventaja; if (!V || !s.destacado) return "";
   const b = paquetes().find(x => V.base.test(x.nombre || "")), ex = V.extras.map(k => P.servicios.find(x => x.k === k)).filter(Boolean);
   if (!b || ex.length !== V.extras.length) return "";
@@ -523,7 +500,6 @@ function ventajaDestacado(s) {   // «Ahorras S/ 45: el Completo con aros descon
 function etiquetaPaq(s) {
   if (s.destacado) return `<span class="tag rec">${h(etiquetaDestacado())}</span>`;
   if (esExpress(s) && tarifaExpress(s, "", "").por === "lanzamiento") return `<span class="tag">Lanzamiento</span>`;
-  if (PRECIOS.lanzamiento.some(re => re.test(s.nombre || ""))) return `<span class="tag">Lanzamiento</span>`;
   return "";
 }
 function pintarNota() {   // si la app tiene el adicional «Suciedad fuerte», la nota dice desde cuánto (no se reserva en la web: se ve en el auto)
@@ -568,7 +544,7 @@ function pintarPaso1() {
   // el «¿También por dentro?» va pegado al Express elegido: donde se mira, no debajo de la lista
   $("#r-paquetes").innerHTML = `<div class="opciones" role="group" aria-label="Servicio">${pq.map(s => {
     const si = elegidos.includes(s.id), inc = incluyeDe(s);
-    const nota = s === exp ? notaExpress(s) : PRECIOS.lanzamiento.some(re => re.test(s.nombre || "")) ? "Precio de lanzamiento." : "";
+    const nota = s === exp ? notaExpress(s) : "";
     return `<button type="button" class="opcion ${si ? "si" : ""} ${s.destacado ? "destacada" : ""}" data-s="${h(s.id)}" aria-pressed="${si}">
       <span class="o-cab"><span class="o-nom"><b>${h(s.nombre)}</b>${s.destacado ? `<span class="tag rec">${h(etiquetaDestacado())}</span>` : ""}</span><span class="o-pre"><b class="precio" data-precio="${h(s.id)}">${soles(precio(s))}</b><small>${duracion(s.minutos)}</small></span><span class="radio" aria-hidden="true">${CHECK}</span></span>
       ${si && inc.length ? `<span class="o-inc">${inc.slice(0, 8).map(x => `<span>${h(x)}</span>`).join("")}</span>` : ""}${si && nota ? `<span class="o-nota">${h(nota)}</span>` : ""}</button>${si && s === exp && ir ? botonDentro(ir, exp) : ""}`;
@@ -678,7 +654,7 @@ async function cargarDias() {
   if (!elegidos.length) { dispo = null; $("#r-dias").innerHTML = ""; $("#r-horas-nota").textContent = "Elige primero tu servicio."; return; }
   const n = ++pedido; $("#r-horas-nota").textContent = "Buscando horas libres…"; $("#r-dias").innerHTML = `<p class="cargando" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>`;
   try {
-    const r = await pedirDispo(idsApp(elegidos), tam, REGLAS.dias);
+    const r = await pedirDispo(elegidos, tam, REGLAS.dias);
     if (n !== pedido) return;
     dispo = r.dias; durSrv = Number(r.minutos) || 0; fecha = antes.fecha; hora = antes.hora;
     pintarDias();
@@ -693,11 +669,11 @@ function pintarDias() {
   const vs = dispo.map(d => ({ d, v: horasValidas(d, c) })), libres = vs.filter(x => x.v.horas.length);
   $("#r-dias").innerHTML = vs.map(({ d, v }) => {
     const dw = diaSem(d.fecha), si = v.horas.length > 0, z = despues && si && d.fecha > L && mias.includes(dw), hoy = d.fecha === hoyISO();
-    return `<button type="button" class="dia${si ? "" : " lleno"}${z ? " zona" : ""}" data-f="${d.fecha}"${si ? "" : " disabled"} aria-label="${h(fechaLarga(d.fecha))}${v.motivo === "descanso" ? ", descansamos" : !si ? ", sin horas libres" : z ? ", día de tu zona" : ""}"><small>${hoy ? "hoy" : DC[dw]}</small><b>${Number(d.fecha.slice(8))}</b></button>`;
+    return `<button type="button" class="dia${si ? "" : " lleno"}${z ? " zona" : ""}" data-f="${d.fecha}"${si ? "" : " disabled"} aria-pressed="false"><small>${hoy ? "hoy" : DC[dw]}</small> <b>${Number(d.fecha.slice(8))}</b><span class="vh"> de ${MESES[Number(d.fecha.slice(5, 7)) - 1]}${v.motivo === "descanso" ? ", descansamos" : !si ? ", sin horas libres" : z ? ", día de tu zona" : ""}</span></button>`;
   }).join("");
   $("#r-horas-nota").textContent = libres.length ? "" : "No hay horas libres estos días.";
   if (!libres.some(x => x.d.fecha === fecha)) { fecha = libres.length ? libres[0].d.fecha : ""; hora = ""; verMas = false; }
-  $$(".dia").forEach(b => b.classList.toggle("si", b.dataset.f === fecha));
+  $$(".dia").forEach(b => { b.classList.toggle("si", b.dataset.f === fecha); b.setAttribute("aria-pressed", String(b.dataset.f === fecha)); });
   const sel = $(".dia.si"); if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   pintarHoras(); pintarResumen();
 }
@@ -708,7 +684,7 @@ function pintarHoras() {
   if (hora && !v.horas.includes(aMin(hora))) hora = "";
   if (!v.horas.length) { caja.innerHTML = `<p class="nota">Este día ya no hay horas libres.</p>${ninguna()}`; return; }
   const rec = v.horas.length <= REGLAS.recomendadas ? v.horas : recomendadas(v), resto = v.horas.filter(s => !rec.includes(s));
-  if (!hora) hora = aHora(rec[0]);   // la opción que viene marcada es la que más se acepta (Johnson y Goldstein, 2003): la más pronta
+  if (!hora) hora = aHora(rec[0]);   // viene marcada la más pronta
   if (hora && resto.includes(aMin(hora))) verMas = true;
   const btn = s => `<button type="button" class="hora${aHora(s) === hora ? " si" : ""}" data-h="${aHora(s)}" aria-pressed="${aHora(s) === hora}">${aHora(s)}</button>`, n = v.horas.length;
   // «Quedan X» solo si la cuenta es segura y son 3 o menos: nada de urgencia falsa
@@ -720,7 +696,7 @@ function pintarHoras() {
 function elegirDia(f) {
   if (f !== fecha) { hora = ""; verMas = false; }
   fecha = f;
-  $$(".dia").forEach(b => b.classList.toggle("si", b.dataset.f === f));
+  $$(".dia").forEach(b => { b.classList.toggle("si", b.dataset.f === f); b.setAttribute("aria-pressed", String(b.dataset.f === f)); });
   pintarHoras(); pintarResumen();
 }
 function elegirHora(v) { hora = v; $$(".hora").forEach(x => { x.classList.toggle("si", x.dataset.h === v); x.setAttribute("aria-pressed", String(x.dataset.h === v)); }); pintarResumen(); }
@@ -797,26 +773,16 @@ async function enviar() {
   const f = $("#r-form"), d = Object.fromEntries(new FormData(f)), sig = $("#r-sig");
   $("#r-error").classList.add("oculto");
   if (!validar()) return;
-  // lo que el equipo tiene que saber y no tiene campo propio: va en la nota de la cita, marcado con [Web]
-  const l = P.servicios.filter(s => elegidos.includes(s.id)), total = totalWeb, c0 = ctxActual(), aviso = [];
-  if (c0.techada && c0.ext > 0) aviso.push("Auto en cochera techada: se puede lavar a cualquier hora.");
-  const np = notaPrecio(l, total); if (np) aviso.push(np);
-  const web = l.filter(s => s.soloWeb), ren = l.filter(s => s.paquete && s.appNombre && s.appNombre !== s.nombre), otro = l.filter(s => s.appPrecio != null);
-  if (otro.length) aviso.push(`Precio de la web: ${otro.map(s => `${s.nombre} ${soles(precioDe(s, fecha, distrito()))} (en la app: ${soles(porTam(s, s.appPrecio))})`).join("; ")}.`);
-  if (web.length) aviso.push(`Adicionales que la app aún no tiene: ${web.map(s => `${s.nombre} ${soles(precioDe(s, fecha, distrito()))}`).join("; ")}.`);
-  if ((otro.length || web.length) && !np) aviso.push(`Total que vio el cliente: ${soles(total)}.`);   // la nota del Express ya trae el total
-  if (ren.length) aviso.push(`En la web se llama ${ren.map(s => `${s.nombre} (en la app: ${s.appNombre})`).join(", ")}.`);
-  if (c0.srv && c0.D > c0.srv) aviso.push(`Duración en la web: ${duracion(c0.D)}.`);
-  if (f.fotos && f.fotos.checked) aviso.push("Autoriza mostrar el antes y después de su auto en redes, sin placa ni personas (marcó la casilla).");
-  if (porUbi) aviso.push("Mandará su ubicación por WhatsApp. Si no llega, pídesela.");
+  // Se manda qué eligió y qué marcó. El precio, el total y las notas para el equipo los escribe el servidor: lo que llega de un
+  // navegador se puede cambiar. «visto» es el total que se mostró; si no coincide con el del servidor, el equipo recibe un aviso.
+  const l = P.servicios.filter(s => elegidos.includes(s.id)), c0 = ctxActual();
   d.tel = d.tel.replace(/\D/g, "").slice(-9);
-  delete d.fotos;   // al servidor no va: queda en la nota
-  const refe = String(d.referencia || "").trim();
-  d.nota = [refe && "Referencia: " + refe, ...aviso.map(x => "[Web] " + x)].filter(Boolean).join("\n");
+  const refe = String(d.referencia || "").trim(); d.nota = refe && "Referencia: " + refe;
   sig.disabled = true; sig.textContent = "Separando tu hora…";
   try {
-    const r = await api("reservar", Object.assign(d, { acepta: !!f.acepta.checked, servicios: idsApp(elegidos), tamano: tam, fecha, hora, fuente, ref }));
-    const c = Object.assign({}, r.cita, { total, servicios: l.map(s => s.nombre).join(" + ") });   // el total y los nombres que vio el cliente
+    const r = await api("reservar", Object.assign(d, { acepta: !!f.acepta.checked, fotos: !!f.fotos.checked, techada: !!(c0.techada && c0.ext > 0), ubicacion: porUbi, visto: totalWeb, servicios: elegidos, tamano: tam, fecha, hora, fuente, ref }));
+    if (!r.cita) throw new Error("No pudimos separar tu hora. Escríbenos por WhatsApp y la vemos ahí mismo.");
+    const total = Number(r.cita.total) || totalWeb, c = Object.assign({}, r.cita, { total, servicios: l.map(s => s.nombre).join(" + ") });   // el total es el que quedó anotado
     const auto = ((P.tamanos || []).find(x => x.id === tam) || {}).n || "", lugar = [porUbi ? "" : String(d.direccion || "").trim(), distrito()].filter(Boolean).join(", ");
     // lleva todo lo que el equipo necesita para confirmar, aunque nadie tenga la app abierta
     const avisoWa = `Hola, soy ${String(d.nombre || "").trim()}. Acabo de reservar en la web:\n${c.servicios}${auto ? " (" + auto + ")" : ""}\n${fechaLarga(c.fecha)}, ${c.hora}\n${lugar}\nTotal: ${soles(total)}${porUbi ? "\nTe mando mi ubicación aquí:" : ""}`, conAde = REGLAS.adelanto && c.adelanto;
@@ -826,11 +792,11 @@ async function enviar() {
     const F = (P && P.fidelidad) || {}, conTj = F.activo !== false && F.premio && !yaCliente();
     listo = true; elegidos = [];
     $("#r-listo").innerHTML = `<div class="ok-ani" aria-hidden="true">${CHECK}</div><h2 tabindex="-1">¡Listo! Tu hora quedó separada.</h2>
-      <p class="listo-txt">${h(fechaLarga(c.fecha))} a las ${h(c.hora)}<br>${h(c.servicios)} · ${soles(c.total)}</p><p class="nota">${tel() ? `Último paso: mándanos este aviso${porUbi ? " y tu ubicación" : ""} por WhatsApp y te confirmamos.` : "Te confirmamos por WhatsApp."} ${conAde ? "El resto lo pagas al terminar." : "Pagas al terminar."}</p>
+      <p class="listo-txt">${h(fechaLarga(c.fecha))} a las ${h(c.hora)}<br>${h(c.servicios)} · ${soles(c.total)}</p><p class="nota">${tel() ? `Último paso: mándanos este aviso${porUbi ? " y tu ubicación" : ""} por WhatsApp y te confirmamos.` : "Te confirmamos por WhatsApp."} ${total !== totalWeb ? `El total que quedó anotado es ${soles(total)}. ` : ""}${conAde ? "El resto lo pagas al terminar." : "Pagas al terminar."}</p>
       ${conAde ? `<div class="aviso">Para asegurarla, envía el adelanto de <b>${soles(c.adelanto)}</b> por Yape${c.yape && c.yape.numero ? ` al <b>${h(c.yape.numero)}</b>${c.yape.titular ? " (" + h(c.yape.titular) + ")" : ""}` : ""} y manda la captura por WhatsApp.</div>` : ""}
       ${tel() ? `<a class="btn prim bloque avisar" id="r-avisar" target="_blank" rel="noopener" href="${h(wa(tel(), avisoWa))}">${porUbi ? "Avisar y mandar mi ubicación" : "Avisar por WhatsApp"}</a>` : ""}
       ${conTj ? `<div class="listo-tj" id="listo-tj"></div><p class="nota">¿Es tu primer lavado? Tu tarjeta arranca con ${Number(F.regalo) || 2} sellos de regalo.</p>` : ""}
-      <div class="acc">${r.portal ? `<a class="btn borde bloque" href="${h(r.portal)}">Ver mi reserva y mis sellos</a>` : ""}<a class="btn borde bloque" target="_blank" rel="noopener" href="${h(calendario(c))}">Agregar a mi calendario</a></div>
+      <div class="acc">${enlace(r.portal) ? `<a class="btn borde bloque" href="${h(enlace(r.portal))}">Ver mi reserva y mis sellos</a>` : ""}<a class="btn borde bloque" target="_blank" rel="noopener" href="${h(calendario(c))}">Agregar a mi calendario</a></div>
       <p class="nota guardado">Guardamos tus datos solo en ${equipo()}, para que la próxima reserva sea más rápida. <button type="button" class="enlace" id="r-olvida">Borrarlos</button></p>`;
     $("#r-olvida").onclick = e => { mis = null; try { localStorage.removeItem(DATOS); } catch (x) { } $("#r-form").reset(); ponerUbi(false); $("#r-distrito").value = ""; e.target.parentElement.textContent = `Listo: ya no están en ${equipo()}.`; };
     irPaso(4, true); pintarResumen(); document.dispatchEvent(new CustomEvent("ac:reservado", { detail: { F } }));
@@ -941,7 +907,7 @@ const horarioGoogle = () => {
 // Ficha para Google (schema.org): se arma con los datos actuales, así nunca queda un teléfono o una zona vieja
 function datosGoogle(n, P) {
   try {
-    const servs = (P.servicios || []).filter(x => x.precio > 0 && !x.soloWeb), paq = servs.filter(x => x.paquete), precios = (paq.length ? paq : servs).map(x => precioBase(x, "", "")), t = String(n.tel || CFG.WHATSAPP || "").replace(/\D/g, "").slice(-9);
+    const servs = (P.servicios || []).filter(x => x.precio > 0), paq = servs.filter(x => x.paquete), precios = (paq.length ? paq : servs).map(x => precioBase(x, "", "")), t = String(n.tel || CFG.WHATSAPP || "").replace(/\D/g, "").slice(-9);
     const red = n.redes || {}, redes = [red.ig && "https://instagram.com/" + String(red.ig).replace("@", ""), red.tt && "https://tiktok.com/@" + String(red.tt).replace("@", ""), red.fb, n.google].filter(x => x && /^https?:/.test(x));
     const E = P.estadisticas || {}, zs = zonas(n);
     const ld = { "@context": "https://schema.org", "@type": "AutoWash", name: n.nombre || "AUTOCARE", description: "Lavado y detailing de autos a domicilio en " + (n.distrito || "Arequipa") + ". Llegamos donde estés.",
@@ -961,10 +927,14 @@ const clienteGuardado = () => { try { const t = localStorage.getItem("autocare_t
 const yaCliente = () => { try { return !!localStorage.getItem("autocare_tarjeta"); } catch (e) { return false; } };
 const zonas = n => String(n.zonas || "").replace(/\(.*?\)/g, "").split(/,| y /).map(z => z.trim()).filter(Boolean);
 function pintar(datos, vivo) {
+  const T = (datos.tarifas || {}).express;   // la regla del Express, la misma con la que el servidor pone el precio
+  if (T && T.especial > 0 && T.hasta && T.zonas) { PRECIOS.express = { especial: Number(T.especial), lanzamientoHasta: T.hasta }; PRECIOS.zonas = T.zonas; }
   P = Object.assign({}, datos, { servicios: vista(datos.servicios || []) }); elegidos = elegidos.filter(id => P.servicios.some(s => s.id === id));
   const n = P.negocio, red = n.redes || {};
   document.title = `${n.nombre} | Lavado y detailing de autos a domicilio en ${n.distrito || "Arequipa"}`;
   $("#ciudad").textContent = n.distrito || "Arequipa";
+  // Quién atiende (Código de Consumo): el nombre legal, el RUC y el domicilio salen aquí solos apenas se escriben en la app
+  $("#pie-negocio").textContent = ["Lavado y detailing a domicilio en Arequipa", n.razon, n.ruc && "RUC " + n.ruc, n.domicilio, tel() && "WhatsApp " + telBonito(tel())].filter(Boolean).join(" · ");
   if (n.pagos) $("#pagos").textContent = String(n.pagos).replace(/^Efectivo/, "efectivo");
   $("#pagos-ad").textContent = REGLAS.adelanto ? textoAdelanto() : "Sin adelantos.";
   if (n.agua || n.luz) { $("#llevamos").textContent = "Llevamos todos los productos."; $("#faq-agua").textContent = `Llevamos casi todo; ${[n.agua && "agua", n.luz && "un enchufe"].filter(Boolean).join(" y ")} nos ayuda.`; }
@@ -980,7 +950,7 @@ function pintar(datos, vivo) {
   const prueba = [E.calificaciones >= 5 && `★ ${String(E.promedio).replace(".", ",")} de ${E.calificaciones} clientes`, E.autos >= 10 && `${E.autos} autos atendidos`].filter(Boolean);
   $("#prueba").textContent = prueba.join(". "); $("#prueba").classList.toggle("oculto", !prueba.length);
   // Redes: salen de Configuración › Negocio en la app
-  const redes = [red.ig && [`https://instagram.com/${String(red.ig).replace("@", "")}`, "Instagram"], red.tt && [`https://tiktok.com/@${String(red.tt).replace("@", "")}`, "TikTok"], red.fb && [red.fb, "Facebook"]].filter(Boolean);
+  const redes = [red.ig && [`https://instagram.com/${String(red.ig).replace("@", "")}`, "Instagram"], red.tt && [`https://tiktok.com/@${String(red.tt).replace("@", "")}`, "TikTok"], enlace(red.fb) && [enlace(red.fb), "Facebook"]].filter(Boolean);
   $("#pie-redes").innerHTML = redes.map(r => `<a href="${h(r[0])}" target="_blank" rel="noopener">${r[1]}</a>`).join("");
   enlacesWa(); pintarPrecios();
   // Foto de portada subida en la app (Configuración › Mi web): reemplaza a la de la web y entonces no corre el video
@@ -991,7 +961,7 @@ function pintar(datos, vivo) {
   if (vivo || !$("#videos").children.length) $("#videos").innerHTML = vids.map(v => `<div class="video ${v.ancho ? "ancho" : ""}">${v.video ? `<video src="${h(v.video)}" controls playsinline preload="metadata"></video>` : `<iframe src="${h(v.src)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture" title="${h(v.t || "Video")}"></iframe>`}${v.t ? `<p>${h(v.t)}</p>` : ""}</div>`).join("");
   const res = P.resenas || []; $("#opiniones").classList.toggle("oculto", !res.length);
   $("#resenas").innerHTML = res.map(r => `<div class="resena"><div class="est" aria-label="${r.estrellas} de 5 estrellas">${"★".repeat(r.estrellas)}</div><p>${h(r.texto)}</p><small>${h(r.nombre)}${r.servicio ? " · " + h(r.servicio) : ""}</small></div>`).join("");
-  if (n.google && /^https?:/.test(n.google)) { $("#google-op").innerHTML = `<a class="btn borde chico" href="${h(n.google)}" target="_blank" rel="noopener">Ver nuestras opiniones en Google</a>`; $("#google-op").classList.remove("oculto"); }
+  if (enlace(n.google)) { $("#google-op").innerHTML = `<a class="btn borde chico" href="${h(n.google)}" target="_blank" rel="noopener">Ver nuestras opiniones en Google</a>`; $("#google-op").classList.remove("oculto"); }
   const planes = planesWeb(); $("#planes-caja").classList.toggle("oculto", !planes.length);
   if (planes.length) {
     const desde = Math.min(...planes.map(p => p.precio));
@@ -1033,6 +1003,6 @@ function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { 
   try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); api("visita", { pagina: "inicio", fuente }).catch(() => { }); } } catch (e) { }
 })();
 </script>
-<script type="module" src="assets/diseno.js?v=14"></script>
+<script type="module" src="assets/diseno.js?v=15"></script>
 </body>
 </html>

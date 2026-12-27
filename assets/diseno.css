@@ -9,6 +9,7 @@
    MOVIMIENTO Aquí el movimiento limpia: un jalador destapa las fotos y los títulos, y la tarjeta de regalo se lava con el dedo. La
               historia de la portada corre sola; lo demás responde a lo que hace la persona: 220 / 300 / 450 ms. */
 
+/* Letra Archivo, de The Archivo Project Authors (licencia SIL Open Font License 1.1, openfontlicense.org) */
 @font-face { font-family: "Archivo"; src: url("archivo-v.woff2") format("woff2"); font-weight: 400 800; font-stretch: 62% 125%; font-display: swap; }
 
 :root {
@@ -185,8 +186,7 @@ p { margin: 0; }
 .od-t span { height: 1em; line-height: 1; }
 .chev { width: 18px; height: 18px; fill: none; stroke: var(--t2); stroke-width: 2; }
 .fila.destacada .f-nom { font-size: 1.25rem; }
-/* v9: el paquete destacado va en un recuadro pintado de lima. Lo que se ve distinto se mira y se recuerda (efecto de aislamiento,
-   von Restorff); la etiqueta queda como pestaña sobre el borde y abajo va su ventaja, con números de la misma web. */
+/* El paquete recomendado va en un recuadro pintado de lima. */
 .fila.destacada { position: relative; margin: 30px 0 14px; padding: 22px 14px 14px; border: 0; border-radius: 20px; background: var(--lima); color: var(--asfalto); box-shadow: 0 16px 32px -20px rgba(10, 10, 10, .6); row-gap: 12px; }
 .fila.destacada:active { background: #C4F200; }
 .fila.destacada .f-lema, .fila.destacada .f-pre small { color: #333D06; }
@@ -287,6 +287,11 @@ p { margin: 0; }
 .pie-web span { color: var(--niebla); }
 .pie-web .der { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
 .pie-web .der a, .pie-web #pie-redes a { color: #fff; text-decoration: none; padding: 8px 0; display: inline-block; }
+.pie-web .der a.pie-lr { display: inline-flex; align-items: center; gap: 8px; }
+.pie-lr svg { width: 20px; height: 20px; fill: none; stroke: var(--lima); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Permiso para medir anuncios: solo sale si en config.js se enciende una de esas herramientas. «No» y «Sí» son iguales a propósito. */
+.permiso { position: fixed; z-index: 40; left: 12px; right: 12px; top: calc(76px + env(safe-area-inset-top, 0px)); max-width: 460px; padding: 16px; border-radius: 16px; background: var(--blanco); color: var(--tinta); box-shadow: 0 10px 34px rgba(0,0,0,.28); font-size: .9375rem; }
+.permiso div { display: flex; gap: 10px; margin-top: 12px; } .permiso .btn { flex: 1; }
 #pie-redes { display: flex; gap: 16px; }
 #pie-redes:empty { display: none; }
 
@@ -433,7 +438,7 @@ p { margin: 0; }
 .hora.si { background: var(--lima); border-color: var(--asfalto); border-width: 2px; }
 .quedan { margin-top: 10px; font-size: .875rem; font-weight: 650; color: #6B5000; }
 .ver-mas { margin-top: 12px; background: none; border: 0; padding: 10px 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.ninguna { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 650; font-size: .9375rem; text-decoration: none; color: #128C4A; padding: 8px 0; }
+.ninguna { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 650; font-size: .9375rem; text-decoration: none; color: #0E7A40; padding: 8px 0; }
 .ninguna svg { width: 22px; height: 22px; fill: currentColor; }
 .r-sol { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: #FFF7DA; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: .9375rem; cursor: pointer; line-height: 1.35; }

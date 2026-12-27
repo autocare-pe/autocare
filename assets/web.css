@@ -1,6 +1,6 @@
 /* AUTOCARE · estilos de la web pública y del portal del cliente */
 @font-face { font-family: "Archivo"; src: url("archivo.woff2") format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; }
-:root { --oro: #D0FF14; --negro: #000; --capa: #121212; --capa2: #1C1C1C; --linea: #2A2A2A; --texto: #F5F5F2; --t2: #A6A6A0; --t3: #73736D; --verde: #36C77D; --rojo: #FF5F52; }
+:root { --oro: #D0FF14; --negro: #000; --capa: #121212; --capa2: #1C1C1C; --linea: #2A2A2A; --texto: #F5F5F2; --t2: #A6A6A0; --t3: #92928B; --verde: #36C77D; --rojo: #FF5F52; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--negro); color: var(--texto); font: 420 16px/1.5 "Archivo", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }

@@ -9,8 +9,15 @@ export async function api(a, d = {}) {
   if (!j.ok) throw Object.assign(new Error(j.error || "No se pudo completar."), { codigo: j.codigo || "", delServidor: true });
   return j;
 }
+// Un enlace que viene de los datos solo sirve si es una dirección web de verdad
+export const enlace = x => /^https?:\/\/[^\s"'<>]+$/i.test(String(x || "").trim()) ? String(x).trim() : "";
 export const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export function soles(n) { n = Number(n) || 0; return "S/ " + (Math.round(n) === n ? n.toLocaleString("es-PE") : n.toFixed(2)); }
+// Precio de hoy para auto o sedán. El Express tiene un precio especial hasta una fecha; la regla la manda el servidor en «tarifas»
+export function precioHoy(s, tarifas) {
+  const E = (tarifas || {}).express, hoy = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10), p = Number(s && s.precio) || 0;
+  return E && s && s.paquete && /express/i.test(s.nombre || "") && hoy <= E.hasta && p > E.especial ? Number(E.especial) : p;
+}
 export const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], DC = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 export const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"];
 const utc = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
