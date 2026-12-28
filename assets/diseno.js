@@ -89,10 +89,10 @@ function portada() {
   portada.actualizar = actualizar;
 }
 
-// La barra de abajo se aparta mientras otro botón de reservar está a la vista: un solo botón por pantalla
+// La barra de abajo (celular) y el WhatsApp flotante (laptop) se apartan mientras los de la página están a la vista: uno por pantalla
 function barra() {
-  const b = $("#barra"), ctas = $$("main a[data-reserva]"), ven = new Set(); if (!b || !ctas.length || !("IntersectionObserver" in window)) return;
-  const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? ven.add(e.target) : ven.delete(e.target)); b.classList.toggle("escondida", ven.size > 0); }, { threshold: .6 });
+  const b = $("#barra"), f = $("#wa-flotante"), ctas = $$("main a[data-reserva]"), ven = new Set(); if (!b || !ctas.length || !("IntersectionObserver" in window)) return;
+  const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? ven.add(e.target) : ven.delete(e.target)); [b, f].forEach(x => x && x.classList.toggle("escondida", ven.size > 0)); }, { threshold: .6 });
   ctas.forEach(c => o.observe(c));
 }
 
