@@ -70,7 +70,7 @@
   --texto-3: #686863;
   --oro-texto: #4A6500;
   --oro-suave: rgba(160, 205, 0, .22);
-  --verde: #12924F; --rojo: #D93A2E; --ambar: #C26A00; --azul: #1F6FD1; --violeta: #6E4BD8;
+  --verde: #0B7039; --rojo: #C62F24; --ambar: #9C5400; --azul: #195BAE; --violeta: #6541CF;
   --sombra: 0 18px 50px rgba(0, 0, 0, .16);
   --velo: rgba(20, 20, 20, .38);
   color-scheme: light;
@@ -341,6 +341,10 @@ button.fila:hover, a.fila:hover { background: var(--capa-2); }
 :is(a, button).fila:active .rel { animation: mi-relevo-g .42s cubic-bezier(.5, 0, .2, 1); }
 @media (hover: hover) { :is(a, button).fila:hover .rel { animation: mi-relevo-g .42s cubic-bezier(.5, 0, .2, 1); } }
 .fila.compacta { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+.fila.toca { cursor: pointer; -webkit-tap-highlight-color: transparent; } .fila.mira { animation: mira 1.5s ease-out; } @keyframes mira { 0%, 40% { background: var(--oro-suave); } }
+.fila.plegar { background: var(--capa-2); } .fila.plegar .flecha { transition: transform .2s; } .fila.plegar[aria-expanded=true] .flecha { transform: rotate(180deg); }
+/* en el celular nada se corta con «…»: lo que hay que leer para decidir baja a otra línea */
+@media (max-width: 759px) { .fila .t, .fila .s { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; } .fila.pide { flex-wrap: wrap; } .fila.pide .der { width: 100%; padding-left: 48px; } .fila.pide .der .btn:first-child { flex: 1; min-height: 44px; } .fila.pide .der .btn.icono { min-height: 44px; min-width: 44px; } }
 .fila.hecha .t { text-decoration: line-through; color: var(--texto-3); }
 
 .marca-check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--linea-2); display: grid; place-items: center; flex: none; background: none; color: #000; padding: 0; }
@@ -588,9 +592,10 @@ button.kpi:hover { border-color: var(--linea-2); }
 .cronometro { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-grupo); background: var(--capa); border: 1px solid var(--linea); }
 .cronometro .cifra-grande { font-size: 38px; }
 .cronometro .tenue { font-size: 13px; }
+@media (max-width: 400px) { .cronometro { flex-wrap: wrap; gap: 10px; } .cronometro .cifra-grande { font-size: 30px; } .cronometro .btn.grande { padding: 0 14px; } }
 .zonas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .zona { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--capa); border: 1px solid var(--linea); text-align: left; color: inherit; }
-.zona b { font-weight: 600; font-size: 14px; }
+.zona b { font-weight: 600; font-size: 14px; } @media (max-width: 759px) { .zonas { grid-template-columns: 1fr 1fr; gap: 6px; } .zona { min-height: 46px; justify-content: center; gap: 2px; } .zona b { font-size: 13.5px; line-height: 1.25; } }
 .zona.mal { border-color: var(--ambar); background: var(--ambar-s); }
 .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .foto { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--capa-2); border: 1px solid var(--linea); padding: 0; }
@@ -856,11 +861,11 @@ html[data-mov="suave"] *, html[data-mov="suave"] *::before, html[data-mov="suave
 .kit-it.falta { border: 1px solid var(--rojo); } .kit-it.falta small { color: var(--rojo); }
 .cierre { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--texto-2); }
 .siguiente-paso { position: sticky; bottom: 16px; z-index: 5; margin-top: 8px; display: flex; justify-content: flex-end; pointer-events: none; }
-.siguiente-paso .btn { width: auto; pointer-events: auto; }
+.siguiente-paso .btn { width: auto; margin: 0; pointer-events: auto; } @media (min-width: 760px) { .siguiente-paso { padding-right: 84px; } }   /* deja libre la esquina de FRIDAY */
 .siguiente-paso .mi-rodante { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
 .siguiente-paso .btn { box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 @media (max-width: 759px) {
-  body:has(.siguiente-paso) .fab { display: none; }
+  body:has(.siguiente-paso:not(.con-mas)) .fab { display: none; } .siguiente-paso.con-mas { right: 86px; }   /* en «Mi día» el verde y el «+» van lado a lado */
   .siguiente-paso { display: block; position: fixed; left: 16px; right: 16px; bottom: calc(var(--tabbar) + var(--inf) + 14px); z-index: 30; margin: 0; }
   .siguiente-paso .btn { width: 100%; height: 56px; font-size: 15.5px; justify-content: flex-start; padding: 0 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }

@@ -60,7 +60,7 @@ export const ESTADOS = {
     completada: { n: "Completada", c: "verde" }, cancelada: { n: "Cancelada", c: "" }, no_asistio: { n: "No se realizó", c: "rojo" }
   },
   ordenes: {
-    recepcion: { n: "Recepción", c: "azul", paso: 0 }, proceso: { n: "En proceso", c: "oro", paso: 1 }, calidad: { n: "Control de calidad", c: "violeta", paso: 2 },
+    recepcion: { n: "Llegada", c: "azul", paso: 0 }, proceso: { n: "Trabajando", c: "oro", paso: 1 }, calidad: { n: "Revisión", c: "violeta", paso: 2 },
     listo: { n: "Listo para entregar", c: "verde", paso: 3 }, entregado: { n: "Entregado", c: "", paso: 4 }, anulado: { n: "Anulado", c: "rojo", paso: -1 }
   },
   leads: {

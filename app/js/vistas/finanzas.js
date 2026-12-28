@@ -45,8 +45,7 @@ function ResumenMes() {
           <${Par} n=${"Servicios entregados (" + r.servicios + ")"} v=${soles(r.ventasServ)} /><${Par} n="Cobros del mes" v=${soles(r.ingresos)} />
           <${Par} n="Gastos variables" v=${"−" + soles(r.variables)} /><${Par} n="Gastos fijos" v=${"−" + soles(r.fijos)} />
           <${Par} total n="Resultado del mes" v=${soles(r.utilidad)} />
-          <${Par} n="Insumos usados en los servicios" v=${soles(r.insumosUsados)} /><${Par} n="Ticket promedio" v=${soles(Math.round(r.ticket))} />
-          <p class="nota" style="margin-top:8px">Ganancia por hora = (servicios − insumos usados) ÷ horas trabajadas con traslado. Tu tiempo es tu recurso más escaso (Goldratt, La Meta).</p></div><//></div>
+          <${Par} n="Insumos usados en los servicios" v=${soles(r.insumosUsados)} /><${Par} n="Ticket promedio" v=${soles(Math.round(r.ticket))} /></div><//></div>
       <div><${Bloque} titulo="En qué se fue el dinero">${cats.length ? html`<div class="panel"><${BarrasH} datos=${cats} formato=${v => soles(Math.round(v))} /></div>` : html`<p class="nota">Sin gastos este mes.</p>`}<//>
         <${Bloque} titulo="Cómo te pagan"><div class="panel"><${BarrasH} datos=${Object.keys(r.porMetodo).map(k => ({ n: METODOS[k] || k, v: r.porMetodo[k] }))} formato=${v => soles(Math.round(v))} /></div><//></div>
     </div>`;

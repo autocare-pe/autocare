@@ -4,7 +4,7 @@ import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo, menuCrear, abrir, etapa, guardadas, ETAPAS } from "../app.js";
 import { api } from "../api.js";
-import { Boton, Icono, Fila, Insignia, Resumen, Bloque, Vacio, Progreso, Segmentos, Cifra, aviso, preguntar, celebrar, Rodante } from "../ui.js";
+import { Boton, Icono, Fila, Insignia, Resumen, Bloque, Vacio, Progreso, Segmentos, Cifra, aviso, preguntar, celebrar, SiguientePaso } from "../ui.js";
 import { trazar } from "../../../assets/movimiento.js";
 import { FilaCita } from "./agenda.js";
 import { progresoArranque } from "./arranque.js";
@@ -44,7 +44,7 @@ export default function Inicio() {
 }
 
 // ---------------------------------------------------------------- gráficos del día (Tufte: datos, no adornos)
-const ETAPA = { recepcion: "Recepción", proceso: "Trabajo", calidad: "Calidad", listo: "Entrega", entregado: "Entregado" };
+const ETAPA = { recepcion: "Llegada", proceso: "Trabajo", calidad: "Revisión", listo: "Entrega", entregado: "Entregado" };
 function estadoCita(c) {
   const o = c.ordenId ? D.uno("ordenes", c.ordenId) : D.lista("ordenes").find(x => x.citaId === c.id);
   if (c.estado === "completada" || (o && o.estado === "entregado")) return { k: "hecho", o, t: "Entregado" };
@@ -64,7 +64,7 @@ export function LineaDia({ citas, titulo }) {
     <div class="ld-pista">
       ${citas.map(c => { const e = estadoCita(c), a = pct(minutos(c.hora || "08:00")), w = Math.max(4, pct(minutos(c.hora || "08:00") + (n0(c.minutos) || 60)) - a);
         return html`<span class=${"ld-bar ld-" + e.k} style=${{ left: a + "%", width: w + "%" }} title=${(c.hora || "") + " · " + (c._cliente || "") + " · " + NOMBRE[e.k]}><b>${c.hora || ""}</b><small>${primerNombre({ nombre: c._cliente })}</small></span>`; })}
-      ${ahora >= ini && ahora <= fin && html`<i class="ld-ahora" style=${{ left: pct(ahora) + "%" }} aria-label="Ahora"></i>`}
+      ${ahora >= ini && ahora <= fin && html`<i class="ld-ahora" role="img" style=${{ left: pct(ahora) + "%" }} aria-label="Ahora"></i>`}
     </div>
     <div class="ld-horas" aria-hidden="true">${horas.map(hh => { const p = pct(hh * 60); return html`<span style=${{ left: p + "%", transform: p < 4 ? "none" : p > 96 ? "translateX(-100%)" : "translateX(-50%)" }}>${hh}:00</span>`; })}</div>
   </figure>`;
@@ -93,9 +93,31 @@ function PendientesHoy() {
       sub=${t.fecha < H ? "Atrasado desde " + relativa(t.fecha) : "Hoy" + (t.hora ? " a las " + t.hora : "")} href="#/plan/accion" flecha />`)}</div><//>`;
 }
 
+/** El botón verde cuando no hay un auto que atender: primero el cliente que espera, después la plata y al final lo que hace vender
+ *  (Allen: siempre una sola siguiente acción; Covey: lo importante antes que lo urgente de otros) */
+function loQueSigue() {
+  const H = hoy(), yo = (D.yo() || {}).id, nom = o => primerNombre({ nombre: o._cliente }) || "tu cliente";
+  const obs = D.lista("ordenes").find(o => ["recepcion", "proceso", "calidad", "listo"].includes(o.estado) && ((o.recepcion || {}).cliente || {}).estado === "observacion");
+  if (obs) return { t: "Ver qué observó " + nom(obs), icono: "circle-alert", f: () => ir("ordenes/" + obs.id) };
+  const curso = D.puedeVer("ordenes") && D.lista("ordenes").find(o => ["recepcion", "proceso", "calidad", "listo"].includes(o.estado) && !o.prueba);
+  if (curso) return { t: "Seguir con " + nom(curso), icono: "car", f: () => ir("ordenes/" + curso.id) };
+  const res = D.puedeEditar("citas") ? D.lista("citas").filter(c => c.estado === "solicitada" && c.fecha >= H) : [];
+  if (res.length) return { t: res.length === 1 ? "Confirmar la reserva de " + nom(res[0]) : `Confirmar ${res.length} reservas`, icono: "calendar-check", f: () => ir("agenda?vista=confirmar") };
+  const leads = D.puedeVer("leads") ? D.lista("leads").filter(l => l.etapa === "nuevo" && !l.contactadoEn && !l.citaId) : [];
+  if (leads.length) return { t: "Responderle a " + (primerNombre(leads[0]) || "quien preguntó"), icono: "message-circle", f: () => ir("ventas/lead/" + leads[0].id) };
+  const env = N.soyWhatsapp() ? N.bandeja() : [];
+  if (env.length) return { t: `Enviarle a ${nom(env[0].o)} su mensaje`, icono: "send", f: () => ir("ordenes/" + env[0].o.id) };
+  const pv = D.tengoArea("pagos") && D.puedeEditar("pagos") ? N.pagosPorVerificar() : [];
+  if (pv.length) return { t: pv.length === 1 ? "Verificar 1 cobro" : `Verificar ${pv.length} cobros`, icono: "banknote", f: () => ir("finanzas/verificar") };
+  const tar = D.puedeVer("tareas") ? D.lista("tareas").filter(t => !t.hecho && t.fecha && t.fecha <= H && (!t.asignadoId || t.asignadoId === yo)) : [];
+  if (tar.length) return { t: tar.length === 1 ? "Ver tu pendiente de hoy" : `Ver tus ${tar.length} pendientes`, icono: "list-checks", f: () => ir("plan/accion") };
+  return { t: "Publicar mis horas libres", icono: "megaphone", f: () => ir("friday/horas") };
+}
+const Verde = ({ s }) => (s ? html`<${SiguientePaso} mas t=${s.t} icono=${s.icono} f=${s.f} />` : null);
+
 function DiaCampo() {
   const H = hoy(), citas = N.citasDelDia(H).filter(c => N.citaActiva(c) || c.estado === "completada");
-  const [kit, setKit] = useState(() => leerLS("autocare.kit." + H, {})), [cierre, setCierre] = useState(() => leerLS("autocare.cierre." + H, false));
+  const [kit, setKit] = useState(() => leerLS("autocare.kit." + H, {})), [cierre, setCierre] = useState(() => leerLS("autocare.cierre." + H, false)), [cerrando, setCerrando] = useState(false);
   const marcarKit = (k, v) => { const n = Object.assign({}, kit, { [k]: v }); setKit(n); ponerLS("autocare.kit." + H, n); };
   const insumos = kitDelDia(citas), equipos = D.lista("activos").filter(a => ["equipo", "herramienta"].includes(a.tipo) && a.estado !== "baja").slice(0, 8);
   const items = [...insumos.map(x => ({ k: "p" + x.id, n: x.n, d: x.falta ? `Necesitas ${x.usos} usos y quedan ${Math.floor(x.disp)}: avisa a la oficina` : `${x.usos} ${x.usos === 1 ? "uso" : "usos"} para hoy`, falta: x.falta })),
@@ -116,15 +138,16 @@ function DiaCampo() {
   };
   const empezar = async c => { const m = await import("./ordenes.js"); const o = m.crearOrdenDesdeCita(c); ir("ordenes/" + o.id); };
   // la siguiente acción (Allen): siempre una, con su botón
-  const sig = !citas.length ? null : !kitListo ? { t: "Preparar el kit", f: () => document.getElementById("paso-kit").scrollIntoView({ behavior: "smooth", block: "start" }) }
+  const cerrar = () => { celebrar(document.querySelector("#paso-cierre .sec-n"), 1.3); setCierre(true); ponerLS("autocare.cierre." + H, true); aviso("¡Buen trabajo hoy!"); };
+  const sig = !citas.length ? loQueSigue() : !kitListo ? (items.some(i => kit[i.k]) ? { t: "Ya tengo todo: salgo", icono: "check", f: () => marcarKit("listo", true) } : { t: "Preparar el kit", f: () => document.getElementById("paso-kit").scrollIntoView({ behavior: "smooth", block: "start" }) })
     : actual ? (actual.o ? { t: "Continuar: " + actual.t + " · " + primerNombre({ nombre: actual.c._cliente }), f: () => ir("ordenes/" + actual.o.id) }
       : actual.k === "camino" ? { t: "Llegué: empezar con " + primerNombre({ nombre: actual.c._cliente }), f: () => empezar(actual.c) }
-      : { t: "Voy en camino donde " + primerNombre({ nombre: actual.c._cliente }) + " · " + (actual.c.hora || ""), f: () => camino(actual.c) })
-    : !cierre ? { t: "Cerrar el día", f: () => document.getElementById("paso-cierre").scrollIntoView({ behavior: "smooth", block: "start" }) } : null;
+      : { t: "Voy donde " + primerNombre({ nombre: actual.c._cliente }) + " · " + (actual.c.hora || ""), icono: "navigation", f: () => camino(actual.c) })
+    : !cierre ? (cerrando ? { t: "Listo: día cerrado", icono: "check", f: cerrar } : { t: "Cerrar el día", icono: "moon", f: () => { setCerrando(true); document.getElementById("paso-cierre").scrollIntoView({ behavior: "smooth", block: "start" }); } }) : loQueSigue();
   // cuando el día avanza, una línea recorre la tarjeta del paso que sigue: así la encuentras sin leer todo
   const cual = !kitListo ? "kit" : actual ? actual.c.id : cierre ? "" : "cierre", era = useRef(cual);
   useEffect(() => { if (era.current === cual) return; era.current = cual; const c = cual && document.querySelector(".sec-paso.actual .sec-cuerpo"); if (c) trazar(c, { color: "var(--oro)", grosor: 3, ms: 1400, vuelta: true }); }, [cual]);
-  if (!citas.length) return html`<${PendientesHoy} /><div class="panel al-dia"><b>Hoy no tienes servicios</b><p class="tenue">Revisa la agenda de mañana o ayuda a la oficina con lo que toca.</p><div class="btns" style="margin-top:10px"><${Boton} href="#/agenda" icono="calendar-days">Ver agenda<//></div></div>`;
+  if (!citas.length) return html`<${PendientesHoy} /><div class="panel al-dia"><b>Hoy no tienes servicios</b><p class="tenue">El botón verde te dice qué hacer ahora.</p><div class="btns" style="margin-top:10px"><${Boton} href="#/agenda" icono="calendar-days">Ver agenda<//></div></div><${Verde} s=${sig} />`;
   return html`<section class="dia-resumen panel"><${Anillo} v=${listos} max=${pasos} t="pasos" /><div style="flex:1;min-width:0"><b>${citas.length} ${citas.length === 1 ? "servicio" : "servicios"} hoy</b>
       <p class="tenue chico">${duracion(suma(citas, c => n0(c.minutos) || 60))} de trabajo · ${hechos} ${hechos === 1 ? "entregado" : "entregados"}</p></div></section>
     <${LineaDia} citas=${citas} />
@@ -134,22 +157,16 @@ function DiaCampo() {
       <li id="paso-kit" class=${clases("sec-paso", kitListo ? "hecho" : "actual")}><span class="sec-n">${kitListo ? "✓" : "1"}</span><div class="sec-cuerpo">
         <p class="sec-etq">Antes de salir</p><h3>Prepara el kit del día</h3>
         ${!kitListo ? html`<p class="kit-bat"><${Bateria} v=${items.filter(i => kit[i.k]).length} max=${items.length} /><b>${items.filter(i => kit[i.k]).length} de ${items.length} listos</b></p><div class="kit">${items.map(i => html`<label class=${clases("kit-it", kit[i.k] && "si", i.falta && "falta")}><input type="checkbox" checked=${!!kit[i.k]} onChange=${e => marcarKit(i.k, e.currentTarget.checked)} /><span><b>${i.n}</b><small>${i.d}</small></span></label>`)}</div>
-          <div class="btns"><${Boton} tipo="primario" icono="check" onClick=${e => { celebrar(e.currentTarget, .6); marcarKit("listo", true); }}>Listo, salgo<//>${insumos.some(i => i.falta) && html`<${Boton} icono="bell" onClick=${() => { N.avisarA(D.responsable("logistica") || N.idWhatsapp(), "📦 <b>Faltan insumos</b> para hoy: " + insumos.filter(i => i.falta).map(i => i.n).join(", "), "inventario"); aviso("Le avisé a la oficina."); }}>Avisar lo que falta<//>`}</div>`
+          <div class="btns"><${Boton} icono="check" onClick=${e => { celebrar(e.currentTarget, .6); marcarKit("listo", true); }}>Listo, salgo<//>${insumos.some(i => i.falta) && html`<${Boton} icono="bell" onClick=${() => { N.avisarA(D.responsable("logistica") || N.idWhatsapp(), "📦 <b>Faltan insumos</b> para hoy: " + insumos.filter(i => i.falta).map(i => i.n).join(", "), "inventario"); aviso("Le avisé a la oficina."); }}>Avisar lo que falta<//>`}</div>`
           : html`<p class="tenue chico">Kit listo. <button class="enlace-btn" onClick=${() => { setKit({}); ponerLS("autocare.kit." + H, {}); }}>Revisar otra vez</button></p>`}</div></li>
       ${est.map((e, i) => html`<${PasoServicio} e=${e} n=${i + 2} actual=${kitListo && actual && actual.c.id === e.c.id} camino=${camino} empezar=${empezar} />`)}
       <li id="paso-cierre" class=${clases("sec-paso", cierre ? "hecho" : !actual && kitListo ? "actual" : "")}><span class="sec-n">${cierre ? "✓" : citas.length + 2}</span><div class="sec-cuerpo">
         <p class="sec-etq">Al terminar</p><h3>Cierra el día</h3>
         ${!cierre ? html`<ul class="cierre"><li>Cuenta el efectivo y revisa los Yape del día.</li><li>Registra combustible y otros gastos.</li><li>Avisa qué se acabó: la oficina lo compra (tú no pierdes tiempo en tiendas).</li></ul>
           <div class="btns"><${Boton} icono="receipt" onClick=${() => abrir(() => import("./finanzas.js"), "FormGasto", {})}>Registrar gasto<//><${Boton} icono="package" onClick=${async () => { const t = await preguntar({ titulo: "¿Qué se acabó o está por acabarse?", etiqueta: "Producto o equipo", si: "Avisar" }); if (t) { D.guardar("porComprar", { item: t, cant: 1, estado: "pendiente", tipo: "insumo", prioridad: 1, notas: "Lo pidió " + ((D.yo() || {}).nombre || "campo") }); N.avisarA(D.responsable("logistica") || N.idWhatsapp(), "📦 <b>Por comprar</b>: " + t, "inventario/comprar"); aviso("Anotado en Por comprar."); } }}>Avisar qué reponer<//>
-            <${Boton} tipo="primario" icono="check" onClick=${e => { celebrar(e.currentTarget, 1.3); setCierre(true); ponerLS("autocare.cierre." + H, true); aviso("¡Buen trabajo hoy!"); }}>Día cerrado<//></div>` : html`<p class="tenue chico">¡Buen trabajo! Mañana: ${N.citasDelDia(sumarDias(H, 1)).filter(N.citaActiva).length} servicios.</p>`}</div></li>
+            <${Boton} icono="check" onClick=${cerrar}>Día cerrado<//></div>` : html`<p class="tenue chico">¡Buen trabajo! Mañana: ${N.citasDelDia(sumarDias(H, 1)).filter(N.citaActiva).length} servicios.</p>`}</div></li>
     </ol>
-    ${sig && html`<${SiguientePaso} t=${sig.t} f=${sig.f} />`}`;
-}
-/** El botón que siempre dice qué sigue: cuando el día avanza, la frase rueda a la nueva y vuelve a llamar la atención */
-function SiguientePaso({ t, f }) {
-  const caja = useRef(), antes = useRef(t);
-  useEffect(() => { if (antes.current === t) return; antes.current = t; const b = caja.current && caja.current.querySelector(".btn"); if (b) { b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; } }, [t]);
-  return html`<div class="siguiente-paso" ref=${caja}><${Boton} tipo="primario" grande bloque icono="arrow-right" onClick=${f}><${Rodante} t=${t} izq /><//></div>`;
+    <${Verde} s=${sig} />`;
 }
 /** La batería del kit: se carga con cada cosa que marcas; la celda que sigue parpadea */
 function Bateria({ v, max }) {
@@ -157,7 +174,7 @@ function Bateria({ v, max }) {
   return html`<span class="cg-bateria" aria-hidden="true">${[0, 1, 2, 3].map(i => html`<i class=${i < n ? "si" : i === n ? "va" : ""}></i>`)}<svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h5.5L10 22l8.5-12H13z" /></svg></span>`;
 }
 const PASOS_SERV = ["ir", "recepcion", "proceso", "calidad", "listo"];
-const N_PASO = { ir: "Ir", recepcion: "Recepción", proceso: "Trabajo", calidad: "Calidad", listo: "Entrega" };
+const N_PASO = { ir: "Ir", recepcion: "Llegada", proceso: "Trabajo", calidad: "Revisión", listo: "Entrega" };
 function PasoServicio({ e, n, actual, camino, empezar }) {
   const c = e.c, o = e.o, k = e.k === "hecho" ? 5 : o ? Math.max(1, PASOS_SERV.indexOf(o.estado)) : 0;
   const cli = D.uno("clientes", c.clienteId);
@@ -168,9 +185,8 @@ function PasoServicio({ e, n, actual, camino, empezar }) {
     <div class="sec-mini">${PASOS_SERV.map((p, i) => html`<span class=${clases(i < k && "si", i === k && e.k !== "hecho" && "act")}>${N_PASO[p]}</span>`)}</div>
     ${actual && html`<div class="btns">${!o ? html`
         ${c.direccion && html`<a class="btn" href=${mapa(c.direccion, (N.negocio() || {}).distrito)} target="_blank" rel="noopener"><${Icono} n="navigation" />Cómo llegar<//>`}
-        ${!c.camino && html`<${Boton} icono="send" onClick=${() => camino(c)}>Voy en camino<//>`}
-        <${Boton} tipo="primario" icono="play" onClick=${() => empezar(c)}>Llegué: empezar<//>`
-      : html`<${Boton} tipo="primario" icono="arrow-right" href=${"#/ordenes/" + o.id}>Continuar: ${e.t}<//>`}</div>`}
+        ${!c.camino && html`<${Boton} icono="play" onClick=${() => empezar(c)}>Ya llegué<//>`}`
+      : html`<${Boton} icono="arrow-right" href=${"#/ordenes/" + o.id}>Continuar: ${e.t}<//>`}</div>`}
     ${e.k === "hecho" && o && html`<p class="tenue chico">Entregado${o.entregado ? " " + horaDe(o.entregado) : ""} · ${soles(o.total)}</p>`}</div></li>`;
 }
 
@@ -241,13 +257,14 @@ function DiaOficina() {
       ${enCurso.length > 0 && html`<div class="vivo">${enCurso.map(e => html`<a class="vivo-it" href=${e.o ? "#/ordenes/" + e.o.id : "#/agenda/cita/" + e.c.id}><span class="pulso"></span><b>${primerNombre({ nombre: e.c._cliente })}</b> ${e.t}</a>`)}</div>`}</section>`}
     <div class="prioridades">${bloques.map(b => html`<details class=${clases("prioridad", !b.filas.length && "vacia")} open=${b.filas.length > 0 && (b === primero || b.n <= 2)}>
         <summary><span class="pr-n">${b.n}</span><span class="pr-t"><b>${b.t}</b><small>${b.cuando}</small></span>${b.filas.length ? html`<span class="pr-c">${b.filas.length}</span>` : html`<span class="pr-ok">✓</span>`}<${Icono} n="chevron-down" /></summary>
-        <div class="pr-cuerpo">${b.filas.length ? html`<p class="nota">${b.d}</p><div class="grupo">${b.filas}</div>` : html`<p class="nota">Al día.</p>`}</div></details>`)}</div>`;
+        <div class="pr-cuerpo">${b.filas.length ? html`<p class="nota">${b.d}</p><div class="grupo">${b.filas}</div>` : html`<p class="nota">Al día.</p>`}</div></details>`)}</div>
+    <${Verde} s=${caminos.length ? { t: "Avisarle a " + (primerNombre({ nombre: caminos[0]._cliente }) || "tu cliente") + " que van", icono: "navigation", f: () => { const c = caminos[0], cli = D.uno("clientes", c.clienteId); if (cli && enviarWa(cli.tel, N.mensaje("camino", N.varsCita(c))) !== false) D.cambiar("citas", c.id, { caminoEnviado: Date.now() }); } } : loQueSigue()} />`;
 }
 
 function FilaEnviar({ m }) {
   const o = m.o, cli = D.uno("clientes", o.clienteId);
   const enviar = e => { e.preventDefault(); enviarWa(cli.tel, N.textoMensaje(o, m)); N.marcarEnviado(o, m.k); aviso("Marcado como enviado.", { accion: { n: "Deshacer", f: () => N.marcarEnviado(o, m.k, 0) } }); };
-  return html`<${Fila} clase="llama" icono=${m.i} colorIcono="oro" titulo=${m.n + " · " + (o._cliente || "")} sub=${[String(o._vehiculo || "").replace(/\s*\(.*\)$/, ""), m.k === "recepcion" && (o.recepcion || {}).porEnviar ? "la pasó " + hace(o.recepcion.porEnviar) : o.act ? hace(o.act) : ""].filter(Boolean).join(" · ")}
+  return html`<${Fila} clase="llama" icono=${m.i} colorIcono="oro" titulo=${o._cliente || "Cliente"} sub=${[m.n, String(o._vehiculo || "").replace(/\s*\(.*\)$/, ""), m.k === "recepcion" && (o.recepcion || {}).porEnviar ? "la pasó " + hace(o.recepcion.porEnviar) : o.act ? hace(o.act) : ""].filter(Boolean).join(" · ")}
     href=${"#/ordenes/" + o.id} der=${html`<${Boton} chico tipo="primario" icono="send" onClick=${enviar}>Enviar<//>`} />`;
 }
 
@@ -313,9 +330,9 @@ function AvisoEtapas() {
   const listo = () => { ponerLS("autocare.etapasVisto", true); setVisto(true); };
   const todas = () => { try { localStorage.setItem("autocare.secciones", "todas"); } catch (x) { } listo(); D.avisarCambio(); };
   return html`<section class="recomendado"><div class="empezar-fila rec abierta">
-    <div class="rec-cab"><span class="ico oro"><${Icono} n="list-checks" /></span><div class="ef-cuerpo"><b>Tu menú ahora va por etapas</b><small>Etapa ${e.i + 1} de 3 · ${e.n}</small></div></div>
-    <p class="rec-por">Ves lo que se usa desde el primer cliente. Las otras ${g.length} secciones (${g.map(x => x.n).join(", ")}) no se borraron: están en «Ver todas las secciones» y en el buscador, y se abren solas cuando llegues a ${ETAPAS[e.i].hasta} servicios entregados. Aprender un sistema por partes es más rápido y con menos errores que verlo entero el primer día.</p>
-    <div class="rec-acc"><${Boton} chico tipo="primario" onClick=${listo}>Entendido<//><${Boton} chico tipo="fantasma" onClick=${todas}>Prefiero ver todas<//></div></div></section>`;
+    <div class="rec-cab"><span class="ico oro"><${Icono} n="list-checks" /></span><div class="ef-cuerpo"><b>Tu menú muestra solo lo que usas ahora</b><small>Lo demás se abre solo al llegar a ${ETAPAS[e.i].hasta} servicios.</small></div></div>
+    <p class="rec-por">Las otras ${g.length} secciones siguen en «Ver todas las secciones» y en el buscador.</p>
+    <div class="rec-acc"><${Boton} chico onClick=${listo}>Entendido<//><${Boton} chico tipo="fantasma" onClick=${todas}>Prefiero ver todas<//></div></div></section>`;
 }
 
 function ParaEmpezar() {

@@ -207,7 +207,7 @@ export const perfil = id => perfiles().get(id) || { visitas: 0, gasto: 0, seg: "
 // Tarjeta de sellos manual: tú pones cada sello desde la app. El primer sello llega con regalo (efecto de progreso
 // dotado, Nunes y Drèze 2006: con 2 sellos de regalo, 34% completó la tarjeta frente a 19% sin regalo).
 /** El premio sin el prefijo «Tu regalo a elegir:» para poder usarlo dentro de una frase */
-export const premioCorto = p => String(p || "un servicio gratis").replace(/^\s*tu regalo( a elegir)?\s*:\s*/i, "");
+export const premioCorto = p => String(p || "un servicio gratis").replace(/^\s*tu regalo( a elegir)?\s*:\s*/i, "").replace(/\bel exposici[oó]n\b/i, "la Exposición").replace(/(\d)%/g, "$1 %");
 export function reglasFidelidad() { return Object.assign({ activo: true, cada: 8, regalo: 2, premio: "Lavado completo", bono: 1, manual: true }, D.ajuste("fidelidad", {})); }
 export function fidelidad(cli) {
   const F = reglasFidelidad(), cada = Math.max(2, Math.round(n0(F.cada) || 8));

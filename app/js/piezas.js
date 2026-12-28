@@ -3,8 +3,8 @@ import { html, useState, useEffect, useMemo, useRef } from "../vendor/preact-htm
 import * as D from "./datos.js";
 import * as N from "./negocio.js";
 import { Icono, Boton, Entrada, Selector, Campo, Insignia, aviso, confirmar, verFoto, useFicha, b } from "./ui.js";
-import { coincide, nombreDe, telBonito, telNorm, wa, abrir, comprimir, soles, duracion, clases, hoy } from "./util.js";
-import { CATEGORIAS_SERVICIO, CANALES, estadoDe } from "./esquema.js";
+import { coincide, nombreDe, telBonito, telNorm, wa, abrir, comprimir, soles, duracion, clases, hoy, n0 } from "./util.js";
+import { CANALES, estadoDe } from "./esquema.js";
 
 // ---------------------------------------------------------------- cliente
 export function ElegirCliente({ valor, cambiar, etiqueta = "Cliente", crear = true, ayuda }) {
@@ -85,19 +85,19 @@ export function FormVehiculoRapido({ clienteId, cancelar, listo, inicial }) {
 
 // ---------------------------------------------------------------- servicios
 export function ElegirServicios({ valor = [], cambiar, tamano, etiqueta = "Servicios", precio = s => N.precioCon(s, tamano) }) {
-  const servs = N.serviciosActivos();
-  const grupos = {};
-  servs.forEach(s => (grupos[s.categoria || "lavado"] = grupos[s.categoria || "lavado"] || []).push(s));
+  // primero los paquetes, del más chico al más completo; los adicionales se abren con un toque (Hick: menos opciones a la vez, decisión más rápida)
+  const servs = N.serviciosActivos(), sube = (a, c) => n0(precio(a)) - n0(precio(c));
+  const paquetes = servs.filter(s => s.categoria !== "adicional").sort(sube), extras = servs.filter(s => s.categoria === "adicional").sort(sube);
+  const elegidos = servs.filter(s => valor.includes(s.id)), nExtras = extras.filter(s => valor.includes(s.id)).length, [ver, setVer] = useState(nExtras > 0 || !paquetes.length);
   const tocar = id => cambiar(valor.includes(id) ? valor.filter(x => x !== id) : [...valor, id]);
-  const elegidos = servs.filter(s => valor.includes(s.id));
   if (!servs.length) return html`<${Campo} etiqueta=${etiqueta}><p class="nota">Todavía no tienes servicios. Agrégalos en Configuración → Servicios y precios.</p><//>`;
-  return html`<${Campo} etiqueta=${etiqueta}>
-    <div class="grupo">${Object.keys(grupos).map(g => html`
-      <div class="fila compacta" style="min-height:34px;background:var(--capa-2)"><span class="cuerpo"><span class="s" style="font-weight:600">${CATEGORIAS_SERVICIO[g] || g}</span></span></div>
-      ${grupos[g].map(s => html`<button type="button" class="fila compacta" onClick=${() => tocar(s.id)}>
+  const fila = s => html`<button type="button" class="fila compacta" aria-pressed=${valor.includes(s.id)} onClick=${() => tocar(s.id)}>
         <span class=${clases("marca-check", valor.includes(s.id) && "si")}>${valor.includes(s.id) && html`<${Icono} n="check" />`}</span>
         <span class="cuerpo"><span class="t">${s.nombre}</span><span class="s">${duracion(s.minutos || 60)}${s.adelanto ? " · pide adelanto" : ""}</span></span>
-        <span class="der"><b class="cifra">${soles(precio(s))}</b></span></button>`)}`)}</div>
+        <span class="der"><b class="cifra">${soles(precio(s))}</b></span></button>`;
+  return html`<${Campo} etiqueta=${etiqueta}>
+    <div class="grupo">${paquetes.map(fila)}
+      ${extras.length > 0 && html`<button type="button" class="fila compacta plegar" aria-expanded=${ver} onClick=${() => setVer(!ver)}><span class="cuerpo"><span class="t">Adicionales</span><span class="s">${nExtras ? nExtras + (nExtras === 1 ? " elegido" : " elegidos") : extras.length + " para sumar"}</span></span><${Icono} n="chevron-down" clase="flecha" /></button>${ver && extras.map(fila)}`}</div>
     ${elegidos.length > 0 && html`<div class="par total"><span>${elegidos.length === 1 ? "1 servicio" : elegidos.length + " servicios"} · ${duracion(N.minutosCon(elegidos, tamano))}</span><b>${soles(elegidos.reduce((a, s) => a + precio(s), 0))}</b></div>`}
   <//>`;
 }

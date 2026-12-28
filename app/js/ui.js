@@ -51,6 +51,12 @@ export function Rodante({ t, izq }) {
   useLayoutEffect(() => { if (antes.current !== t) { rodar(el.current, antes.current, t, { izq }); antes.current = t; } }, [t]);
   return html`<span class="mi-rodante" ref=${el}>${t}</span>`;
 }
+/** El botón verde: siempre dice qué sigue y siempre está en el mismo lugar. Cuando el trabajo avanza, la frase rueda a la nueva y vuelve a llamar la atención */
+export function SiguientePaso({ t, f, icono = "arrow-right", mas }) {
+  const caja = useRef(), antes = useRef(t);
+  useEffect(() => { if (antes.current === t) return; antes.current = t; const b = caja.current && caja.current.querySelector(".btn"); if (b) { b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; } }, [t]);
+  return html`<div class=${clases("siguiente-paso", mas && "con-mas")} ref=${caja}><${Boton} tipo="primario" grande bloque icono=${icono} onClick=${f}><${Rodante} t=${t} izq /><//></div>`;
+}
 /** La marca de lo elegido salta de una opción a otra. sel: cuál está elegida; su color vive en ::before (movimiento.js) */
 export function useSalto(sel, valor, op) {
   const caja = useRef(), previa = useRef(null);

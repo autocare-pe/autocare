@@ -13,11 +13,11 @@ const TAB = r => [`.tabbar a[href="#/${r}"]`, `.lateral a[href="#/${r}"]`];
 // toca: el paso avanza cuando la persona toca lo señalado (o el botón, que lo toca por ella) · en: dónde mirar · texto: que diga esto
 export const CLASES = [
   { k: "inicio", ya: "Ya conoces tu pantalla de inicio.", n: "Tu pantalla de inicio", d: "Qué mirar primero cada día", i: "sun", p: [
-    { ir: "", t: "Esta es «Mi día». Arriba sale siempre lo primero que toca hoy.", en: ["main .siguiente-paso", "main .pagina-cab", "main"] },
+    { ir: "", t: "Una sola regla: el botón verde siempre dice qué sigue. Si no sabes qué hacer, tócalo.", en: ["main .siguiente-paso", "main .pagina-cab", "main"] },
     { t: "Con estos botones cambias de sección.", en: [".tabbar", ".lateral"] },
-    { ir: "agenda", t: "Este botón crea lo que sea: una cita, un cobro, un cliente.", en: [".fab", ".barra .btn.primario"] },
+    { t: "Este «+» crea lo que sea: una cita, un cobro, un cliente.", en: [".fab", ".barra .btn.primario"] },
     { t: "¿Dudas en alguna pantalla? El signo «?» te la explica.", en: ['.barra-movil [title^="¿Cómo se usa"]', '.barra [title^="¿Cómo se usa"]'] },
-    { ir: "", t: "Y esta soy yo. Tócame y pídeme las cosas como a una persona.", en: [".fc-orbe"] }] },
+    { t: "Y esta soy yo. Tócame y pídeme las cosas como a una persona.", en: [".fc-orbe"] }] },
   { k: "cita", n: "Separar una cita", d: "Cuando te escriben por WhatsApp", i: "calendar-plus", p: [
     { ir: "", t: "Toca Agenda.", en: TAB("agenda"), toca: 1 },
     { t: "Ahora toca «Nueva cita».", en: ["main .btn"], texto: "Nueva cita", toca: 1 },
@@ -28,10 +28,10 @@ export const CLASES = [
     { t: "Las reservas de tu página llegan aquí. Toca «Por confirmar».", en: ["main .pestanas button", "main button"], texto: "Por confirmar", toca: 1 },
     { t: "Tocas la reserva, luego «Confirmar», y se abre WhatsApp con el mensaje ya escrito. Solo lo envías.", en: ["main .grupo", "main .vacio", "main"] }] },
   { k: "servicio", n: "Hacer un servicio", d: "De «voy en camino» a «listo»", i: "droplets", p: [
-    { ir: "", t: "El día de la cita sale aquí. Tocas «Voy en camino» y después «Ya llegué»: la orden se crea sola.", en: ["main .siguiente-paso", "main .linea-dia", "main"] },
+    { ir: "", t: "El día de la cita, el botón verde te lleva: «Preparar el kit», «Voy en camino», «Llegué»… Solo tócalo.", en: ["main .siguiente-paso", "main .linea-dia", "main"] },
     { t: "Toca Órdenes.", en: TAB("ordenes"), toca: 1 },
-    { t: "Cada auto pasa por 5 pasos: fotos de cómo llegó, trabajo, revisión, fotos de cómo quedó y entrega.", en: ["main .grupo", "main .vacio", "main"] },
-    { t: "Las fotos del inicio te protegen si alguien reclama un rayón. Nunca las saltes.", en: ["main .grupo", "main"] }] },
+    { t: "Aquí está cada auto. Dentro, el mismo botón verde: fotos de cómo llegó, trabajo, revisión, cobro y entrega.", en: ["main .grupo", "main .vacio", "main"] },
+    { t: "Las fotos de cómo llegó te protegen si alguien reclama un rayón. Nunca las saltes.", en: ["main .grupo", "main"] }] },
   { k: "cobro", n: "Cobrar", d: "Yape, Plin o efectivo", i: "banknote", p: [
     { ir: "finanzas", t: "Aquí ves tu plata: lo que entró, lo que salió y lo que te quedó.", en: ["main .resumen", "main .pagina-cab", "main"] },
     { t: "Toca «Cobro».", en: ["main .btn"], texto: "Cobro", toca: 1 },

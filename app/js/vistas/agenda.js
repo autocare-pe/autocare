@@ -110,10 +110,10 @@ function Semana({ fecha, setFecha, abrirDia }) {
 // ---------------------------------------------------------------- reservas web por confirmar
 function PorConfirmar({ lista }) {
   if (!lista.length) return html`<${Vacio} icono="calendar-check" titulo="No hay reservas por confirmar" texto="Cuando alguien reserve desde tu web, aparece aquí y te llega un aviso por Telegram." />`;
-  return html`<${AvisoLinea} c="oro" icono="zap">Confirma rápido: responder en la primera hora multiplica las ventas (Oldroyd, Harvard Business Review, 2011).<//>
-    <div class="grupo" style="margin-top:14px">${lista.map(c => html`<div class="fila">
+  return html`<${AvisoLinea} c="oro" icono="zap">Confirma en la primera hora: quien responde primero vende más (Harvard Business Review, 2011).<//>
+    <div class="grupo" style="margin-top:14px">${lista.map(c => html`<div class="fila pide">
       <span class="ico ambar"><${Icono} n="calendar-clock" /></span>
-      <span class="cuerpo"><span class="t">${relativa(c.fecha)}, ${c.hora} · ${c._cliente}</span><span class="s">${c._servicios} · ${soles(c.total)}${c.adelanto ? " · adelanto " + soles(c.adelanto) : ""}</span><span class="s">${c.direccion}</span></span>
+      <span class="cuerpo"><span class="t">${c._cliente || "Cliente"}</span><span class="s"><b>${relativa(c.fecha)}, ${c.hora}</b> · ${c._servicios} · ${soles(c.total)}${c.adelanto ? " · adelanto " + soles(c.adelanto) : ""}</span><span class="s">${c.direccion}</span></span>
       <span class="der"><${Boton} chico tipo="primario" icono="check" onClick=${() => confirmarCita(c)}>Confirmar<//><${Boton} chico icono="chevron-right" titulo="Ver" onClick=${() => ir("agenda/cita/" + c.id)} /></span>
     </div>`)}</div>`;
 }

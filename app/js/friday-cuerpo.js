@@ -150,6 +150,8 @@ export default function Cuerpo({ sobre }) {
     const foco = () => setOculta(esMovil() && escribiendo()); addEventListener("focusin", foco); const sale = () => setTimeout(foco, 120); addEventListener("focusout", sale);
     return () => { clearTimeout(t1); clearInterval(t2); clearTimeout(t3); quitar && quitar(); removeEventListener("focusin", foco); removeEventListener("focusout", sale); };
   }, []);
+  // en el celular su aviso tapa lo de abajo: si sigues bajando la pantalla, se cierra solo
+  useEffect(() => { if (!globo || !esMovil()) return; const y0 = scrollY, f = () => { if (Math.abs(scrollY - y0) > 130) { clearTimeout(reloj.current); setGlobo(null); } }; addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [globo]);
   // se duerme si pasan 5 minutos sin que nadie la mire, y despierta con el primer movimiento
   useEffect(() => { let t = 0; const dormir = () => { if (animoActual === "tranquila" && !estado.oyendo) animo("duerme"); }, viva = () => { clearTimeout(t); t = setTimeout(dormir, 300000); if (animoActual === "duerme") animo("tranquila"); }; mira.subs.add(viva); viva(); return () => { clearTimeout(t); mira.subs.delete(viva); }; }, []);
   // ---- lo que pasa en el resto de FRIDAY

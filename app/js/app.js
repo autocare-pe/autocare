@@ -17,7 +17,7 @@ export const NAV = [
     { r: "plan", n: "Plan y revisión", i: "target", mod: "direccion", d: "Prioridades del trimestre, revisión semanal y mejoras" }] },
   { g: "Operación", items: [
     { r: "agenda", n: "Agenda", i: "calendar-days", mod: "agenda", d: "Citas, reservas web y capacidad" },
-    { r: "ordenes", n: "Órdenes de servicio", i: "clipboard-list", mod: "ordenes", d: "Recepción, proceso, calidad y entrega" }] },
+    { r: "ordenes", n: "Órdenes de servicio", i: "clipboard-list", mod: "ordenes", d: "Llegada, trabajo, revisión y entrega" }] },
   { g: "Clientes y ventas", items: [
     { r: "clientes", n: "Clientes", i: "users", mod: "clientes", d: "Ficha completa, vehículos y segmentos" },
     { r: "ventas", n: "Ventas", i: "filter", mod: "comercial", d: "Embudo, cotizaciones y seguimientos" },
@@ -164,7 +164,7 @@ function Lateral({ ruta }) {
         ${items.map(it => { const n = c[it.r] || 0, g = golpeLat(it.r, n); return html`<a class=${clases("nav-item", ruta.modulo === it.r && "activo")} href=${"#/" + it.r} title=${it.n}>
           <${Icono} n=${it.i} clase=${n > 0 && g > 0 ? "suena" : ""} key=${"i" + g} /><span>${it.n}</span>${n ? html`<span class="cuenta" key=${"n" + n}>${n}</span>` : null}</a>`; })}`;
     })}
-    ${ocultos > 0 && html`<button class="nav-item" style="width:100%;background:none;border:0;cursor:pointer;text-align:left" onClick=${() => setTodo(!todo)}><${Icono} n=${todo ? "chevron-up" : "chevron-down"} /><span>${todo ? "Ver menos" : "Ver todas las secciones"}</span></button>`}
+    ${ocultos > 0 && html`<button class="nav-item" aria-label=${todo ? "Ver menos" : "Ver todas las secciones"} aria-expanded=${!!todo} style="width:100%;background:none;border:0;cursor:pointer;text-align:left" onClick=${() => setTodo(!todo)}><${Icono} n=${todo ? "chevron-up" : "chevron-down"} /><span>${todo ? "Ver menos" : "Ver todas las secciones"}</span></button>`}
     ${ocultos > 0 && !todo && guardadas().length > 0 && html`<p class="nav-etapa">Etapa ${etapa().i + 1} de 3 · ${etapa().n}. Lo demás se abre solo al llegar a ${ETAPAS[etapa().i].hasta} servicios (llevas ${etapa().hechos}).</p>`}
     <div class="lateral-pie">
       <a class="yo" href="#/config/cuenta" title="Mi cuenta"><span class="avatar">${(u.nombre || "?").slice(0, 1).toUpperCase()}</span><div><b>${u.nombre}</b><small>${u.rol === "admin" ? "Administrador" : u.rol === "ventas" ? "Ventas" : "Técnico"}</small></div></a>

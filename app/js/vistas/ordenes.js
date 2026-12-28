@@ -1,10 +1,11 @@
 // AUTOCARE · Órdenes de servicio: recepción → proceso → control de calidad → listo → entregado
 // El mismo proceso cada vez (Gerber, El mito del emprendedor; Gawande, El efecto checklist).
+// Una regla para todo: el botón verde dice qué sigue. En el celular queda fijo abajo, como en «Mi día» (Krug: no me hagas pensar).
 import { html, useState, useEffect } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo } from "../app.js";
-import { Boton, BotonAccion, Icono, Hoja, Entrada, Numero, Dinero, Area, Selector, Segmentos, Chips, Pestanas, Insignia, Vacio, Fila, Par, Check, AvisoLinea, Tabla, Firma, Bloque, Sellos, aviso, confirmar, preguntar, menu, useFicha, b, celebrar } from "../ui.js";
+import { Boton, BotonAccion, Icono, Hoja, Entrada, Numero, Dinero, Area, Selector, Segmentos, Chips, Pestanas, Insignia, Vacio, Fila, Par, Check, AvisoLinea, Tabla, Firma, Bloque, Sellos, MasDatos, SiguientePaso, aviso, confirmar, preguntar, menu, useFicha, b, celebrar } from "../ui.js";
 import { ElegirCliente, ElegirVehiculo, ElegirServicios, CampoFotos, enviarWa, EstadoBadge } from "../piezas.js";
 import { hoy, fechaCorta, relativa, duracion, soles, nombreDe, clases, n0, suma, hace, fechaHora, esMovil } from "../util.js";
 import { estadoDe, ESTADOS, PASOS_ORDEN, ZONAS, DANOS, PARTES, COBROS, METODOS } from "../esquema.js";
@@ -91,6 +92,13 @@ export function NuevaOrden({ cerrar }) {
 }
 
 // ---------------------------------------------------------------- detalle (una página por orden)
+const VOLVER = { recepcion: "Volver a la llegada", proceso: "Volver al trabajo", calidad: "Volver a la revisión", listo: "Volver al cobro y la entrega" };
+/** Lo que sigue en la orden: fijo abajo en el celular; en la laptop, el botón grande de su columna */
+function Sigue({ t, icono = "arrow-right", f }) {
+  return esMovil() ? html`<${SiguientePaso} t=${t} icono=${icono} f=${f} />` : html`<div style="margin-top:14px"><${Boton} tipo="primario" grande bloque icono=${icono} onClick=${f}>${t}<//></div>`;
+}
+/** Abre la cámara (o la galería) del bloque de fotos que se le diga */
+const tomarFotos = id => { const c = document.getElementById(id), i = c && c.querySelector('input[type="file"]'); if (!i) return; c.scrollIntoView({ block: "center" }); i.click(); };
 function Detalle({ id }) {
   D.useDatos();
   const o = D.uno("ordenes", id);
@@ -124,11 +132,12 @@ function Detalle({ id }) {
     <${NotasCliente} o=${o} cli=${cli} />
     <${MensajesOrden} o=${o} cli=${cli} />
     ${o.estado === "anulado" ? html`<${AvisoLinea} c="rojo" icono="circle-alert">Orden anulada${o.motivo ? ": " + o.motivo : ""}.<//>` : html`
-    <div class="etapas">${PASOS_ORDEN.map((p, i) => html`<button class=${clases("etapa", i < paso && "hecha", p === ver && "actual")} onClick=${() => i <= paso && setVer(p)}><span>${ESTADOS.ordenes[p].n}</span></button>`)}</div>`}
+    <div class="etapas">${PASOS_ORDEN.map((p, i) => html`<button class=${clases("etapa", i < paso && "hecha", p === ver && "actual")} aria-label=${`Paso ${i + 1} de 5: ${ESTADOS.ordenes[p].n}`} aria-current=${p === ver ? "step" : null} disabled=${i > paso} onClick=${() => i <= paso && setVer(p)}><span>${ESTADOS.ordenes[p].n}</span></button>`)}</div>`}
     ${ver === "recepcion" && html`<${Recepcion} o=${o} g=${g} cli=${cli} puede=${puede} />`}
     ${ver === "proceso" && html`<${Proceso} o=${o} g=${g} puede=${puede} />`}
     ${ver === "calidad" && html`<${Calidad} o=${o} g=${g} puede=${puede} />`}
-    ${(ver === "listo" || ver === "entregado" || ver === "anulado") && html`<${Cierre} o=${o} g=${g} cli=${cli} puede=${puede} />`}`;
+    ${(ver === "listo" || ver === "entregado" || ver === "anulado") && html`<${Cierre} o=${o} g=${g} cli=${cli} puede=${puede} />`}
+    ${EN_CURSO.includes(o.estado) && ver !== o.estado && html`<${Sigue} t=${VOLVER[o.estado]} f=${() => setVer(o.estado)} />`}`;
 }
 
 // Lo que nos dijo el cliente, siempre a la vista (Danny Meyer: «colecciona los puntos» y úsalos en el servicio)
@@ -152,7 +161,7 @@ function MensajesOrden({ o, cli }) {
   const enviar = m => { enviarWa(cli.tel, N.textoMensaje(o, m)); N.marcarEnviado(o, m.k); };
   return html`<section class="mensajes-orden">${ms.map(m => html`<div class=${clases("msj", m.enviado ? "ok" : m.pendiente && "pend")}>
       <${Icono} n=${m.enviado ? "circle-check" : m.i} /><span class="cuerpo"><b>${m.n}</b><small>${m.enviado ? "Enviado " + hace(m.enviado) : m.sinTel ? "Falta su WhatsApp" : m.pendiente ? "Por enviar" : "Todavía no"}</small></span>
-      ${!m.sinTel && (m.pendiente || m.enviado) ? html`<${Boton} chico tipo=${m.pendiente ? "primario" : "fantasma"} icono=${m.pendiente ? "send" : null} onClick=${() => enviar(m)}>${m.pendiente ? "Enviar" : "Reenviar"}<//>` : null}</div>`)}</section>`;
+      ${!m.sinTel && (m.pendiente || m.enviado) ? html`<${Boton} chico tipo=${m.pendiente ? "" : "fantasma"} icono=${m.pendiente ? "send" : null} onClick=${() => enviar(m)}>${m.pendiente ? "Enviar" : "Reenviar"}<//>` : null}</div>`)}</section>`;
 }
 // Fotos: se borran solas a los días que elijas (Mis datos). Aquí las conservas o las guardas para tu web.
 function ConservarFotos({ o, g, puede }) {
@@ -206,29 +215,37 @@ function Recepcion({ o, g, cli, puede }) {
     // Si otra persona lleva el WhatsApp, la revisión le llega sola para que la envíe (un paso menos en campo)
     if (!yoEnvio && !rec.enviada && !rec.porEnviar && (items.length || (o.fotosAntes || []).length)) setTimeout(() => pasar(true), 50);
   };
+  const fotos = (o.fotosAntes || []).length, [verZonas, setVerZonas] = useState(items.length > 0), golpes = items.length || verZonas ? "si" : rec.sinDanos ? "no" : "";
+  const elegirGolpes = async v => {
+    if (v === "si") { setVerZonas(true); return; }
+    if (items.length && !(await confirmar({ titulo: "¿Borrar lo que marcaste?", texto: "Marcaste " + items.map(x => x.zona.toLowerCase()).join(", ") + ".", si: "Sí, está todo bien", peligro: true }))) return;
+    setVerZonas(false); setRec({ items: [], sinDanos: Date.now() });
+  };
   return html`<div class="columnas">
     <div>
       ${cerrada && html`<div style="margin-bottom:14px"><${AvisoLinea} icono="lock">Revisión cerrada al entregar${o.entregado ? " el " + fechaHora(o.entregado) : ""}. Ya no se puede cambiar.<//></div>`}
-      <${Bloque} titulo="Estado del auto al llegar" sub=${cerrada ? "" : "Toca una zona si tiene algún detalle. Protege tu trabajo ante reclamos."}>
-        <div class="zonas">${ZONAS.map(z => { const e = estadoZona(z), it = items.find(i => i.zona === z); return html`<button class=${clases("zona", e !== "ok" && "mal")} disabled=${!edita} onClick=${() => edita && marcar(z)}><b>${z}</b><span class=${e === "ok" ? "mas-tenue chico" : "chico"}>${DANOS[e]}${it && it.nota ? ": " + it.nota : ""}</span></button>`; })}</div>
+      <div id="fotos-llegada"><${Bloque} titulo="Fotos de cómo llegó" sub=${o.fotosBorradas ? "Se borraron " + hace(o.fotosBorradas.en) + " para mantener el sistema liviano." : ""}><${CampoFotos} valor=${o.fotosAntes || []} cambiar=${v => g({ fotosAntes: v, recepcion: Object.assign({}, rec, { fotos: v, editado: Date.now() }) })} tipo="orden" nombre=${"antes " + (o.numero || "")} soloLeer=${!edita} ayuda="4 esquinas, interior y cualquier daño. Te protegen si alguien reclama un rayón." /><//></div>
+      <${Bloque} titulo="¿Tiene algún golpe o rayón?">
+        ${edita ? html`<${Segmentos} valor=${golpes} cambiar=${elegirGolpes} bloque opciones=${[{ v: "no", n: "No, todo bien" }, { v: "si", n: "Sí, marcar dónde" }]} />` : !items.length && html`<p class="nota">Llegó sin golpes ni rayones anotados.</p>`}
+        ${golpes === "si" && html`<div class="zonas" style=${edita ? "margin-top:12px" : ""}>${ZONAS.map(z => { const e = estadoZona(z), it = items.find(i => i.zona === z); return html`<button class=${clases("zona", e !== "ok" && "mal")} disabled=${!edita} aria-label=${z + ": " + DANOS[e]} onClick=${() => edita && marcar(z)}><b>${z}</b>${e !== "ok" && html`<span class="chico">${DANOS[e]}${it && it.nota ? ": " + it.nota : ""}</span>`}</button>`; })}</div>`}
       <//>
-      <${Bloque} titulo="Fotos de llegada" sub=${o.fotosBorradas ? "Se borraron " + hace(o.fotosBorradas.en) + " para mantener el sistema liviano." : ""}><${CampoFotos} valor=${o.fotosAntes || []} cambiar=${v => g({ fotosAntes: v, recepcion: Object.assign({}, rec, { fotos: v, editado: Date.now() }) })} tipo="orden" nombre=${"antes " + (o.numero || "")} soloLeer=${!edita} ayuda="4 esquinas, interior y cualquier daño. Son tu respaldo y luego tu antes y después." /><//>
     </div>
     <div>
       <div class="panel form">
-        <${Entrada} etiqueta="Objetos de valor en el auto" valor=${rec.objetos} cambiar=${v => setRec({ objetos: v })} placeholder="Lentes, cargador, monedas…" disabled=${!edita} />
-        <${Area} etiqueta="Observaciones" valor=${rec.obs} cambiar=${v => setRec({ obs: v })} placeholder="Pedidos del cliente, manchas difíciles…" disabled=${!edita} />
-        <div class="separador"></div>
-        <div class="titulo-seccion"><h3>Conformidad del cliente</h3><p>Opcional. Si no responde, al entregar queda registrado «sin observaciones hasta la entrega».</p></div>
-        <${EstadoConformidad} rec=${rec} cl=${cl} desact=${desact} cerrada=${cerrada} />
+        <div class="titulo-seccion"><h3>Que el cliente lo vea</h3><p>Es opcional: puedes empezar sin esto.</p></div>
+        ${(rec.enviada || cl || desact) && html`<${EstadoConformidad} rec=${rec} cl=${cl} desact=${desact} cerrada=${cerrada} />`}
         ${edita && !firmando && html`
           <label class=${clases("conforme-check", cl && cl.estado === "conforme" && "si")}><input type="checkbox" checked=${!!(cl && cl.estado === "conforme")} onChange=${e => enPersona(e.currentTarget.checked)} />
-            <span><b>El cliente revisó y está conforme</b><small>Muéstrale las fotos en tu celular y que marque aquí. Se puede desmarcar hasta entregar.</small></span></label>
+            <span><b>El cliente revisó y está conforme</b><small>Muéstrale las fotos en tu celular.</small></span></label>
           <div class="btns">${cli && (yoEnvio ? html`<${Boton} icono="send" onClick=${enviar}>${rec.enviada ? "Reenviar por WhatsApp" : "Enviar por WhatsApp"}<//>`
             : rec.enviada ? html`<span class="nota">✓ ${quien} se la envió</span>` : rec.porEnviar ? html`<span class="nota">✓ Pasada a ${quien} para enviar</span>` : html`<${Boton} icono="send" onClick=${() => pasar()}>Que ${quien} se la envíe<//>`)}<${Boton} tipo="fantasma" icono="signature" onClick=${() => setFirmando(true)}>${cl && cl.via === "firma" ? "Rehacer firma" : "Prefiere firmar"}<//></div>`}
         ${edita && firmando && html`<${Firma} cambiar=${d => d && firmar(d)} /><${Boton} tipo="fantasma" chico onClick=${() => setFirmando(false)}>Cancelar<//>`}
       </div>
-      ${puede && o.estado === "recepcion" && html`<div style="margin-top:14px"><${Boton} tipo="primario" grande bloque icono="play" onClick=${empezar}>Empezar el trabajo<//><p class="nota" style="margin-top:6px">No necesitas esperar la respuesta del cliente para empezar.</p></div>`}
+      <div style="margin-top:12px"><${MasDatos} titulo="Anotar algo más (opcional)" abierto=${!!(rec.objetos || rec.obs)}>
+        <${Entrada} etiqueta="Objetos de valor en el auto" valor=${rec.objetos} cambiar=${v => setRec({ objetos: v })} placeholder="Lentes, cargador, monedas…" disabled=${!edita} />
+        <${Area} etiqueta="Observaciones" valor=${rec.obs} cambiar=${v => setRec({ obs: v })} placeholder="Pedidos del cliente, manchas difíciles…" disabled=${!edita} /><//></div>
+      ${puede && o.estado === "recepcion" && !fotos && html`<p style="margin:14px 0 0"><button type="button" class="enlace-btn" onClick=${empezar}>Empezar sin fotos</button></p>`}
+      ${puede && o.estado === "recepcion" && (fotos ? html`<${Sigue} t="Empezar el trabajo" icono="play" f=${empezar} />` : html`<${Sigue} t="Tomar las fotos de cómo llegó" icono="camera" f=${() => tomarFotos("fotos-llegada")} />`)}
     </div></div>`;
 }
 function EstadoConformidad({ rec, cl, desact, cerrada }) {
@@ -265,20 +282,22 @@ function Proceso({ o, g, puede }) {
   const marcar = (i, v) => g({ pasos: pasos.map((p, j) => (j === i ? Object.assign({}, p, { ok: v, en: v ? Date.now() : null }) : p)) });
   const agregar = async () => { const t = await preguntar({ titulo: "Agregar paso", etiqueta: "Paso", si: "Agregar" }); if (t) g({ pasos: [...pasos, { t, ok: false }] }); };
   const usos = (i, v) => { const p = D.uno("productos", consumo[i].productoId); g({ consumo: consumo.map((c, j) => (j === i ? Object.assign({}, c, { usos: v || 0, costo: Math.round(n0(v) * N.costoUso(p) * 100) / 100 }) : c)) }); };
+  const terminar = () => g({ estado: "calidad", reloj: Object.assign({}, o.reloj, { desde: null, acum: n0((o.reloj || {}).acum) + ((o.reloj || {}).desde ? Date.now() - o.reloj.desde : 0) }) });
   return html`<div class="columnas">
     <div>
       <${Cronometro} o=${o} g=${g} puede=${puede} />
-      <${Bloque} titulo="Pasos" sub=${pasos.length ? `${hechos} de ${pasos.length}` : "Agrega los pasos de cada servicio en Configuración → Servicios"} der=${puede && html`<${Boton} chico tipo="fantasma" icono="plus" onClick=${agregar}>Paso<//>`} clase="" >
-        ${pasos.length > 0 && html`<div class="grupo">${pasos.map((p, i) => html`<div class=${clases("fila compacta", p.ok && "hecha")}><${Check} si=${p.ok} cambiar=${v => puede && marcar(i, v)} /><span class="cuerpo"><span class="t">${p.t}</span></span></div>`)}</div>`}
+      <${Bloque} titulo="Pasos" sub=${pasos.length ? `${hechos} de ${pasos.length}` : ""} der=${puede && html`<${Boton} chico tipo="fantasma" icono="plus" onClick=${agregar}>Paso<//>`} clase="" >
+        ${pasos.length > 0 ? html`<div class="grupo">${pasos.map((p, i) => html`<div class=${clases("fila compacta toca", p.ok && "hecha")} onClick=${() => puede && marcar(i, !p.ok)}><${Check} titulo=${p.t} si=${p.ok} cambiar=${v => puede && marcar(i, v)} /><span class="cuerpo"><span class="t">${p.t}</span></span></div>`)}</div>`
+          : html`<p class="nota">Lava como siempre. Si quieres una lista para marcar, agrégala en Configuración → Servicios.</p>`}
       <//>
     </div>
     <div>
-      <${Bloque} titulo="Insumos usados" sub="Se descuentan del inventario al entregar">
+      ${(consumo.length > 0 || !esMovil()) && html`<${Bloque} titulo="Insumos usados" sub="Se descuentan del inventario al entregar">
         ${consumo.length ? html`<div class="grupo">${consumo.map((c, i) => html`<div class="fila compacta"><span class="cuerpo"><span class="t">${c.nombre}</span><span class="s">${soles(c.costo)}</span></span>
           <span class="der" style="width:110px"><${Numero} valor=${c.usos} cambiar=${v => usos(i, v)} sufijo="usos" aria-label=${"Usos de " + c.nombre} /></span></div>`)}</div>`
           : html`<p class="nota">Los servicios no tienen receta de insumos. Agrégala en Configuración → Servicios para saber tu costo real.</p>`}
-      <//>
-      ${puede && html`<${Boton} tipo="primario" grande bloque icono="shield-check" onClick=${() => g({ estado: "calidad", reloj: Object.assign({}, o.reloj, { desde: null, acum: n0((o.reloj || {}).acum) + ((o.reloj || {}).desde ? Date.now() - o.reloj.desde : 0) }) })}>Pasar a control de calidad<//>`}
+      <//>`}
+      ${puede && o.estado === "proceso" && html`<${Sigue} t="Ya terminé: revisar" icono="shield-check" f=${terminar} />`}
     </div></div>`;
 }
 
@@ -286,23 +305,26 @@ function Proceso({ o, g, puede }) {
 function Calidad({ o, g, puede }) {
   const lista = N.calidadDeOrden(o), partes = N.partesOrden(o);
   const marcas = o.calidad || [];
-  const ok = t => (marcas.find(m => m.t === t) || {}).ok;
+  const fotos = (o.fotosDespues || []).length, pideFotos = t => /^Fotos de después/i.test(t);
+  const ok = t => !!(marcas.find(m => m.t === t) || {}).ok || (pideFotos(t) && fotos > 0);   // con las fotos ya puestas, ese punto se marca solo
   const marcar = (t, v) => g({ calidad: [...marcas.filter(m => m.t !== t), { t, ok: v }] });
-  const hechos = lista.filter(x => ok(x.t)).length, todo = hechos === lista.length;
+  const hechos = lista.filter(x => ok(x.t)).length, falta = lista.filter(x => !ok(x.t) && !pideFotos(x.t));
+  const verFalta = () => { const e = document.querySelector(".revision .fila:not(.hecha)"); if (!e) return; e.scrollIntoView({ block: "center", behavior: "smooth" }); e.classList.add("mira"); setTimeout(() => e.classList.remove("mira"), 1600); };
   const aprobar = async () => {
-    if (!todo) return aviso("Revisa todos los puntos antes de aprobar.", { error: true });
-    if (!(o.fotosDespues || []).length && !(await confirmar({ titulo: "No hay fotos de después", texto: "Son tu antes y después y tu respaldo. ¿Aprobar igual?", si: "Aprobar igual" }))) return;
+    if (falta.length) return verFalta();
+    if (!fotos && !(await confirmar({ titulo: "¿Seguir sin fotos?", texto: "Son tu antes y después y tu respaldo si alguien reclama.", si: "Seguir sin fotos" }))) return;
     g({ estado: "listo", fin: Date.now(), minutosReales: minutosReloj(o) || N.minutosEstandar(o), calidadOk: !(o.reintentos > 0) });
     if (!N.soyWhatsapp()) N.avisarA(N.idWhatsapp(), `✨ <b>Auto listo</b>: ${o._cliente || ""} · ${o._vehiculo || ""}\nAvísale desde la app (Inicio → Por enviar).`, "ordenes/" + o.id);
   };
   const corregir = () => { g({ estado: "proceso", reintentos: n0(o.reintentos) + 1, reloj: Object.assign({}, o.reloj, { desde: Date.now() }) }); aviso("Vuelve a proceso. Cuenta como reproceso en tus indicadores."); };
   return html`<div class="columnas">
-    <div><${Bloque} titulo="Revisión final" sub=${`Según lo que hiciste: ${partes.map(p => PARTES[p] || p).join(" · ")} · ${hechos} de ${lista.length}`}>
-      <div class="grupo">${lista.map(x => html`<div class=${clases("fila compacta", ok(x.t) && "hecha")}><${Check} si=${ok(x.t)} cambiar=${v => puede && marcar(x.t, v)} /><span class="cuerpo"><span class="t" style="white-space:normal">${x.t}</span>${x.a === "siempre" ? html`<span class="s">Siempre</span>` : null}</span></div>`)}</div>
-      <p class="nota" style="margin-top:8px">La lista se arma con las partes que trabaja cada servicio. Cámbiala en Configuración → Servicios → Revisión final.</p><//></div>
+    <div><${Bloque} titulo="Revisa antes de entregar" sub=${`${hechos} de ${lista.length} · ${partes.map(p => (PARTES[p] || p).toLowerCase()).join(", ")}`}>
+      <div class="grupo revision">${lista.map(x => html`<div class=${clases("fila compacta toca", ok(x.t) && "hecha")} onClick=${() => puede && (pideFotos(x.t) && !ok(x.t) ? tomarFotos("fotos-despues") : marcar(x.t, !ok(x.t)))}><${Check} titulo=${x.t} si=${ok(x.t)} cambiar=${v => puede && marcar(x.t, v)} /><span class="cuerpo"><span class="t" style="white-space:normal">${x.t}</span></span></div>`)}</div><//></div>
     <div>
-      <${Bloque} titulo="Fotos de después"><${CampoFotos} valor=${o.fotosDespues || []} cambiar=${v => g({ fotosDespues: v })} tipo="orden" nombre=${"despues " + (o.numero || "")} soloLeer=${!puede} ayuda="Mismos ángulos que las de llegada. Son tu mejor publicidad." /><//>
-      ${puede && html`<div class="btns"><${Boton} tipo="primario" grande icono="circle-check" onClick=${aprobar} disabled=${!todo}>Aprobar: auto listo<//><${Boton} grande onClick=${corregir}>Falta corregir<//></div>`}
+      <div id="fotos-despues"><${Bloque} titulo="Fotos de cómo quedó"><${CampoFotos} valor=${o.fotosDespues || []} cambiar=${v => g({ fotosDespues: v })} tipo="orden" nombre=${"despues " + (o.numero || "")} soloLeer=${!puede} ayuda="Desde los mismos lados que las de llegada. Son tu mejor publicidad." /><//></div>
+      ${puede && o.estado === "calidad" && html`<div class="btns">${!falta.length && !fotos && html`<${Boton} onClick=${aprobar}>Seguir sin fotos<//>`}<${Boton} tipo="fantasma" onClick=${corregir}>Algo quedó mal: volver al trabajo<//></div>`}
+      ${puede && o.estado === "calidad" && (falta.length ? html`<${Sigue} t=${falta.length === 1 ? "Te falta revisar 1 punto" : `Te falta revisar ${falta.length} puntos`} icono="list-checks" f=${verFalta} />`
+        : !fotos ? html`<${Sigue} t="Tomar las fotos de cómo quedó" icono="camera" f=${() => tomarFotos("fotos-despues")} />` : html`<${Sigue} t="Auto listo" icono="circle-check" f=${aprobar} />`)}
     </div></div>`;
 }
 
@@ -312,19 +334,23 @@ function Cierre({ o, g, cli, puede }) {
   const [cobro, setCobro] = useState(null);
   const [editar, setEditar] = useState(false);
   const fid = cli ? N.fidelidad(cli) : null;
-  const entregar = () => {
-    if (s.saldo > 0 && !confirm(`Falta cobrar ${soles(s.saldo)}. ¿Entregar igual? Quedará en Por cobrar.`)) return;
+  const cobrable = s.cobra && s.saldo > 0 && puede && D.puedeEditar("pagos"), conSello = !!(fid && fid.activo && !o.sello && puede && (!o.cobro || o.cobro === "normal"));
+  const darSello = () => { const r = N.sumarSello(cli, o.id); aviso(r.sumados > 1 ? `Sumaste ${r.sumados} sellos (incluye el regalo de bienvenida).` : "Sello sumado."); };
+  const porMandar = o.estado === "entregado" && N.soyWhatsapp() && N.mensajesOrden(o).some(m => m.k === "entrega" && m.pendiente);
+  const mandarFotos = () => { enviarWa(cli.tel, N.mensaje("entrega", N.varsOrden(o))); N.marcarEnviado(o, "entrega"); };
+  const entregar = async () => {
+    if (s.saldo > 0 && !(await confirmar({ titulo: `Falta cobrar ${soles(s.saldo)}`, texto: "Si lo entregas así, queda anotado en «Por cobrar».", si: "Entregar igual" }))) return;
     (o.consumo || []).forEach(c => { if (n0(c.usos) > 0) { const p = D.uno("productos", c.productoId); if (p) N.moverInventario({ productoId: p.id, tipo: "salida", cantidad: n0(p.rinde) > 0 ? n0(c.usos) / n0(p.rinde) : n0(c.usos), motivo: "Orden " + (o.numero || ""), ordenId: o.id }); } });
     // Si el cliente no respondió la revisión de llegada, queda «sin observaciones hasta la entrega» con la hora.
     const rec = o.recepcion || {}, tacita = !respuestaCliente(o);
     const recepcion = Object.assign({}, rec, tacita ? { cliente: { estado: "sin observaciones", en: Date.now(), via: "hasta la entrega" } } : {}, { cerrada: Date.now() });
-    const fin = g({ estado: "entregado", entregado: Date.now(), recepcion, costoInsumos: suma(o.consumo || [], "costo"), minutosReales: o.minutosReales || minutosReloj(o) || N.minutosEstandar(o), fin: o.fin || Date.now() }) || o;
+    g({ estado: "entregado", entregado: Date.now(), recepcion, costoInsumos: suma(o.consumo || [], "costo"), minutosReales: o.minutosReales || minutosReloj(o) || N.minutosEstandar(o), fin: o.fin || Date.now() });
     if (o.citaId) D.cambiar("citas", o.citaId, { estado: "completada" });
     celebrar(null, 1.4);   // el auto entregado es el pico del servicio
     // Un solo mensaje después: fotos, una estrella, Google y su premio. La reseña no se pide en el lugar (regla de Google);
     // si no califica, al día siguiente aparece «Recordarle su opinión» en la bandeja de quien lleva el WhatsApp.
     if (!cli || !cli.tel) aviso("Entregado.");
-    else if (N.soyWhatsapp()) aviso("Entregado. Mándale sus fotos, su estrella y su premio.", { accion: { n: "Enviar ahora", f: () => { enviarWa(cli.tel, N.mensaje("entrega", N.varsOrden(fin))); N.marcarEnviado(fin, "entrega"); } } });
+    else if (N.soyWhatsapp()) aviso("Entregado. Falta mandarle sus fotos y su premio.");
     else { N.avisarA(N.idWhatsapp(), `🎉 <b>Entregado</b>: ${o._cliente || ""} · ${o._vehiculo || ""}\nEnvíale sus fotos, su estrella y su premio (Inicio → Por enviar).`, "ordenes/" + o.id); aviso("Entregado. " + N.nombreWhatsapp() + " le envía sus fotos y su premio."); }
   };
   return html`<div class="columnas">
@@ -342,7 +368,7 @@ function Cierre({ o, g, cli, puede }) {
       ${fid && fid.activo && html`<${Bloque} titulo="Tarjeta de sellos"><div class="panel">
         <${Sellos} actuales=${fid.actuales} cada=${fid.cada} />
         <p style="margin:12px 0">${fid.disponibles ? html`<b>¡Tiene ${fid.disponibles} premio disponible!</b> ${fid.premio}. Para usarlo, pon el tipo de cobro en «Premio de fidelidad» y toca Canjear.` : fid.sellos ? `${fid.sellos} de ${fid.cada} sellos. Le faltan ${fid.cada - fid.sellos} para su regalo: ${N.premioCorto(fid.premio)}.` : `Aún no tiene sellos. Al sumar el primero recibe ${fid.regalo} de regalo: se siente más cerca del premio y vuelve antes.`}</p>
-        <div class="btns">${o.sello ? html`<span class="nota">✓ Ya sumaste el sello de esta orden</span>` : puede && (!o.cobro || o.cobro === "normal") && html`<${Boton} tipo="primario" chico icono="sparkles" onClick=${() => { const r = N.sumarSello(cli, o.id); aviso(r.sumados > 1 ? `Sumaste ${r.sumados} sellos (incluye el regalo de bienvenida).` : "Sello sumado."); }}>${fid.sellos ? "Sumar sello" : `Sumar primer sello (+${fid.regalo})`}<//>`}
+        <div class="btns">${o.sello ? html`<span class="nota">✓ Ya sumaste el sello de esta orden</span>` : puede && (!o.cobro || o.cobro === "normal") && html`<${Boton} chico icono="sparkles" onClick=${darSello}>${fid.sellos ? "Sumar sello" : `Sumar primer sello (+${fid.regalo})`}<//>`}
           ${fid.disponibles > 0 && puede && html`<${Boton} chico icono="gift" onClick=${() => { N.canjearPremio(cli); g({ cobro: "premio" }); aviso("Premio canjeado. La tarjeta vuelve a empezar."); }}>Canjear premio<//>`}
           <${Boton} chico icono="qr-code" onClick=${() => import("../app.js").then(m => m.abrir(() => import("./acceso.js"), "AccesoCliente", { id: cli.id }))}>Darle su tarjeta<//></div>
         <p class="nota" style="margin-top:8px">Dale su tarjeta ahora, mientras ve su auto terminado: el final es lo que más recuerda.</p>
@@ -354,11 +380,11 @@ function Cierre({ o, g, cli, puede }) {
           <p class="tenue">${o.minutosReales ? "Tiempo real " + duracion(o.minutosReales) + " · estándar " + duracion(N.minutosEstandar(o)) : ""}</p>
           ${o.calificacion ? html`<p style="margin-top:10px">Calificación: <b>${o.calificacion} de 5</b>${o.nps !== undefined && o.nps !== null && o.nps !== "" ? " · recomendaría " + o.nps + "/10" : ""}${o.comentario ? html`<br /><span class="tenue">«${o.comentario}»</span>` : ""}</p>` : html`<p class="nota" style="margin-top:10px">Aún no califica. Lo hace con un toque en su enlace personal.</p>`}
           <${ConservarFotos} o=${o} g=${g} puede=${puede} />
-        </div>` : html`<div class="panel form">
-          ${s.cobra && s.saldo > 0 && puede && D.puedeEditar("pagos") && html`<${Boton} tipo="primario" grande bloque icono="banknote" onClick=${() => setCobro(true)}>Cobrar ${soles(s.saldo)}<//>`}
-
-          ${puede && html`<${Boton} tipo=${s.saldo > 0 ? "" : "primario"} grande bloque icono="circle-check" onClick=${entregar}>Entregar el auto<//>`}
-        </div>`}
+        </div>` : puede && o.estado !== "anulado" && cobrable && html`<div class="btns">${o.estado === "listo" ? html`<${Boton} icono="circle-check" onClick=${entregar}>Entregar sin cobrar<//>` : html`<${Boton} icono="banknote" onClick=${() => setCobro(true)}>Cobrar por adelantado<//>`}</div>`}
+      ${puede && o.estado === "listo" && (cobrable ? html`<${Sigue} t=${"Cobrar " + soles(s.saldo)} icono="banknote" f=${() => setCobro(true)} />`
+        : conSello ? html`<${Sigue} t=${fid.sellos ? "Sumar su sello" : `Sumar su primer sello (+${fid.regalo})`} icono="sparkles" f=${darSello} />` : html`<${Sigue} t="Entregar el auto" icono="circle-check" f=${entregar} />`)}
+      ${o.estado === "entregado" && (cobrable ? html`<${Sigue} t=${"Cobrar " + soles(s.saldo)} icono="banknote" f=${() => setCobro(true)} />`
+        : porMandar ? html`<${Sigue} t="Enviarle sus fotos y su premio" icono="send" f=${mandarFotos} />` : html`<${Sigue} t="Listo: volver a Mi día" f=${() => ir("")} />`)}
     </div>
     ${cobro && html`<${FormPago} o=${o} saldo=${s.saldo} cerrar=${() => setCobro(null)} />`}
     ${editar && html`<${EditarItems} o=${o} g=${g} cerrar=${() => setEditar(false)} />`}
