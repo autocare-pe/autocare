@@ -44,12 +44,15 @@ export function fraseClima(c, f = hoy()) {
   const d = c && c.dias[f]; if (!d) return "";
   const mm = d.mm + d.mm6; return `${Math.round(d.min)}° a ${Math.round(d.max)}°, ${mm < .3 ? "sin lluvia" : d.horas.length ? "puede llover " + tramo(d.horas) : mm < 2 ? "quizá alguna llovizna" : "con lluvia probable"}`;
 }
+/** Citas por fuera entre las 10:30 y las 3, sin lluvia: con este sol el agua se seca sola y marca los vidrios */
+const PLENO_SOL = c => { const m = minutos(c.hora || "0:0"); return m < 15 * 60 && m + (n0(c.minutos) || 60) > 10.5 * 60; };
+export const consejoSol = (cs, d) => (d && d.mm + d.mm6 < .3 && cs.some(PLENO_SOL) ? "Te toca sol fuerte: pide sombra, trabaja por partes y seca primero los vidrios." : "");
 async function verClima(txt) {
   const f = fechaDe(txt).fecha || hoy(); let c; try { c = await clima(); } catch (e) { return { texto: "No pude ver el clima ahora. Revisa tu internet e inténtalo otra vez." }; }
   const d = c.dias[f]; if (!d) return { texto: `Todavía no hay pronóstico para ${cuando(f)}.`, sub: "Puedo ver unos 9 días hacia adelante." };
   const cs = activasDesde(f).filter(x => x.fecha === f), choca = cs.filter(x => d.horas.some(h => h >= Math.floor(minutos(x.hora || "0:0") / 60) && h <= Math.floor((minutos(x.hora || "0:0") + (n0(x.minutos) || 60)) / 60)));
   const otros = Object.keys(c.dias).filter(x => x > f).slice(0, 4);
-  return { texto: `${capital(cuando(f))} en Arequipa: ${fraseClima(c, f)}.${f === hoy() ? ` Ahora hay ${c.ahora}°.` : ""}`, sub: choca.length ? `Ojo: la lluvia se cruza con ${choca.length === 1 ? `la cita de ${choca[0]._cliente} (${choca[0].hora})` : `${choca.length} citas`}. Busca un lugar techado o propón otra hora.` : cs.length ? "No se cruza con tus citas 👌" : "", animo: choca.length ? "alerta" : "",
+  return { texto: `${capital(cuando(f))} en Arequipa: ${fraseClima(c, f)}.${f === hoy() ? ` Ahora hay ${c.ahora}°.` : ""}`, sub: choca.length ? `Ojo: la lluvia se cruza con ${choca.length === 1 ? `la cita de ${choca[0]._cliente} (${choca[0].hora})` : `${choca.length} citas`}. Busca un lugar techado o propón otra hora.` : consejoSol(cs, d) || (cs.length ? "No se cruza con tus citas 👌" : ""), animo: choca.length ? "alerta" : "",
     filas: otros.map(x => ({ t: capital(fechaCorta(x)), d: fraseClima(c, x), i: DIBUJO(c.dias[x].s)[0] })), nota: "Clima: MET Norway (CC BY 4.0)", acciones: choca.length === 1 ? [btnDecir("Mover esa cita", "mueve la cita de " + choca[0]._cliente)] : [] };
 }
 
@@ -148,7 +151,7 @@ export async function empezarDia() {
   const H = hoy(), cs = activasDesde(H).filter(c => c.fecha === H), ts = D.lista("tareas").filter(t => MI_TAREA(t) && t.fecha && t.fecha <= H), l = loQueToca(); let c = climaGuardado(); try { c = c || await Promise.race([clima(), new Promise(r => setTimeout(() => r(null), 2500))]); } catch (e) { }
   const nCitas = cs.length ? `tienes ${plural(cs.length, "cita")}, la primera a las ${cs[0].hora}` : "no tienes citas", fr = c && fraseClima(c, H);
   const resv = l.filter(x => x.k.startsWith("reserva:")).length, msj = l.filter(x => x.k.startsWith("msg:") || x.k.startsWith("lead:")).length, meta = METAS_MES[H.slice(0, 7)], van = D.lista("ordenes").filter(o => !o.prueba && o.estado === "entregado" && String(o.fecha).slice(0, 7) === H.slice(0, 7)).length;
-  return { animo: "feliz", texto: `${saludoHora()}, ${jefe()}. Hoy, ${fechaLarga(H)}, ${nCitas}.`, lista: [fr && `Clima: ${fr}.`, ts.length ? `${plural(ts.length, "pendiente")}${ts.some(t => t.fecha < H) ? `, ${ts.filter(t => t.fecha < H).length} de días pasados` : ""}. El primero: ${ts.sort((a, b) => (a.fecha + (a.hora || "99")).localeCompare(b.fecha + (b.hora || "99")))[0].titulo}.` : "Ningún pendiente.", resv && `${plural(resv, "reserva")} por confirmar.`, msj && `${plural(msj, "persona")} esperando que le escribas.`, meta && `Van ${van} de ${meta} servicios en el mes.`].filter(Boolean),
+  return { animo: "feliz", texto: `${saludoHora()}, ${jefe()}. Hoy, ${fechaLarga(H)}, ${nCitas}.`, lista: [fr && `Clima: ${fr}.`, c && consejoSol(cs, c.dias[H]), ts.length ? `${plural(ts.length, "pendiente")}${ts.some(t => t.fecha < H) ? `, ${ts.filter(t => t.fecha < H).length} de días pasados` : ""}. El primero: ${ts.sort((a, b) => (a.fecha + (a.hora || "99")).localeCompare(b.fecha + (b.hora || "99")))[0].titulo}.` : "Ningún pendiente.", resv && `${plural(resv, "reserva")} por confirmar.`, msj && `${plural(msj, "persona")} esperando que le escribas.`, meta && `Van ${van} de ${meta} servicios en el mes.`].filter(Boolean),
     filas: cs.slice(0, 5).map(x => ({ t: `${x.hora || "—"} · ${x._cliente || "Cliente"}`, d: [x._servicios, x.direccion].filter(Boolean).join(" · "), ir: "agenda/cita/" + x.id })), acciones: [l[0] && l[0].a[0], btnDecir("¿Qué hago primero?", "¿qué hago ahora?"), cs.length > 1 && btnDecir("Ver la ruta", "ruta de hoy", "navigation")].filter(Boolean), nota: fr ? "Clima: MET Norway (CC BY 4.0)" : "" };
 }
 export function cerrarDia() {
@@ -164,7 +167,7 @@ export async function prepararManana() {
   const prod = porId(D.lista("productos")), falta = Object.keys(usos).filter(id => { const p = prod[id]; return p && n0(p.stock) * (n0(p.rinde) || 1) < usos[id].u; }).map(id => usos[id].n), ts = D.lista("tareas").filter(t => MI_TAREA(t) && t.fecha === M), fr = c && fraseClima(c, M);
   if (!cs.length) return { texto: `Mañana no tienes citas, ${jefe()}.`, sub: [fr && `Clima: ${fr}.`, ts.length && `${plural(ts.length, "pendiente")} para mañana.`].filter(Boolean).join(" "), acciones: [btnDecir("¿A quién le escribo?", "¿a quién le toca volver?"), btnDecir("Dame ideas para publicar", "ideas para publicar")] };
   const h0 = minutos(cs[0].hora || "09:00") - n0(N.horario().traslado || 30);
-  return { texto: `Mañana: ${plural(cs.length, "cita")}. Sal de casa a las ${hhmm(h0)}.`, lista: [fr && `Clima: ${fr}.`, falta.length ? `Te puede faltar: ${falta.join(", ")}.` : Object.keys(usos).length ? "Tienes productos suficientes para todo." : "", ts.length && `${plural(ts.length, "pendiente")} para mañana.`, "Deja cargando las baterías esta noche."].filter(Boolean), sub: "Recuérdales su cita hoy: así casi nadie se olvida.",
+  return { texto: `Mañana: ${plural(cs.length, "cita")}. Sal de casa a las ${hhmm(h0)}.`, lista: [fr && `Clima: ${fr}.`, c && consejoSol(cs, c.dias[M]), falta.length ? `Te puede faltar: ${falta.join(", ")}.` : Object.keys(usos).length ? "Tienes productos suficientes para todo." : "", ts.length && `${plural(ts.length, "pendiente")} para mañana.`, "Deja cargando las baterías esta noche."].filter(Boolean), sub: "Recuérdales su cita hoy: así casi nadie se olvida.",
     filas: cs.map(x => { const cli = D.uno("clientes", x.clienteId); return { t: `${x.hora} · ${x._cliente}`, d: [x._servicios, x.direccion].filter(Boolean).join(" · "), wa: cli && cli.tel ? [cli.tel, N.mensaje("recordatorio", N.varsCita(x))] : null, ir: "agenda/cita/" + x.id }; }), nota: fr ? "Clima: MET Norway (CC BY 4.0)" : "" };
 }
 

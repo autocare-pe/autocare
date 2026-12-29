@@ -4,7 +4,7 @@ import * as D from "../datos.js";
 import * as N from "../negocio.js";
 import { ir, usarTitulo } from "../app.js";
 import { Boton, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Chips, Pestanas, Insignia, Vacio, Fila, Bloque, Resumen, Tabla, Par, AvisoLinea, Check, aviso, confirmar, useFicha, b, MasDatos } from "../ui.js";
-import { hoy, fechaCorta, soles, suma, n0, num, telBonito, wa, clases } from "../util.js";
+import { hoy, fechaCorta, soles, suma, n0, num, plural, telBonito, wa } from "../util.js";
 import { UNIDADES, METODOS, estadoDe } from "../esquema.js";
 
 export default function Inventario({ ruta }) {
@@ -64,26 +64,45 @@ function FormMovimiento({ p, cerrar }) {
 }
 
 // ---------------------------------------------------------------- por comprar
+// Primero lo urgente, junto por proveedor: «Pedir» abre WhatsApp con la lista escrita y «Ya lo compré» suma el stock y anota el gasto.
 function PorComprar() {
   const [ed, setEd] = useState(null), [ver, setVer] = useState("pendiente"), [compra, setCompra] = useState(null);
-  const l = D.lista("porComprar").filter(x => (ver === "pendiente" ? x.estado !== "comprado" : x.estado === "comprado")).sort((a, c) => n0(a.prioridad || 3) - n0(c.prioridad || 3));
-  const total = suma(l.filter(x => x.estado !== "comprado"), x => n0(x.precio) * (n0(x.cant) || 1));
-  const comprar = x => { setEd(null); setCompra({ item: x }); };
+  const pend = N.pendientesDeCompra(), de = p => pend.filter(x => (n0(x.prioridad) || 3) === p), niveles = [1, 2, 3].filter(p => de(p).length);
+  const hechas = D.lista("porComprar").filter(x => x.estado === "comprado").sort((a, c) => String(c.fechaCompra).localeCompare(String(a.fechaCompra)));
   return html`<div class="filtros"><${Chips} valor=${ver} cambiar=${v => setVer(v || "pendiente")} opciones=${[{ v: "pendiente", n: "Pendientes" }, { v: "comprado", n: "Comprados" }]} />
-      ${ver === "pendiente" && total > 0 && html`<span class="tenue">Total estimado: <b>${soles(total)}</b></span>`}<${Boton} tipo="primario" icono="plus" onClick=${() => setEd({})} style="margin-left:auto">Agregar<//></div>
-    ${l.length ? html`<div class="grupo">${l.map(x => html`<div class="fila"><span class=${clases("ico", x.prioridad == 1 ? "rojo" : x.prioridad == 2 ? "ambar" : "")}>${x.prioridad || 3}</span>
-      <span class="cuerpo"><span class="t">${x.item}</span><span class="s">${[x.donde, x.revisar].filter(Boolean).join(" · ")}</span></span>
-      <span class="der"><b class="cifra">${soles(n0(x.precio) * (n0(x.cant) || 1))}</b>${x.estado !== "comprado" ? html`<${Boton} chico tipo="primario" onClick=${() => comprar(x)}>Lo compré<//>` : null}<${Boton} chico tipo="fantasma" icono="pencil" titulo="Editar" onClick=${() => setEd(x)} /></span></div>`)}</div>`
-      : html`<${Vacio} icono="shopping-cart" titulo=${ver === "pendiente" ? "Nada pendiente de comprar" : "Aún no marcas compras"} />`}
-    ${ed && html`<${FormPorComprar} x=${ed} cerrar=${() => setEd(null)} />`}${compra && html`<${FormCompra} inicial=${compra} cerrar=${() => setCompra(null)} />`}`;
+      <${Boton} tipo="primario" icono="plus" onClick=${() => setEd({})} style="margin-left:auto">Agregar<//></div>
+    ${ver === "pendiente" ? html`
+      ${niveles.length > 0 && html`<div class="compra-tot"><${Resumen} items=${niveles.map(p => ({ n: N.PRIORIDADES[p], v: soles(suma(de(p), N.costoCompra)), c: p === 1 ? "rojo" : "", d: plural(de(p).length, "cosa") }))} /></div>`}
+      ${niveles.map(p => html`<${Bloque} titulo=${N.PRIORIDADES[p]}>${porProveedor(de(p)).map(({ prov, l }) => html`<${Pedido} prov=${prov} l=${l} editar=${setEd} comprar=${setCompra} />`)}<//>`)}
+      ${!pend.length && html`<${Vacio} icono="shopping-cart" titulo="Nada pendiente de comprar" texto="Agrega lo que falta, o dile a FRIDAY: «hay que comprar guantes»." />`}`
+      : hechas.length ? html`<div class="grupo">${hechas.map(x => html`<${Fila} icono="check" colorIcono="verde" titulo=${x.item} sub=${[x.fechaCompra && fechaCorta(x.fechaCompra), (N.proveedorDe(x) || {}).nombre || x.donde].filter(Boolean).join(" · ")} der=${html`<b class="cifra">${soles(n0(x.pagado) || N.costoCompra(x))}</b>`} onClick=${() => setEd(x)} />`)}</div>`
+        : html`<${Vacio} icono="shopping-cart" titulo="Aún no marcas compras" />`}
+    ${ed && html`<${FormPorComprar} x=${ed} cerrar=${() => setEd(null)} comprar=${x => { setEd(null); setCompra({ lista: [x] }); }} />`}${compra && html`<${FormCompra} inicial=${compra} cerrar=${() => setCompra(null)} />`}`;
 }
-function FormPorComprar({ x, cerrar }) {
-  const [f, set] = useFicha(Object.assign({ item: "", tipo: "insumo", cant: 1, precio: null, prioridad: 2, estado: "pendiente", donde: "", revisar: "" }, x));
+/** [{ prov, l }]: las cosas de un nivel, juntas por proveedor o por el lugar donde se compran, que va al final */
+function porProveedor(l) {
+  const g = new Map(); l.forEach(x => { const prov = N.proveedorDe(x), k = prov ? prov.id : "en " + String(x.donde || "").trim().toLowerCase(); if (!g.has(k)) g.set(k, { prov, l: [] }); g.get(k).l.push(x); });
+  return [...g.values()].sort((a, b) => (a.prov ? 0 : 1) - (b.prov ? 0 : 1));
+}
+function Pedido({ prov, l, editar, comprar }) {
+  const total = suma(l, N.costoCompra), puede = D.puedeEditar("compras");
+  return html`<div class="grupo pedido">
+    <div class="pedido-cab"><span class="cuerpo"><b>${prov ? prov.nombre : l[0].donde || "Sin proveedor"}</b><span>${[prov && prov.tel && telBonito(prov.tel), soles(total)].filter(Boolean).join(" · ")}</span></span>
+      ${prov && prov.tel && html`<${Boton} tipo="primario" icono="message-circle" href=${wa(prov.tel, N.textoPedido(prov, l))}>Pedir<//>`}
+      ${puede && l.length > 1 && html`<${Boton} icono="check" onClick=${() => comprar({ lista: l, proveedorId: prov ? prov.id : "" })}>Ya lo compré<//>`}</div>
+    ${l.map(x => html`<div class="fila toca" role="button" tabindex="0" onClick=${() => editar(x)} onKeyDown=${e => { if (e.key === "Enter" && e.target === e.currentTarget) editar(x); }}>
+      <span class="cuerpo"><span class="t multi">${n0(x.cant) > 1 ? x.cant + " × " : ""}${x.item}</span>${x.revisar && html`<span class="s multi">${x.revisar}</span>`}</span>
+      <span class="der"><b class="cifra">${n0(x.precio) ? soles(N.costoCompra(x)) : "Por cotizar"}</b>${puede && html`<${Boton} chico icono="check" titulo=${"Ya compré: " + x.item} onClick=${e => { e.stopPropagation(); comprar({ lista: [x], proveedorId: prov ? prov.id : "" }); }} />`}</span></div>`)}</div>`;
+}
+function FormPorComprar({ x, cerrar, comprar }) {
+  const [f, set] = useFicha(Object.assign({ item: "", tipo: "insumo", cant: 1, precio: null, prioridad: 2, estado: "pendiente", donde: "", proveedorId: "", revisar: "", pregunta: "" }, x, x.id ? { proveedorId: (N.proveedorDe(x) || {}).id || "" } : {}));
   const guardar = () => { if (!f.item) return aviso("Escribe qué comprar.", { error: true }); D.guardar("porComprar", f); cerrar(); };
-  return html`<${Hoja} centro titulo=${x.id ? "Editar" : "Agregar a la lista"} cerrar=${cerrar} pie=${html`${x.id && html`<${Boton} tipo="fantasma peligro" icono="trash-2" titulo="Eliminar" onClick=${() => { D.borrar("porComprar", x.id); cerrar(); }} />`}<${Boton} tipo="primario" onClick=${guardar}>Guardar<//>`}>
+  return html`<${Hoja} centro titulo=${x.id ? "Editar" : "Agregar a la lista"} cerrar=${cerrar} pie=${html`${x.id && html`<${Boton} tipo="fantasma peligro" icono="trash-2" titulo="Eliminar" onClick=${() => { D.borrar("porComprar", x.id); cerrar(); }} />`}${x.id && x.estado !== "comprado" && D.puedeEditar("compras") && html`<${Boton} icono="check" onClick=${() => comprar(f)}>Ya lo compré<//>`}<${Boton} tipo="primario" onClick=${guardar}>Guardar<//>`}>
     <div class="form"><${Entrada} etiqueta="Qué" ...${b(f, set, "item")} /><div class="rejilla dos-movil"><${Numero} etiqueta="Cantidad" decimales=${0} ...${b(f, set, "cant")} /><${Dinero} etiqueta="Precio estimado c/u" ...${b(f, set, "precio")} /></div>
-      <${Chips} valor=${String(f.prioridad)} cambiar=${v => set("prioridad", Number(v || 2))} opciones=${[{ v: "1", n: "Urgente" }, { v: "2", n: "Pronto" }, { v: "3", n: "Cuando se pueda" }]} />
-      <${Entrada} etiqueta="Dónde" ...${b(f, set, "donde")} /><${Entrada} etiqueta="Qué revisar al comprar" ...${b(f, set, "revisar")} /></div><//>`;
+      <${Chips} valor=${String(f.prioridad)} cambiar=${v => set("prioridad", Number(v || 2))} opciones=${[1, 2, 3].map(p => ({ v: String(p), n: N.PRIORIDADES[p] }))} />
+      <${Selector} etiqueta="A quién se lo pides" vacio="Otro lugar" opciones=${D.lista("proveedores").map(p => ({ v: p.id, n: p.nombre }))} ...${b(f, set, "proveedorId")} />
+      ${!f.proveedorId && html`<${Entrada} etiqueta="Dónde" placeholder="Supermercado, ferretería…" ...${b(f, set, "donde")} />`}
+      <${MasDatos} abierto=${!!(f.revisar || f.pregunta)}><${Entrada} etiqueta="Para qué es o qué revisar" ...${b(f, set, "revisar")} /><${Area} etiqueta="Pregunta para el vendedor (sale en el mensaje)" ...${b(f, set, "pregunta")} /><//></div><//>`;
 }
 
 // ---------------------------------------------------------------- compras (entrada de stock + gasto)
@@ -96,30 +115,39 @@ function Compras() {
       cols=${[{ k: "fecha", n: "Fecha", f: c => fechaCorta(c.fecha) }, { k: "_proveedor", n: "Proveedor", clase: "prin" }, { k: "items", n: "Detalle", ordenar: false, f: c => (c.items || []).map(i => i.nombre + " ×" + i.cant).join(", "), clase: "tenue" }, { k: "total", n: "Total", num: true, f: c => soles(c.total) }]} />
     ${nueva && html`<${FormCompra} inicial=${nueva} cerrar=${() => setNueva(null)} />`}`;
 }
+/** Cada cosa de la lista, con el producto al que suma. El set de galones se reparte entre sus productos */
+function lineasDe(lista, prods) {
+  return lista.flatMap(x => {
+    const cant = n0(x.cant) || 1, set = /\bset\b.*(120|extreme)/i.test(x.item) ? prods.filter(p => /extreme wash/i.test(p.marca) && /4 L/.test(p.nombre)) : [];
+    if (set.length) return set.map(p => ({ productoId: p.id, cant, costo: Math.round(n0(x.precio) / set.length * 100) / 100 }));
+    return [{ productoId: (N.productoDe(x) || {}).id || "", nombre: x.item, cant, costo: x.precio }];
+  });
+}
 function FormCompra({ inicial, cerrar }) {
-  const prods = D.lista("productos").filter(p => p.activo !== false);
-  const [f, set] = useFicha({ fecha: hoy(), proveedorId: (D.lista("proveedores")[0] || {}).id || "", metodo: "yape", nota: inicial.item ? inicial.item.item : "" });
-  const [items, setItems] = useState(inicial.item && /SET 120/i.test(inicial.item.item) ? prods.filter(p => /Extreme Wash/.test(p.marca) && /4 L/.test(p.nombre)).map(p => ({ productoId: p.id, cant: 1, costo: 24 })) : [{ productoId: "", cant: 1, costo: null }]);
-  const total = suma(items, i => n0(i.cant) * n0(i.costo)) || n0(inicial.item && inicial.item.precio);
+  const prods = D.lista("productos").filter(p => p.activo !== false), lista = inicial.lista || [], nombre = i => (D.uno("productos", i.productoId) || {}).nombre || i.nombre;
+  const [f, set] = useFicha({ fecha: hoy(), proveedorId: inicial.proveedorId || (lista.length ? (N.proveedorDe(lista[0]) || {}).id : (D.lista("proveedores")[0] || {}).id) || "", metodo: "yape", envio: null, nota: "" });
+  const [items, setItems] = useState(lista.length ? lineasDe(lista, prods) : [{ productoId: "", cant: 1, costo: null }]);
+  const total = suma(items, i => n0(i.cant) * n0(i.costo)) + n0(f.envio), cambia = (k, c) => setItems(items.map((x, j) => (j === k ? Object.assign({}, x, c) : x)));
   const guardar = () => {
-    const ok = items.filter(i => i.productoId && n0(i.cant) > 0);
-    if (!ok.length && !(inicial.item && total)) return aviso("Agrega al menos un producto.", { error: true });
+    const ok = items.filter(i => i.productoId && n0(i.cant) > 0), otras = items.filter(i => !i.productoId && i.nombre && n0(i.costo) > 0);
+    if (!ok.length && !otras.length) return aviso(lista.length ? "Escribe cuánto costó." : "Agrega al menos un producto.", { error: true });
     const prov = D.uno("proveedores", f.proveedorId);
-    const c = D.guardar("compras", { fecha: f.fecha, proveedorId: f.proveedorId, _proveedor: prov ? prov.nombre : "", total, estado: "recibida", metodo: f.metodo, nota: f.nota,
-      items: ok.map(i => ({ productoId: i.productoId, nombre: (D.uno("productos", i.productoId) || {}).nombre, cant: n0(i.cant), costo: n0(i.costo) })) });
+    const c = D.guardar("compras", { fecha: f.fecha, proveedorId: f.proveedorId, _proveedor: prov ? prov.nombre : "", total, envio: n0(f.envio), estado: "recibida", metodo: f.metodo, nota: f.nota,
+      items: [...ok, ...otras].map(i => ({ productoId: i.productoId, nombre: nombre(i), cant: n0(i.cant), costo: n0(i.costo) })) });
     ok.forEach(i => N.moverInventario({ productoId: i.productoId, tipo: "entrada", cantidad: n0(i.cant), costoUnit: n0(i.costo), motivo: "Compra", compraId: c.id, fecha: f.fecha }));
-    const g = D.guardar("gastos", { fecha: f.fecha, categoria: "insumos", descripcion: "Compra: " + (ok.map(i => (D.uno("productos", i.productoId) || {}).nombre).join(", ") || f.nota), monto: total, metodo: f.metodo, tipo: "variable", proveedorId: f.proveedorId, _proveedor: prov ? prov.nombre : "", compraId: c.id });
+    const g = D.guardar("gastos", { fecha: f.fecha, categoria: "insumos", descripcion: "Compra: " + [...ok, ...otras].map(nombre).join(", ") + (n0(f.envio) ? " y envío" : ""), monto: total, metodo: f.metodo, tipo: "variable", proveedorId: f.proveedorId, _proveedor: prov ? prov.nombre : "", compraId: c.id });
     D.cambiar("compras", c.id, { gastoId: g.id });
-    if (inicial.item && inicial.item.id) D.cambiar("porComprar", inicial.item.id, { estado: "comprado", fechaCompra: f.fecha, pagado: total });
+    lista.filter(x => x.id).forEach(x => D.cambiar("porComprar", x.id, { estado: "comprado", fechaCompra: f.fecha, pagado: N.costoCompra(x) }));
     aviso("Compra registrada: stock y gasto actualizados."); cerrar();
   };
   return html`<${Hoja} titulo="Registrar compra" cerrar=${cerrar} pie=${html`<${Boton} tipo="fantasma" onClick=${cerrar}>Cancelar<//><${Boton} tipo="primario" onClick=${guardar}>Guardar compra<//>`}>
     <div class="form"><div class="rejilla"><${Entrada} etiqueta="Fecha" tipo="date" ...${b(f, set, "fecha")} /><${Selector} etiqueta="Proveedor" vacio="Sin proveedor" opciones=${D.lista("proveedores").map(x => ({ v: x.id, n: x.nombre }))} ...${b(f, set, "proveedorId")} /></div>
-      ${items.map((it, k) => html`<div class="rejilla" style="--col:3;align-items:end"><${Selector} etiqueta="Producto" vacio="Elegir" opciones=${prods.map(p => ({ v: p.id, n: p.nombre }))} valor=${it.productoId} cambiar=${v => setItems(items.map((x, j) => (j === k ? Object.assign({}, x, { productoId: v, costo: x.costo ?? (D.uno("productos", v) || {}).costoProm }) : x)))} />
-        <${Numero} etiqueta="Cantidad" valor=${it.cant} cambiar=${v => setItems(items.map((x, j) => (j === k ? Object.assign({}, x, { cant: v }) : x)))} /><${Dinero} etiqueta="Costo c/u" valor=${it.costo} cambiar=${v => setItems(items.map((x, j) => (j === k ? Object.assign({}, x, { costo: v }) : x)))} /></div>`)}
+      ${items.map((it, k) => html`<div class="rejilla compra-linea"><${Selector} etiqueta="Producto" vacio=${it.nombre ? it.nombre + " (solo anota el gasto)" : "Elegir"} opciones=${prods.map(p => ({ v: p.id, n: p.nombre }))} valor=${it.productoId} cambiar=${v => cambia(k, { productoId: v, costo: it.costo ?? (D.uno("productos", v) || {}).costoProm })} />
+        <${Numero} etiqueta="Cantidad" valor=${it.cant} cambiar=${v => cambia(k, { cant: v })} /><${Dinero} etiqueta="Costo c/u" valor=${it.costo} cambiar=${v => cambia(k, { costo: v })} /></div>`)}
       <${Boton} chico tipo="fantasma" icono="plus" onClick=${() => setItems([...items, { productoId: "", cant: 1, costo: null }])}>Otro producto<//>
+      <div class="rejilla"><${Dinero} etiqueta="Envío" ...${b(f, set, "envio")} ayuda="Se suma al gasto, no al costo del producto." /><${Entrada} etiqueta="Nota" ...${b(f, set, "nota")} /></div>
       <${Chips} valor=${f.metodo} cambiar=${v => set("metodo", v || f.metodo)} opciones=${Object.keys(METODOS).map(k => ({ v: k, n: METODOS[k] }))} />
-      <${Entrada} etiqueta="Nota" ...${b(f, set, "nota")} /><${Par} total n="Total" v=${soles(total)} /></div><//>`;
+      <${Par} total n="Total" v=${soles(total)} /></div><//>`;
 }
 
 // ---------------------------------------------------------------- movimientos y proveedores
@@ -135,14 +163,14 @@ function Proveedores() {
   const [ed, setEd] = useState(null);
   const l = D.lista("proveedores");
   return html`<div class="filtros"><span style="flex:1"></span><${Boton} tipo="primario" icono="plus" onClick=${() => setEd({})}>Nuevo proveedor<//></div>
-    ${l.length ? html`<div class="grupo">${l.map(p => html`<${Fila} icono="truck" titulo=${p.nombre} sub=${[p.rubro, telBonito(p.tel), p.notas].filter(Boolean).join(" · ")}
-      der=${html`${p.tel && html`<${Boton} chico icono="message-circle" href=${wa(p.tel, "Hola, quiero hacer un pedido.")}>Pedir<//>`}<${Boton} chico tipo="fantasma" icono="pencil" titulo="Editar" onClick=${() => setEd(p)} />`} />`)}</div>`
+    ${l.length ? html`<div class="grupo">${l.map(p => html`<${Fila} icono="truck" titulo=${p.nombre} sub=${[p.ciudad, p.rubro, telBonito(p.tel), p.notas].filter(Boolean).join(" · ")} multi
+      der=${html`${p.tel && html`<${Boton} chico icono="message-circle" href=${wa(p.tel, N.textoPedido(p))}>Pedir<//>`}<${Boton} chico tipo="fantasma" icono="pencil" titulo="Editar" onClick=${() => setEd(p)} />`} />`)}</div>`
       : html`<${Vacio} icono="truck" titulo="Sin proveedores" />`}
     ${ed && html`<${FormProveedor} p=${ed} cerrar=${() => setEd(null)} />`}`;
 }
 function FormProveedor({ p, cerrar }) {
-  const [f, set] = useFicha(Object.assign({ nombre: "", rubro: "", ruc: "", tel: "", contacto: "", notas: "" }, p));
+  const [f, set] = useFicha(Object.assign({ nombre: "", rubro: "", ciudad: "", ruc: "", tel: "", contacto: "", notas: "" }, p));
   return html`<${Hoja} centro titulo=${p.id ? "Editar proveedor" : "Nuevo proveedor"} cerrar=${cerrar} pie=${html`${p.id && html`<${Boton} tipo="fantasma peligro" icono="trash-2" titulo="Eliminar" onClick=${() => { D.borrar("proveedores", p.id); cerrar(); }} />`}<${Boton} tipo="primario" onClick=${() => { if (!f.nombre) return aviso("Escribe el nombre.", { error: true }); D.guardar("proveedores", f); cerrar(); }}>Guardar<//>`}>
     <div class="form"><${Entrada} etiqueta="Nombre" ...${b(f, set, "nombre")} /><div class="rejilla"><${Entrada} etiqueta="Rubro" ...${b(f, set, "rubro")} /><${Entrada} etiqueta="WhatsApp" ...${b(f, set, "tel")} /></div>
-      <div class="rejilla"><${Entrada} etiqueta="Contacto" ...${b(f, set, "contacto")} /><${Entrada} etiqueta="RUC" ...${b(f, set, "ruc")} /></div><${Area} etiqueta="Notas" ...${b(f, set, "notas")} /></div><//>`;
+      <div class="rejilla"><${Entrada} etiqueta="Ciudad" ...${b(f, set, "ciudad")} ayuda="Si es la tuya, el pedido pregunta por el recojo; si no, por el envío." /><${Entrada} etiqueta="Contacto" ...${b(f, set, "contacto")} /></div><${Entrada} etiqueta="RUC" ...${b(f, set, "ruc")} /><${Area} etiqueta="Notas" ...${b(f, set, "notas")} /></div><//>`;
 }

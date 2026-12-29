@@ -520,6 +520,38 @@ export function moverInventario({ productoId, tipo, cantidad, costoUnit, motivo,
     saldo: nuevo, motivo: motivo || "", productoId, ordenId: ordenId || "", compraId: compraId || "" });
 }
 export const stockBajo = () => D.lista("productos").filter(p => p.activo !== false && n0(p.minimo) > 0 && n0(p.stock) <= n0(p.minimo));
+
+// ---------------------------------------------------------------- lista de compras y pedido al proveedor
+export const PRIORIDADES = { 1: "Urgente", 2: "Pronto", 3: "Más adelante" };
+/** Lo que falta comprar: lo urgente primero */
+export const pendientesDeCompra = () => D.lista("porComprar").filter(x => x.estado !== "comprado").sort((a, b) => n0(a.prioridad || 3) - n0(b.prioridad || 3) || n0(a.orden) - n0(b.orden));
+export const costoCompra = x => n0(x.precio) * (n0(x.cant) || 1);
+/** A quién se le pide: el proveedor elegido o, si solo se escribió «dónde», el que se llame así */
+export function proveedorDe(x) {
+  const l = D.lista("proveedores"), d = plano(x.donde).trim();
+  return l.find(p => p.id === x.proveedorId) || (d.length > 3 && l.find(p => plano(p.nombre).includes(d) || d.includes(plano(p.nombre)))) || null;
+}
+/** Lo que entra en el pedido a un proveedor: lo urgente; si no hay nada urgente, todo lo suyo */
+export function pedidoDe(prov) {
+  const l = pendientesDeCompra().filter(x => (proveedorDe(x) || {}).id === prov.id), u = l.filter(x => n0(x.prioridad) === 1);
+  return u.length ? u : l;
+}
+/** El mensaje para el proveedor: qué, cuántos, el total que uno tiene anotado y lo que hay que saber antes de pagar */
+export function textoPedido(prov, items = pedidoDe(prov)) {
+  const ciudad = negocio().ciudad || "Arequipa", yo = primerNombre(D.yo()), total = suma(items, costoCompra), dudas = items.map(x => String(x.pregunta || "").trim()).filter(Boolean);
+  const aqui = plano(prov.ciudad).trim() === plano(ciudad).trim(), soy = `Hola 👋 ${yo ? `Soy ${yo}, de` : "Les escribo de"} ${nombreNegocio()}, en ${ciudad}.`;
+  if (!items.length) return `${soy} Quiero hacer un pedido.`;
+  return [`${soy} Quiero pedir:`, "", ...items.map(x => `• ${n0(x.cant) > 1 ? x.cant + " × " : ""}${x.item}${n0(x.precio) ? " (" + soles(costoCompra(x)) + ")" : ""}`), "",
+    ...(total ? [`Me sale ${soles(total)} con los precios que tengo.`, ""] : []), `¿Tienen todo en stock y siguen esos precios? ${aqui ? "¿Desde qué hora puedo pasar a recogerlo?" : `¿Cuánto sale el envío a ${ciudad} y cuándo llegaría?`}`,
+    ...(dudas.length ? ["", dudas.length > 1 ? "Y unas consultas:" : "Y una consulta:", ...dudas.map(d => "• " + d)] : [])].join("\n");
+}
+const palabras = s => plano(s).replace(/[^a-z0-9 ]+/g, " ").split(" ").filter(w => w.length > 1 && !/^(de|del|para|con|el|la|los|las|un|una|por)$/.test(w));
+/** El producto del inventario al que suma algo de la lista: el mismo nombre, o uno que tiene todas sus palabras */
+export function productoDe(x) {
+  const l = D.lista("productos").filter(p => p.activo !== false), a = palabras(x.item); if (!a.length) return null;
+  return l.find(p => p.id === x.productoId) || l.find(p => plano(p.nombre) === plano(x.item))
+    || l.find(p => { const b = palabras(p.nombre), [corto, largo] = a.length <= b.length ? [a, b] : [b, a]; return corto.length > 1 && corto.every(w => largo.includes(w)); }) || null;
+}
 export function consumoDeServicios(items) {
   const cat = porId(D.lista("servicios")), prod = porId(D.lista("productos")), acum = {};
   (items || []).forEach(i => {

@@ -459,9 +459,21 @@ function reloj(corre) { const o = enCurso(); if (!o) return null; conReloj(o, co
 
 // ---------------------------------------------------------------- compras
 function queComprar() {
-  const bajos = N.stockBajo(), l = D.lista("porComprar").filter(x => x.estado !== "comprado").sort((a, b) => n0(a.prioridad || 3) - n0(b.prioridad || 3)), total = suma(l, x => n0(x.precio) * (n0(x.cant) || 1));
+  const bajos = N.stockBajo(), l = N.pendientesDeCompra(), urg = l.filter(x => n0(x.prioridad) === 1), cero = bajos.filter(p => !n0(p.stock)).length;
   if (!l.length && !bajos.length) return { ok: true, texto: "No falta comprar nada 🙌" };
-  return { texto: [bajos.length && `${plural(bajos.length, "producto")} por acabarse`, l.length && `${plural(l.length, "cosa")} en tu lista de compras`].filter(Boolean).join(" y ") + ":", filas: [...bajos.slice(0, 5).map(p => ({ t: p.nombre, d: `quedan ${n0(p.stock)} · mínimo ${n0(p.minimo)}`, i: "package", rojo: true, ir: "inventario/producto/" + p.id })), ...l.slice(0, 7).map(x => ({ t: x.item, d: [x.precio && soles(n0(x.precio) * (n0(x.cant) || 1)), x.donde, x.prioridad == 1 && "urgente"].filter(Boolean).join(" · "), i: "shopping-cart" }))], sub: total ? `Total estimado de la lista: ${soles(total)}.` : "", acciones: [btnIr("Ver la lista", "inventario/comprar", "shopping-cart")] };
+  if (!l.length) return { texto: `${plural(bajos.length, "producto")} por acabarse:`, filas: bajos.slice(0, 6).map(p => ({ t: p.nombre, d: `quedan ${n0(p.stock)} · mínimo ${n0(p.minimo)}`, i: "package", rojo: true, ir: "inventario/producto/" + p.id })), acciones: [btnIr("Ver el inventario", "inventario", "package")] };
+  const ver = (urg.length ? urg : l).slice(0, 8), provs = [...new Set(ver.map(x => N.proveedorDe(x)).filter(p => p && p.tel))].slice(0, 2);
+  return { texto: urg.length ? `Lo urgente suma ${soles(suma(urg, N.costoCompra))}:` : `Tu lista suma ${soles(suma(l, N.costoCompra))}:`, filas: ver.map(x => ({ t: (n0(x.cant) > 1 ? x.cant + " × " : "") + x.item, d: [n0(x.precio) ? soles(N.costoCompra(x)) : "por cotizar", (N.proveedorDe(x) || {}).nombre || x.donde].filter(Boolean).join(" · "), i: "shopping-cart", rojo: n0(x.prioridad) === 1 })),
+    sub: [l.length > ver.length && `Hay ${l.length - ver.length} más para después.`, cero && `En tu inventario, ${plural(cero, "producto está", "productos están")} en cero.`].filter(Boolean).join(" "),
+    acciones: [...provs.map(p => btnWa(p.tel, N.textoPedido(p), "Pedir a " + p.nombre.split(" / ")[0])), btnIr("Ver la lista", "inventario/comprar", "shopping-cart")] };
+}
+/** «Haz el pedido», «escríbele al proveedor»: el mensaje listo, para leerlo antes de mandarlo */
+function hacerPedido(txt) {
+  const t = norm(txt), ps = D.lista("proveedores").filter(p => p.tel), con = ps.filter(p => N.pedidoDe(p).length), urg = con.filter(p => N.pedidoDe(p).some(x => n0(x.prioridad) === 1)), suyos = urg.length ? urg : con;
+  const p = ps.find(x => norm(x.nombre).split(/[^a-z0-9]+/).some(w => w.length > 4 && t.includes(w))) || (suyos.length === 1 && suyos[0]);
+  if (!p) return suyos.length ? { texto: "¿A quién le pido?", opciones: suyos.map(x => ({ n: x.nombre, v: "haz el pedido a " + x.nombre })) } : { texto: ps.length ? "Tu lista de compras está vacía. Dime qué falta: «hay que comprar guantes»." : "Todavía no tienes proveedores con WhatsApp.", acciones: [btnIr(ps.length ? "Ver la lista" : "Agregar un proveedor", ps.length ? "inventario/comprar" : "inventario/proveedores")] };
+  const l = N.pedidoDe(p), m = N.textoPedido(p);
+  return { texto: l.length ? `El pedido para ${p.nombre} suma ${soles(suma(l, N.costoCompra))}. Léelo antes de mandarlo:` : `No tienes nada anotado para ${p.nombre}.`, mensaje: m, acciones: [btnWa(p.tel, m, "Pedir por WhatsApp"), btnIr("Cambiar la lista", "inventario/comprar", "pencil")] };
 }
 function agregarCompra(txt) {
   if (!D.puedeEditar("porComprar")) return null;
@@ -505,6 +517,7 @@ const HABLA = [
   { id: "ruta", si: (n, t) => /\b(ruta|como llego|como llegar|mapa|donde vive|donde queda|direccion de|navega|navegar)\b/.test(n) && (clientesEn(t).length || /\b(ruta|mapa)\b/.test(n)), f: rutaDe },
   // compras y clientes
   { id: "quecomprar", si: n => /\b(que|cual(es)?) .*\b(falta|faltan|hay que|tengo que|debo|debemos)\b.*\bcomprar\b/.test(n) || /^(ver |mi |la )?lista de compras$/.test(n) || /\b(que se (esta )?acab|stock bajo|por acabarse|que esta por acabar|me falta algun producto|falta en el inventario)\b/.test(n), f: queComprar },
+  { id: "pedido", si: n => /^(haz|hazme|hacer|arma|armame|prepara|preparame|manda|mandale|quiero hacer|dame|escribe|escribele|pide|pidele)\b.*\b(pedido|proveedor(es)?)\b/.test(n), f: hacerPedido },
   { id: "agregarcompra", si: n => (/^(agrega|agregar|anade|pon|suma|mete|anota|apunta)\b.*\b(lista|compras|por comprar)\b/.test(n)) || /^(hay que comprar|falta comprar|faltan comprar|se acabo|se esta acabando)\b/.test(n), f: agregarCompra },
   { id: "clientenuevo", si: n => /^(nuevo cliente|nueva clienta|cliente nuevo|clienta nueva)\b/.test(n) || /^(registra|registrar|agrega|agregar|crea|crear|anota|guarda)\b( a| al| un| una| la)*( nuev[oa])? client[ea]\b/.test(n), f: clienteNuevo },
   { id: "lead", si: n => /^(nueva consulta|consulta de|nuevo prospecto|nuevo interesado|anota (la|una) consulta|registra (la|una) consulta)\b/.test(n) || /\b(pregunto por|esta preguntando|me escribio por|esta interesad[oa])\b/.test(n), f: leadNuevo },

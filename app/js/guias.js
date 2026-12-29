@@ -183,7 +183,7 @@ export const GUIAS = {
     datos: [["Ingreso real", "Cobros menos lo que gastaste en insumos."], ["Te queda por servicio", "Tu mejor número para decidir precios."]],
     consejo: "Separa tu ganancia primero y gasta lo que queda (Michalowicz, Profit First)." },
   inventario: { t: "Inventario", para: "Tus productos, cuánto queda, cuánto cuesta cada uso y qué comprar.",
-    pasos: ["Agrega cada producto con su costo y para cuántos servicios alcanza.", "Compras: registra lo que compras (suma stock y anota el gasto).", "Al entregar una orden, se descuenta solo lo que usó cada servicio (su receta, en Configuración → Servicios).", "Cada cierto tiempo haz un conteo real y ajusta el stock."],
+    pasos: ["Agrega cada producto con su costo y para cuántos servicios alcanza.", "Por comprar: lo urgente va primero. «Pedir» abre WhatsApp con la lista ya escrita para tu proveedor.", "Cuando llegue, toca «Ya lo compré»: suma el stock y anota el gasto.", "Al entregar una orden, se descuenta solo lo que usó cada servicio (su receta, en Configuración → Servicios).", "Cada cierto tiempo haz un conteo real y ajusta el stock."],
     datos: [["Stock", "Lo que te queda."], ["Costo por uso", "Lo que cuesta cada servicio en ese producto."], ["Movimientos", "Cada entrada, salida o ajuste de stock."]],
     consejo: "Compra antes de que se acabe: «Avisarme cuando queden» te avisa." },
   activos: { t: "Activos y vehículo", para: "Tus equipos y vehículos: cuánto valen, sus mantenimientos y vencimientos.",

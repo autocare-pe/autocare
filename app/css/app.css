@@ -334,7 +334,19 @@ button.fila:hover, a.fila:hover { background: var(--capa-2); }
 .fila .cuerpo { flex: 1; min-width: 0; }
 .fila .t { font-weight: 560; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fila .s { display: block; color: var(--texto-2); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-.fila .s.multi { white-space: normal; }
+.fila .s.multi { white-space: normal; } .fila .t.multi { white-space: normal; line-height: 1.3; }
+/* Lista de compras: lo urgente junto por proveedor, con su pedido listo */
+.pedido { margin-bottom: 12px; } .compra-tot { margin-bottom: 20px; }
+.pedido-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 16px; background: var(--capa-2); }
+.pedido-cab .cuerpo { flex: 1 1 200px; min-width: 0; } .pedido-cab b { display: block; font-weight: 680; }
+.pedido-cab .cuerpo span { display: block; margin-top: 1px; color: var(--texto-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.pedido .fila.toca:hover { background: var(--capa-2); }
+.compra-linea { --col: 3; align-items: end; }
+@media (max-width: 759px) {
+  .compra-tot .resumen { grid-template-columns: repeat(3, 1fr); } .compra-tot .resumen > div { padding: 12px 10px; border-top: 0; border-left: 1px solid var(--linea); } .compra-tot .resumen > div:first-child { border-left: 0; }
+  .pedido-cab .cuerpo { flex-basis: 100%; } .pedido-cab .btn { flex: 1; justify-content: center; }
+  .rejilla.compra-linea { --col: 2 !important; padding-bottom: 14px; border-bottom: 1px solid var(--linea); } .compra-linea > :first-child { grid-column: 1 / -1; }
+}
 .fila .der { flex: none; text-align: right; display: flex; align-items: center; gap: 10px; color: var(--texto-2); font-size: 14px; }
 .fila .der b { color: var(--texto); font-weight: 650; }
 .fila .flecha { color: var(--texto-3); width: 18px; height: 18px; overflow: hidden; }
