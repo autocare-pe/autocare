@@ -6,7 +6,7 @@ import { api, fijarEquipo } from "../api.js";
 import { ir, usarTitulo } from "../app.js";
 import { aplicarTema, aplicarMov } from "../main.js";
 import { Boton, BotonAccion, Hoja, Entrada, Numero, Dinero, Area, Selector, Interruptor, Segmentos, Pestanas, Insignia, Vacio, Fila, Bloque, AvisoLinea, Tabla, Icono, MasDatos, aviso, confirmar, preguntar, useFicha, b, Esqueleto, Esperando, celebrar } from "../ui.js";
-import { soles, duracion, hoy, descargar, copiar, fechaHora, clases, DIAS } from "../util.js";
+import { soles, duracion, hoy, descargar, copiar, fechaHora, clases, hace, DIAS } from "../util.js";
 import { CATEGORIAS_SERVICIO, MODULOS, AREAS, PARTES, CALIDAD, estadoDe } from "../esquema.js";
 import { CampoFotos } from "../piezas.js";
 import { Seguridad } from "./seguridad.js";
@@ -315,6 +315,18 @@ function Telegram({ t, i, setI }) {
     </div>`;
 }
 
+// ---------------------------------------------------------------- correo y Google Calendar (servidor 3.5)
+function CorreoCalendario({ a, setI }) {
+  const cambia = p => api("avisosGuardar", p).then(r => { setI(r); aviso("Guardado."); }).catch(e => aviso(e.message, { error: true })), err = a.err || a.calErr;
+  return html`<h3>Correo y Google Calendar</h3><p class="nota">Salen solos desde tu cuenta de Google.${a.ult ? " Calendario al día " + hace(a.ult) + "." : ""}</p>
+    <${Interruptor} etiqueta="Las reservas también a tu correo" ayuda=${"Reservas, cambios, consultas y reclamos. Llegan a " + a.para} valor=${a.correo} cambiar=${v => cambia({ correo: v })} />
+    <${Interruptor} etiqueta="Tus citas en Google Calendar" ayuda="Te avisa un día antes y hora y media antes" valor=${a.citas} cambiar=${v => cambia({ citas: v })} />
+    <${Interruptor} etiqueta="Tus pendientes en Google Calendar" ayuda="Te avisa 10 minutos antes" valor=${a.pendientes} cambiar=${v => cambia({ pendientes: v })} />
+    ${err && html`<${AvisoLinea} c="ambar" icono="triangle-alert">Google no dejó hacer lo último: ${err}<//>`}
+    <div class="btns"><${BotonAccion} icono="mail" accion=${async () => { setI(await api("correoPrueba")); aviso("Enviado. Revisa tu correo."); }}>Mandarme un correo de prueba<//><${Boton} icono="calendar-days" href="https://calendar.google.com/calendar/u/0/r">Abrir mi calendario<//></div>
+    <p class="nota">Para verlo en tu celular: abre Google Calendar, toca tu foto y agrega la cuenta de AUTOCARE. Las citas se mueven en la app; el calendario se arregla solo.</p>`;
+}
+
 // ---------------------------------------------------------------- avisos (Telegram) y redes
 function Integraciones() {
   const [i, setI] = useState(null), [tk, setTk] = useState(""), [ig, setIg] = useState(""), [fb, setFb] = useState({ token: "", pagina: "" }), [err, setErr] = useState("");
@@ -339,7 +351,7 @@ function Integraciones() {
         <${Interruptor} etiqueta="Aviso antes de cada cita y publicaciones programadas" valor=${ta.frecuente} cambiar=${v => tareas({ frecuente: v })} />
         <${Interruptor} etiqueta="Traer seguidores de Instagram y Facebook cada día" valor=${ta.redes} cambiar=${v => tareas({ redes: v })} />`}
     </div>
-    <div class="panel form"><h3>Instagram y Facebook (opcional)</h3>
+    <div class="panel form">${i.avisos && html`<${CorreoCalendario} a=${i.avisos} setI=${setI} /><div class="separador"></div>`}<h3>Instagram y Facebook (opcional)</h3>
       <p class="nota">Solo para traer tus seguidores y publicar solo. Tu usuario de Instagram para los botones de la web se cambia en Negocio, no aquí. Si cambias de cuenta, desconecta y conecta la nueva.</p>
       <p class="nota">Primero crea tu Instagram profesional y tu página de Facebook. El código (token) se saca del panel de Meta para desarrolladores; te guío paso a paso cuando llegues aquí.</p>
       ${i.instagram.conectado ? html`<${AvisoLinea} c="verde" icono="instagram">Instagram @${i.instagram.usuario} conectado.${i.instagram.error ? " Aviso: " + i.instagram.error : ""}<//>`

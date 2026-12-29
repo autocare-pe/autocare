@@ -477,6 +477,7 @@ export function varsCliente(c) {
 }
 
 // Datos vivos para las respuestas rápidas (se arman con tus precios actuales)
+const LEMA_CORTO = [[/express/i, "solo por fuera"], [/completo/i, "por fuera y por dentro"], [/impecable/i, "a detalle y con cera a mano"], [/exposici/i, "para exhibir"]];
 export function varsRespuesta() {
   const n = negocio(), servs = serviciosActivos().filter(x => x.web !== false), paq = servs.filter(x => x.paquete);
   const libre = proximoLibre(90);
@@ -485,6 +486,8 @@ export function varsRespuesta() {
     negocio: nombreNegocio(), web, zonas: n.zonas || n.distrito || "Arequipa",
     precios: servs.filter(x => !x.paquete).map(x => "• " + x.nombre + ": " + soles(x.precio) + (x.porTamano ? " (auto)" : "")).join("\n"),
     paquetes: (paq.length ? paq : servs.slice(0, 3)).map(x => "• " + x.nombre + ": " + soles(precioBase(x)) + (enLanzamiento(x) ? " (precio de lanzamiento hasta el 31 de enero)" : "") + (x.descripcion && x.incluye ? " — " + String(x.descripcion).trim() : x.incluye ? " — " + String(x.incluye).split("\n").filter(Boolean).slice(0, 3).join(", ") : "")).join("\n"),
+    // la versión corta, para el primer mensaje: qué es cada uno en cuatro palabras. El detalle vive en la web, en /incluye
+    cortos: paq.slice().sort((a, c) => n0(a.precio) - n0(c.precio)).map(x => `• ${x.nombre.replace(/ AUTOCARE$/i, "")} ${soles(precioBase(x))}: ${(LEMA_CORTO.find(l => l[0].test(x.nombre)) || [0, "lavado a domicilio"])[1]}${enLanzamiento(x) ? " (hasta el 31 de enero)" : ""}${x.destacado ? " ⭐ el recomendado" : ""}`).join("\n"),
     libre: libre ? fechaLarga(libre.fecha) + " a las " + libre.hora : "esta semana",
     planes: D.lista("planes").filter(p => p.activo !== false).map(p => "• " + p.nombre + ": " + soles(p.precio) + (p.incluye ? " — " + p.incluye : "")).join("\n") || "",
     tamanos: tamanos().filter(t => n0(t.pct)).map(t => t.n + " +" + t.pct + "%").join(", "),

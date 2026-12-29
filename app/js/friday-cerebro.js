@@ -1,5 +1,5 @@
 // AUTOCARE · FRIDAY: su cerebro. Es para lo que no se resuelve con reglas: escribir textos, dar ideas, aconsejar y entender
-// frases raras. Es gratis y lo prendes tú. Tiene dos lugares donde pensar:
+// frases raras. Es gratis y viene prendida; se apaga en sus ajustes. Tiene dos lugares donde pensar:
 //
 //  1. En internet: una IA en Cloudflare, donde ya vive la app, dentro de su cuota gratis de cada día. Sirve en el celular y en
 //     la laptop. Antes de salir, la frase se tapa: nombres, teléfonos, placas, documentos y direcciones (Ley 29733).
@@ -150,8 +150,29 @@ async function enNube(frase, antes) {
   } catch (e) { if (!e.codigo) e.codigo = navigator.onLine === false ? "SIN_INTERNET" : e.name === "AbortError" ? "TARDA" : "NUBE"; throw e; } finally { clearTimeout(reloj); }
 }
 
+// ---------------------------------------------------------------- mirar una foto (para el precio)
+const OJO = `Miras la foto de un vehículo para que un negocio de lavado de autos dé un precio. Contestas solo con un JSON, sin nada más:
+{"hay":true,"tipo":"auto","parte":"fuera","suciedad":"normal","motivo":""}
+- hay: true si se ve un vehículo por fuera o por dentro; si no, false.
+- tipo: "auto" (sedán, hatchback o deportivo), "suv" (SUV o crossover), "pickup" (camioneta con tolva) o "van" (van, minivan o furgoneta). Si la foto es del interior y no se sabe, "".
+- parte: "fuera" o "dentro".
+- suciedad: "fuerte" solo si se ve barro pegado, tierra gruesa, muchos pelos de mascota, manchas grandes o basura. Polvo, gotas o huellas es "normal".
+- motivo: qué viste que decide la suciedad, en español simple y con menos de 10 palabras. Por ejemplo: "barro pegado en los bajos".
+No leas ni escribas la placa. No describas personas ni el lugar.`;
+/** Mira la foto y dice qué vehículo es y qué tan sucio está. La foto no se guarda en ningún lado. */
+export async function mirarFoto(foto) {
+  if (!gusto("nube")) throw Object.assign(new Error("apagada"), { codigo: "APAGADA" }); if (!(await hayNube())) throw Object.assign(new Error("sin nube"), { codigo: navigator.onLine === false ? "SIN_INTERNET" : "NUBE" });
+  const corta = new AbortController(), reloj = setTimeout(() => corta.abort(), 40000);
+  try {
+    const r = await fetch(location.origin + "/api/friday", { method: "POST", headers: { "Content-Type": "application/json", "X-Sesion": token() }, body: JSON.stringify({ foto, mensajes: [{ role: "system", content: OJO }, { role: "user", content: "¿Qué vehículo es y qué tan sucio está?" }] }), signal: corta.signal });
+    const j = await r.json().catch(() => null); if (!r.ok || !j || !j.ok) throw Object.assign(new Error("nube " + r.status), { codigo: (j && j.codigo) || "NUBE" });
+    const m = String(j.texto).match(/\{[\s\S]*\}/); let v = null; try { v = JSON.parse(m[0]); } catch (e) { } if (!v) throw Object.assign(new Error("no se entiende"), { codigo: "VACIO" });
+    return { hay: v.hay !== false, tipo: ["auto", "suv", "pickup", "van"].includes(v.tipo) ? v.tipo : "", dentro: v.parte === "dentro", fuerte: v.suciedad === "fuerte", motivo: String(v.motivo || "").replace(/[<>{}"\n]/g, " ").trim().slice(0, 80) };
+  } catch (e) { if (!e.codigo) e.codigo = navigator.onLine === false ? "SIN_INTERNET" : e.name === "AbortError" ? "TARDA" : "NUBE"; throw e; } finally { clearTimeout(reloj); }
+}
+
 // ---------------------------------------------------------------- entrada única
-/** Con qué puede pensar ahora mismo, en orden. La de internet escribe mejor, así que va primero si la prendiste. */
+/** Con qué puede pensar ahora mismo, en orden. La de internet escribe mejor, así que va primero. */
 export async function conQue() { const l = []; if (gusto("nube") && navigator.onLine !== false && (await hayNube())) l.push("nube"); if (gusto("cerebro") !== false && (await estadoCerebro()) === "listo") l.push("laptop"); return l; }
 /** Piensa la frase. Devuelve { orden, respuesta, donde }, { motivo } si algo falló, o null si no tiene con qué pensar. */
 export async function pensar(frase, { antes = [] } = {}) {

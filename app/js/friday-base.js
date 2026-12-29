@@ -26,10 +26,14 @@ export const IA = { posible: false };
 // Se guardan en el celular o la laptop, no en la hoja: en la laptop puede hablar y en el celular ir callada.
 const CLAVE = "autocare.friday";
 // voz: "auto" = si le hablas, te contesta hablando; si le escribes, te contesta por escrito. true = siempre. false = nunca.
-const DE_FABRICA = { voz: "auto", libre: false, siempre: false, sigue: false, avisa: true, nube: false, lado: "der", alto: null, velocidad: 1.05, nombreVoz: "" };
+const DE_FABRICA = { voz: "auto", libre: false, siempre: false, sigue: false, avisa: true, nube: true, lado: "der", alto: null, velocidad: 1.05, nombreVoz: "" };
 let G = null;
 export function gustos() {
-  if (!G) { try { G = Object.assign({}, DE_FABRICA, JSON.parse(localStorage.getItem(CLAVE) || "{}")); } catch (e) { G = Object.assign({}, DE_FABRICA); } }
+  if (!G) { try {
+    const g = JSON.parse(localStorage.getItem(CLAVE) || "{}");
+    if (!g.v) { delete g.nube; g.v = 2; }   // 29 dic 2026: la IA viene prendida. Antes cada aparato guardaba «apagada» aunque nadie lo hubiera elegido; desde aquí, si la apagas, se respeta.
+    G = Object.assign({}, DE_FABRICA, g);
+  } catch (e) { G = Object.assign({}, DE_FABRICA, { v: 2 }); } }
   return G;
 }
 export function gusto(k, v) {

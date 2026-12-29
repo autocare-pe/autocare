@@ -4,6 +4,8 @@
 //  · Solo contesta a quien tiene la app abierta con su clave: se lo pregunta al servidor de AUTOCARE.
 //  · No guarda ni registra las frases ni las respuestas. La app ya manda tapados los nombres, teléfonos, placas y direcciones.
 //  · No hace nada en el negocio: devuelve un texto y la app decide, con las mismas confirmaciones de siempre.
+//  · También mira una foto (precio con una foto): la foto viaja dentro de la pregunta, no se guarda ni se registra. Los dos modelos
+//    son de «cero retención de datos» en la ficha de Cloudflare.
 // Precios y modelos: developers.cloudflare.com/workers-ai/platform/pricing
 
 // El primero escribe muy bien en español y rinde unas 400 preguntas al día. Si está ocupado o lo retiran, contesta el siguiente.
@@ -11,7 +13,7 @@ const MODELOS = [
   ["@cf/google/gemma-4-26b-a4b-it", { chat_template_kwargs: { enable_thinking: false } }],
   ["@cf/mistralai/mistral-small-3.1-24b-instruct", {}]
 ];
-const MAX = { cuerpo: 40000, mensajes: 14, texto: 9000, salida: 800, porRato: 40, rato: 10 * 60000, sesion: 3600000 };
+const MAX = { cuerpo: 40000, foto: 700000, mensajes: 14, texto: 9000, salida: 800, porRato: 40, rato: 10 * 60000, sesion: 3600000 };
 const dar = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" } });
 const no = (codigo, status) => dar({ ok: false, codigo }, status);
 
@@ -39,18 +41,21 @@ export async function onRequestPost({ request, env }) {
   if (!env.AI) return no("SIN_IA", 503);
   const url = new URL(request.url), origen = request.headers.get("Origin"), sitio = request.headers.get("Sec-Fetch-Site");
   if (!(origen === url.origin || ((!origen || origen === "null") && sitio === "same-origin")) || (sitio && sitio !== "same-origin")) return no("ORIGEN", 403);
-  if (Number(request.headers.get("Content-Length")) > MAX.cuerpo) return no("GRANDE", 413);
-  const crudo = await request.text(); if (crudo.length > MAX.cuerpo) return no("GRANDE", 413);
+  if (Number(request.headers.get("Content-Length")) > MAX.cuerpo + MAX.foto) return no("GRANDE", 413);
+  const crudo = await request.text(); if (crudo.length > MAX.cuerpo + MAX.foto) return no("GRANDE", 413);
   let c = null; try { c = JSON.parse(crudo); } catch (e) { }
+  const foto = c && c.foto !== undefined ? c.foto : "";
+  if (foto && !(typeof foto === "string" && foto.length <= MAX.foto && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(foto))) return no("FORMATO", 400);
+  if (crudo.length - (foto ? foto.length : 0) > MAX.cuerpo) return no("GRANDE", 413);
   const l = c && Array.isArray(c.mensajes) ? c.mensajes : [];
   if (!l.length || l.length > MAX.mensajes || l.some(m => !m || !/^(system|user|assistant)$/.test(m.role) || typeof m.content !== "string" || !m.content || m.content.length > MAX.texto) || l[l.length - 1].role !== "user") return no("FORMATO", 400);
   let id = ""; try { id = await sesionViva(request.headers.get("X-Sesion"), url, env); } catch (e) { return no("SERVIDOR", 502); }
   if (!id) return no("SESION", 401);
   if (frenar(id)) return no("FRENO", 429);
-  const messages = l.map(m => ({ role: m.role, content: m.content }));
+  const messages = l.map((m, i) => ({ role: m.role, content: foto && i === l.length - 1 ? [{ type: "text", text: m.content }, { type: "image_url", image_url: { url: foto } }] : m.content }));
   for (const [modelo, extra] of MODELOS) {
     try {
-      const r = await env.AI.run(modelo, { messages, max_tokens: MAX.salida, temperature: .5, ...extra }), texto = textoDe(r);
+      const r = await env.AI.run(modelo, { messages, max_tokens: MAX.salida, temperature: foto ? .1 : .5, ...extra }), texto = textoDe(r);
       if (texto) return dar({ ok: true, texto });
     } catch (e) {
       const m = String((e && e.message) || e);

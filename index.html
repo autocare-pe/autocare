@@ -1044,7 +1044,7 @@ function pintar(datos, vivo) {
   $("#videos-sec").classList.toggle("oculto", !vids.length);
   if (vivo || !$("#videos").children.length) $("#videos").innerHTML = vids.map(v => `<div class="video ${v.ancho ? "ancho" : ""}">${v.video ? `<video src="${h(v.video)}" controls playsinline preload="metadata"></video>` : `<iframe src="${h(v.src)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture" title="${h(v.t || "Video")}"></iframe>`}${v.t ? `<p>${h(v.t)}</p>` : ""}</div>`).join("");
   const res = P.resenas || []; $("#opiniones").classList.toggle("oculto", !res.length);
-  $("#resenas").innerHTML = res.map(r => `<div class="resena"><div class="est" aria-label="${r.estrellas} de 5 estrellas">${"★".repeat(r.estrellas)}</div><p>${h(r.texto)}</p><small>${h(r.nombre)}${r.servicio ? " · " + h(r.servicio) : ""}</small></div>`).join("");
+  $("#resenas").innerHTML = res.map(r => `<div class="resena"><div class="est" aria-label="${r.estrellas} de 5 estrellas">${"★".repeat(r.estrellas)}</div><p>${h(r.texto)}</p><small>${h(r.nombre)}${r.servicio ? " · " + h(r.servicio) : ""}${r.de ? " · en " + h(r.de) : ""}</small></div>`).join("");
   if (enlace(n.google)) { $("#google-op").innerHTML = `<a class="btn borde chico" href="${h(n.google)}" target="_blank" rel="noopener">Ver nuestras opiniones en Google</a>`; $("#google-op").classList.remove("oculto"); }
   const planes = planesWeb(); $("#planes-caja").classList.toggle("oculto", !planes.length);
   if (planes.length) {

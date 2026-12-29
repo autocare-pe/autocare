@@ -171,7 +171,7 @@ $("#lr-form").onsubmit = async e => {
       <p class="lr-num">Hoja de Reclamación N° <b>${h(num)}</b></p>
       <p style="margin:6px 0 0;color:var(--t2)">Libro ${h($("#lr-codigo").textContent)}</p>
       <p style="margin:12px 0 0;color:var(--t2)">Presentado el ${h(cuando)}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
-      <p style="margin:10px 0 0;color:var(--t2)">Guarda tu copia ahora: imprímela, guárdala en PDF o mándala a tu correo.${d.copia ? " Nosotros también te la enviaremos." : ""}</p>`
+      <p style="margin:10px 0 0;color:var(--t2)">${r && r.copia ? `Te mandamos tu copia a <b>${h(d.correo)}</b>; si no la ves, mira en «No deseados». También puedes imprimirla o guardarla en PDF ahora.` : `Guarda tu copia ahora: imprímela, guárdala en PDF o mándala a tu correo.${d.copia ? " Nosotros también te la enviaremos." : ""}`}</p>`
       : `<h3>Falta un paso: mándanos tu hoja.</h3>
       <p style="margin:12px 0 0;color:var(--t2)">El registro en línea no respondió, pero tu reclamo no se pierde. Mándalo por WhatsApp con el botón de abajo: ya está escrito. Lo registramos el mismo día y te damos tu número de hoja.</p>`}
       <table class="lr-tabla">

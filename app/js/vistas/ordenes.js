@@ -328,6 +328,11 @@ function Calidad({ o, g, puede }) {
     </div></div>`;
 }
 
+// La historia para redes se arma sola con la primera foto de antes y la primera de después (friday-fotos.js, llega solo aquí)
+function HistoriaLuego({ o }) {
+  const [C, setC] = useState(null); useEffect(() => { let v = true; import("../friday-fotos.js").then(m => v && setC(() => m.default)).catch(() => { }); return () => { v = false; }; }, []);
+  return C ? html`<${C} o=${o} />` : html`<div class="panel"><p class="nota">Armando la historia…</p></div>`;
+}
 // 4 y 5) Cobro y entrega: el momento que el cliente recuerda (Heath, The Power of Moments)
 function Cierre({ o, g, cli, puede }) {
   const s = N.saldoOrden(o), pagos = N.pagosDeOrden(o);
@@ -380,7 +385,8 @@ function Cierre({ o, g, cli, puede }) {
           <p class="tenue">${o.minutosReales ? "Tiempo real " + duracion(o.minutosReales) + " · estándar " + duracion(N.minutosEstandar(o)) : ""}</p>
           ${o.calificacion ? html`<p style="margin-top:10px">Calificación: <b>${o.calificacion} de 5</b>${o.nps !== undefined && o.nps !== null && o.nps !== "" ? " · recomendaría " + o.nps + "/10" : ""}${o.comentario ? html`<br /><span class="tenue">«${o.comentario}»</span>` : ""}</p>` : html`<p class="nota" style="margin-top:10px">Aún no califica. Lo hace con un toque en su enlace personal.</p>`}
           <${ConservarFotos} o=${o} g=${g} puede=${puede} />
-        </div>` : puede && o.estado !== "anulado" && cobrable && html`<div class="btns">${o.estado === "listo" ? html`<${Boton} icono="circle-check" onClick=${entregar}>Entregar sin cobrar<//>` : html`<${Boton} icono="banknote" onClick=${() => setCobro(true)}>Cobrar por adelantado<//>`}</div>`}
+        </div>
+        ${puede && !o.prueba && !o.fotosBorradas && (o.fotosAntes || []).length > 0 && (o.fotosDespues || []).length > 0 && html`<div style="margin-top:26px"><${Bloque} titulo="Tu historia de antes y después" sub=${o.fotosRedes === "si" ? "Ya está armada" : ""}><${HistoriaLuego} o=${o} /><//></div>`}` : puede && o.estado !== "anulado" && cobrable && html`<div class="btns">${o.estado === "listo" ? html`<${Boton} icono="circle-check" onClick=${entregar}>Entregar sin cobrar<//>` : html`<${Boton} icono="banknote" onClick=${() => setCobro(true)}>Cobrar por adelantado<//>`}</div>`}
       ${puede && o.estado === "listo" && (cobrable ? html`<${Sigue} t=${"Cobrar " + soles(s.saldo)} icono="banknote" f=${() => setCobro(true)} />`
         : conSello ? html`<${Sigue} t=${fid.sellos ? "Sumar su sello" : `Sumar su primer sello (+${fid.regalo})`} icono="sparkles" f=${darSello} />` : html`<${Sigue} t="Entregar el auto" icono="circle-check" f=${entregar} />`)}
       ${o.estado === "entregado" && (cobrable ? html`<${Sigue} t=${"Cobrar " + soles(s.saldo)} icono="banknote" f=${() => setCobro(true)} />`

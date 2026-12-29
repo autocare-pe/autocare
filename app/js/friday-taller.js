@@ -18,6 +18,15 @@ const btnIr = (n, r, i) => ({ n, i, f: () => { ir(r); return { quieta: true, cer
 const btnDecir = (n, t, i) => ({ n, i, di: t || n });
 /** Las piezas que se tocan (mezclador, práctica, fotos…) llegan recién cuando alguien las pide */
 const pieza = async (cual, r) => Object.assign({}, r, { comp: (await import("./friday-piezas.js"))[cual], mem: r.mem || {} });
+const deFotos = async (cual, r) => Object.assign({}, r, { comp: (await import("./friday-fotos.js"))[cual], mem: r.mem || {} });
+/** «Reseña 5 Carlos Medina: quedó como nuevo»: la guarda y pregunta si va a la página. La copias tal cual de Google. */
+const RESENA = /^\s*rese[ñn]a(?:\s+de\s+google)?\s+([1-5])(?:\s*estrellas?)?[\s,:-]+([^:\n]{2,60}):\s*([\s\S]{3,900})$/i;
+function resenaNueva(t) {
+  const m = String(t).match(RESENA), nombre = m[2].trim().split(/\s+/), n = nombre.length > 1 ? `${nombre[0]} ${nombre[1][0].toUpperCase()}.` : nombre[0];
+  if (!D.puedeEditar("resenas")) return { texto: `Con tu usuario no puedo guardar reseñas, ${jefe()}.` };
+  const r = D.guardar("resenas", { fecha: hoy(), nombre: n, estrellas: Number(m[1]), texto: m[3].trim(), servicio: "", origen: "google", publicar: false });
+  return { ok: true, texto: `${"★".repeat(Number(m[1]))} ${n}: «${m[3].trim()}»`, sub: "¿La muestro en tu página?", acciones: [{ n: "Sí, en mi página", i: "check", primario: true, f: () => { D.cambiar("resenas", r.id, { publicar: true }); return { ok: true, animo: "feliz", texto: "Lista: ya sale en tu página, con la etiqueta de Google." }; } }, { n: "Solo guardarla", f: () => ({ texto: "Guardada. La ves en Resultados › Reseñas." }) }, { n: "Borrarla", i: "trash-2", f: () => { D.borrar("resenas", r.id); return { texto: "Borrada." }; } }] };
+}
 
 // ---------------------------------------------------------------- trucos del oficio
 // Cada uno: qué hacer, en orden y en pocas palabras; qué no hacer; y la fuente. Lo que no tiene fuente publicada se dice: «regla del oficio».
@@ -167,6 +176,10 @@ export const TALLER = [
   { id: "clases", si: n => /^(ensename|quiero aprender|aprender)( a usar| como usar| como se usa| como funciona)?( la| esta| tu)?( app| aplicacion)?$|\b(tutorial|leccion(es)?|clases? (de|para) (la|usar)( la)? app|como (se )?(usa|uso|usamos) (la|esta) app|soy nuev[oa]|primera vez que (entro|uso))\b/.test(n), f: () => pieza("Clases", { texto: "Clases cortas: un minuto cada una.", sub: "Te voy señalando dónde tocar. No se guarda nada." }) },
   { id: "practicar", si: n => /^(entrename|entrenar|entrenemos|practiquemos|practicar|practica|simula|simulemos)\b.*\b(clientes?|ventas?|vender|objecion(es)?|respuestas?)\b|^(cliente dificil|clientes dificiles)$/.test(n), f: () => pieza("Practica", { texto: "Yo hago de cliente. Tú eliges qué contestar.", mem: {} }) },
   { id: "mezclar", si: n => !NO_ES.test(n) && (/\b(diluy\w*|dilu(ir|cion|ido)|mezclador)\b/.test(n) || /^cuanto (producto|apc|shampoo|champu|quimico|limpiador)\b.*\b(pongo|echo|uso|va|le)\b/.test(n)), f: t => { const x = leerMezcla(t); return mezclar(x.r, x.v); } },
+  { id: "resenanueva", si: (n, t) => RESENA.test(t || ""), f: resenaNueva },
+  { id: "resenas", si: n => /^(agrega|anade|pon|sube|guarda)r?( una| la| mi)? resenas?( de google)?( en (mi|la) (pagina|web))?$/.test(n), f: () => ({ texto: "Cópiala de Google y escríbemela así:", sub: "Reseña 5 Carlos Medina: quedó como nuevo", lista: ["Primero las estrellas, luego el nombre, dos puntos y lo que escribió.", "Solo opiniones reales y tal como están en Google."] }) },
+  { id: "preciofoto", si: n => !NO_ES.test(n) && /\b(foto|imagen)\b/.test(n) && /\b(precio|cuanto|cotiza\w*|cobr\w+|cuesta)\b/.test(n), f: () => deFotos("PrecioFoto", { texto: "El precio con una foto", sub: "Miro qué vehículo es y qué tan sucio está, y te armo el mensaje." }) },
+  { id: "historiaad", si: n => !NO_ES.test(n) && !/\b(ideas?|guion|texto|escribe\w*)\b/.test(n) && /\bantes y despues\b/.test(n), f: () => deFotos("HistoriaFriday", { texto: "Tu historia de antes y después" }) },
   { id: "tapar", si: n => !NO_ES.test(n) && /\b(tap\w+|cubr\w+|borr\w+|difumin\w+|censur\w+|ocult\w+|pixel\w+)\b.*\b(placas?|caras?|rostros?)\b/.test(n), f: () => pieza("Tapar", { texto: "Tapar placas y caras", mem: {} }) },
   { id: "cupos", si: n => /\b(historia|imagen|estado|flyer|afiche|diseno|publicacion|post)\b.*\b(cupos?|horas?|horarios?|libres|disponibles)\b/.test(n), f: () => pieza("Cupos", { texto: "Tu historia con las horas libres", mem: {} }) },
   { id: "trucos", si: n => /^(ver )?(los |mis |mas |otro |otros |un )?(trucos?|tips)( (de|del|para) (lavado|lavar|limpieza|taller|detailing|limpiar))?$|^taller$/.test(n), f: listaTrucos },

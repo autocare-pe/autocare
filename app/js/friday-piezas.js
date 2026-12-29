@@ -5,6 +5,7 @@ import { html, useState, useEffect, useRef } from "../vendor/preact-htm.js";
 import * as N from "./negocio.js";
 import { Icono, celebrar } from "./ui.js";
 import { decir, jefe } from "./friday-base.js";
+import { cargar, letra, redondo, placaAC, entregar } from "./lienzo.js";
 import { cuentaMezcla } from "./friday-taller.js";
 import { CLASES, hechas, empezarClase } from "./friday-clases.js";
 import { hoy, sumarDias, diaSemana, DIAS_CORTOS, copiar, clases, plural, soles } from "./util.js";
@@ -60,24 +61,13 @@ export function Clases() {
     ${CLASES.map(c => { const ya = h.includes(c.k); return html`<button type="button" class=${clases("fz-clase", ya && "ya", sig === c && "sig")} onClick=${() => { decir("cerrar"); setTimeout(() => empezarClase(c.k), 260); }}><${Icono} n=${ya ? "circle-check" : c.i} t=${20} /><span><b>${c.n}</b><small>${ya ? "Lista. Toca para repetirla" : c.d}</small></span><${Icono} n="play" t=${16} /></button>`; })}</div>`;
 }
 
-// ---------------------------------------------------------------- compartir una imagen hecha aquí
-async function entregar(cv, nombre) {
-  const bl = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .93)), file = new File([bl], nombre, { type: "image/jpeg" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return "Lista."; } catch (e) { if (e && e.name === "AbortError") return ""; } }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return "Guardada en tus descargas.";
-}
-const cargar = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-const letra = (x, peso, tam, ancho = "expanded") => { x.font = `${peso} ${tam}px Archivo, sans-serif`; try { x.fontStretch = ancho; } catch (e) { } };
-const redondo = (x, a, b, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
-
 // ---------------------------------------------------------------- tapar placas y caras
 export function Tapar({ r }) {
   const m = r.mem, cv = useRef(), arch = useRef(), [modo, setModo] = useState("placa"), [, rep] = useState(0), [dice, setDice] = useState(""), pinta = () => rep(n => n + 1);
   const dibuja = () => {
     const c = cv.current; if (!c || !m.base) return; const x = c.getContext("2d"), W = c.width, H = c.height; x.drawImage(m.base, 0, 0);
     m.marcas.forEach(k => {
-      if (k.t === "placa") { const [a, b, w, h] = k.c; x.save(); redondo(x, a, b, w, h, h * .16); x.fillStyle = "#0A0A0A"; x.fill(); x.lineWidth = Math.max(2, h * .05); x.strokeStyle = "#D0FF14"; redondo(x, a + x.lineWidth, b + x.lineWidth, w - 2 * x.lineWidth, h - 2 * x.lineWidth, h * .12); x.stroke();
-        let t = h * .5; letra(x, 800, t); const an = x.measureText("AUTOCARE").width; if (an > w * .84) t *= w * .84 / an; letra(x, 800, t); x.fillStyle = "#D0FF14"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("AUTOCARE", a + w / 2, b + h * .53); x.restore(); return; }
+      if (k.t === "placa") { placaAC(x, ...k.c); return; }
       // borrar con el dedo: cuadros grandes, que no se pueden «des-borrar»
       const q = m.cuadros || (m.cuadros = (() => { const d = document.createElement("canvas"), n = Math.max(14, Math.round(Math.max(W, H) / 46)); d.width = Math.ceil(W / n); d.height = Math.ceil(H / n); d.getContext("2d").drawImage(m.base, 0, 0, d.width, d.height); return d; })());
       x.save(); x.beginPath(); k.p.forEach(([a, b]) => { x.moveTo(a + k.r, b); x.arc(a, b, k.r, 0, Math.PI * 2); }); x.clip(); x.imageSmoothingEnabled = false; x.drawImage(q, 0, 0, W, H); x.restore();
