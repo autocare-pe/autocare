@@ -1059,3 +1059,4 @@ html[data-tema="claro"] .cd-marca .a { fill: #7A9A00; }
 .tg-n { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--linea-2); font-size: 15px; font-weight: 780; } .tg-paso.activo .tg-n, .tg-paso.hecho .tg-n { background: var(--oro); border-color: var(--oro); color: #0A0A0A; }
 .tg-paso > div { display: grid; gap: 11px; min-width: 0; padding-top: 5px; } .tg-paso > div > b { font-size: 16.5px; line-height: 1.4; } .tg-paso.activo, .tg-paso.hecho > div > b { color: var(--texto); }
 .tg-lista { margin: 0; padding-left: 19px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--texto-2); } .tg-lista b { color: var(--texto); } .tg .btns { flex-wrap: wrap; } .tg-paso > div > div:not(.btns) { display: grid; gap: 12px; } .tg .enlace-btn { justify-self: start; min-height: 34px; }
+.tg-codigo{display:grid;gap:10px;margin:0}

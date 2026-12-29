@@ -277,16 +277,17 @@ function PasoTg({ n, t, hecho, activo, children }) {
   return html`<div class=${clases("tg-paso", hecho && "hecho", activo && "activo")}><span class="tg-n">${hecho ? html`<${Icono} n="check" t=${17} />` : n}</span><div><b>${t}</b>${activo && children}</div></div>`;
 }
 function CodigoBot({ setI }) {
-  const [tk, setTk] = useState("");
+  const [tk, setTk] = useState(""), [err, setErr] = useState(""), [ocupado, setOcupado] = useState(false);
   const guardar = async txt => {
     const c = (String(txt || "").match(CODIGO_BOT) || [])[0]; if (!c) throw new Error("Eso no es el código del bot. En BotFather tócalo una vez: se copia solo.");
     setI(await api("telegramGuardar", { token: c })); setTk(""); try { await navigator.clipboard.writeText(""); } catch (e) { }   // es una llave: no se queda en lo copiado
     aviso("Código guardado. Falta un paso.", { icono: "circle-check" });
   };
   const pegar = async () => { let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { throw new Error("Este navegador no me deja leer lo copiado. Pégalo en el cuadro de abajo."); } await guardar(t); };
+  const enviar = async e => { e.preventDefault(); if (ocupado) return; setOcupado(true); setErr(""); try { await guardar(tk); } catch (x) { setErr(x.message); } setOcupado(false); };
   return html`<ol class="tg-lista"><li>Abre <b>BotFather</b> en Telegram y escribe <b>/mybots</b>.</li><li>Toca tu bot y luego <b>API Token</b>.</li><li>Toca el código largo: se copia solo.</li></ol>
     <div class="btns"><a class="btn" href="https://t.me/BotFather" target="_blank" rel="noopener"><${Icono} n="external-link" />Abrir BotFather</a><${BotonAccion} tipo="primario" icono="check" accion=${pegar}>Ya lo copié: pegar<//></div>
-    <${Entrada} etiqueta="O pégalo aquí" valor=${tk} cambiar=${setTk} autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Código del bot" style="-webkit-text-security:disc" placeholder="7012345678:AAH…" /><${BotonAccion} accion=${() => guardar(tk)}>Guardar código<//>
+    <form class="tg-codigo" onSubmit=${enviar}><${Entrada} etiqueta="O pégalo aquí" valor=${tk} cambiar=${setTk} error=${err} autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Código del bot" style="-webkit-text-security:disc" placeholder="7012345678:AAH…" /><button type="submit" class="btn" disabled=${ocupado}>${ocupado ? "Guardando…" : "Continuar"}</button></form>
     <p class="nota">¿Todavía no tienes bot? En BotFather escribe /newbot y ponle un nombre. No le pases el código a nadie.</p>`;
 }
 // Cada persona conecta su propio Telegram con un enlace que lleva su código (t.me/bot?start=código)
