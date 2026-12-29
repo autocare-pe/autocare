@@ -411,6 +411,8 @@ function deudas(txt) {
 }
 
 // ---------------------------------------------------------------- pendientes: hacer, mover, borrar
+// «ya conecté el bot», «ya le escribí a Rosa»: cuenta algo que terminó. Se mira la frase tal cual, porque preparar() le quita el «ya».
+let crudo = ""; const YA_HICE = /^ya (me |lo |la |le |les |los |las )?[a-z]{2,}(e|i|amos|imos)\b/;
 const misTareas = () => D.lista("tareas").filter(t => !t.hecho && (!t.asignadoId || t.asignadoId === yoId()));
 function tareaEn(txt) {
   const q = palabras(txt).filter(w => !/^(hice|termine|complete|listo|marca|marcar|hecho|hecha|pospon|posponer|pasa|mueve|borra|elimina|pendiente|tarea|nota|lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|manana|ya)$/.test(w)); if (!q.length) return null;
@@ -520,7 +522,7 @@ const HABLA = [
   { id: "ficha", si: (n, t) => clientesEn(t).length && (/^(quien es|ficha de|datos de|cuentame (de|sobre)|hablame de|informacion de|info de|historial de|que sabes de|numero de|telefono de|busca a|buscame a|cuando vino|cuando fue la ultima|que auto tiene)\b/.test(n) || palabras(t).length <= 2 && !fechaDe(t).fecha && !/^(anota|recuerda|apunta|gaste|compre|recuerdame|donde|como|que)\b/.test(n)), f: t => unCliente(t, ficha) },
   // pendientes
   { id: "posponer", si: n => /^(pospon|posponer|posterga|postergar|pasa|pasar|mueve|deja|cambia)\b/.test(n), f: posponer },
-  { id: "hecho", si: n => /^(ya )?(hice|hicimos|termine|terminamos|complete|marca(r)? (como )?(hech[oa]|list[oa])|tacha|cumpli|acabe)\b/.test(n) || /^(ya )?(compre|llame|pague|escribi|publique|imprimi|lave|entregue)\b/.test(n) && !montoEn(n), f: t => { const e = tareaEn(t); return e ? conTarea(e, hacer, "terminaste") : null; } }
+  { id: "hecho", si: n => /^(ya )?(hice|hicimos|termine|terminamos|complete|marca(r)? (como )?(hech[oa]|list[oa])|tacha|cumpli|acabe)\b/.test(n) || (/^(ya )?(compre|llame|pague|escribi|publique|imprimi|lave|entregue)\b/.test(n) || YA_HICE.test(crudo)) && !montoEn(n), f: t => { const e = tareaEn(t); return e ? conTarea(e, hacer, "terminaste") : null; } }
 ];
 function verSemana() {
   const H = hoy(), l = activasDesde(H).filter(c => c.fecha <= sumarDias(H, 7)), dias = Array.from({ length: 7 }, (_, i) => sumarDias(H, i)).filter(f => N.capacidadDia(f)), libres = dias.filter(f => !l.some(c => c.fecha === f));
@@ -549,7 +551,7 @@ const SUELTAS = new Set(["tiempo", "enlaces", "quehago", "ruta", "posponer", "he
 export const procesarSync = texto => alcance(interpretar(texto));
 const GRACIAS = /^((muchas|muchisimas|mil|ok|listo|perfecto|ya|genial|excelente|bravo) )*(gracias|grax|gracia)( (friday|jefa|amiga|por todo|por la ayuda|bro|hermana))*$/;
 function interpretar(texto) {
-  const { t, n } = preparar(texto);
+  const { t, n } = preparar(texto); crudo = norm(sinNombre(texto)).trim();
   if (GRACIAS.test(norm(sinNombre(texto)).replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim())) return responderCharla({ tipo: "gracias" });
   if (!n) { const l = loQueToca().filter(x => x.p >= 80)[0], r = responderCharla({ tipo: "saludo" }); return l ? { texto: r.texto, sub: `${l.t}${l.d ? " · " + l.d : ""}`, acciones: l.a } : r; }
   if (CTX.si && SI.test(n)) { const f = CTX.si; suelta(); return f(); }

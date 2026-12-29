@@ -318,7 +318,7 @@ function Telegram({ t, i, setI }) {
 // ---------------------------------------------------------------- correo y Google Calendar (servidor 3.5)
 function CorreoCalendario({ a, setI }) {
   const cambia = p => api("avisosGuardar", p).then(r => { setI(r); aviso("Guardado."); }).catch(e => aviso(e.message, { error: true })), err = a.err || a.calErr;
-  return html`<h3>Correo y Google Calendar</h3><p class="nota">Salen solos desde tu cuenta de Google.${a.ult ? " Calendario al día " + hace(a.ult) + "." : ""}</p>
+  return html`<h3>Correo y Google Calendar</h3><p class="nota">Salen solos desde tu cuenta de Google.${a.ult ? " Calendario puesto al día " + hace(a.ult) + "; se mueve solo cuando cambias algo en la app." : ""}</p>
     <${Interruptor} etiqueta="Las reservas también a tu correo" ayuda=${"Reservas, cambios, consultas y reclamos. Llegan a " + a.para} valor=${a.correo} cambiar=${v => cambia({ correo: v })} />
     <${Interruptor} etiqueta="Tus citas en Google Calendar" ayuda="Te avisa un día antes y hora y media antes" valor=${a.citas} cambiar=${v => cambia({ citas: v })} />
     <${Interruptor} etiqueta="Tus pendientes en Google Calendar" ayuda="Te avisa 10 minutos antes" valor=${a.pendientes} cambiar=${v => cambia({ pendientes: v })} />
