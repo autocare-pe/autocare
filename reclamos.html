@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="app/icons/icon-180.png?v=2">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/sitio.css?v=19">
-<link rel="stylesheet" href="assets/agua.css?v=19">
+<link rel="stylesheet" href="assets/sitio.css?v=20">
+<link rel="stylesheet" href="assets/agua.css?v=20">
 <link rel="stylesheet" href="assets/movimiento.css?v=17">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
@@ -104,7 +104,7 @@
 <div class="caja oculto" id="lr-listo"></div>
 
 <div class="lr-pie">
-  <p><b>Esto no es una denuncia.</b> Registrar un reclamo aquí no inicia un procedimiento sancionador. Si después de nuestra respuesta no quedas conforme, puedes acudir a Indecopi: <a href="https://www.indecopi.gob.pe" target="_blank" rel="noopener">indecopi.gob.pe</a>, al 0-800-4-4040 desde regiones o al (01) 224-7777 en Lima.</p>
+  <p><b>Esto no es una denuncia.</b> La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. Si quieres acudir a Indecopi: <a href="https://www.indecopi.gob.pe" target="_blank" rel="noopener">indecopi.gob.pe</a>, al 0-800-4-4040 desde regiones o al (01) 224-7777 en Lima.</p>
 </div>
 
 </div></main>
@@ -158,22 +158,25 @@ $("#lr-form").onsubmit = async e => {
   }
   try {
     const num = (r && r.numero) || "", entro = !!num;
+    const cuando = fLarga((r && r.fecha) || hoy) + ", " + ((r && r.hora) || new Date(Date.now() - 5 * 3600000).toISOString().slice(11, 16)) + " (hora del Perú)";   // la hoja lleva fecha y hora
     f.classList.add("oculto");
     $("#lr-proveedor").classList.add("oculto");
     $("#lr-hoja").textContent = num;
     const L = $("#lr-listo");
     L.classList.remove("oculto");
-    const hoja = [entro ? "HOJA DE RECLAMACIÓN N° " + num : "HOJA DE RECLAMACIÓN", "Código del libro: " + $("#lr-codigo").textContent, "Fecha: " + fLarga(hoy), "Proveedor: " + $("#lr-nombre").textContent + " · RUC " + $("#lr-ruc").textContent + ($("#lr-dom").textContent ? " · " + $("#lr-dom").textContent : ""), "",
+    const hoja = [entro ? "HOJA DE RECLAMACIÓN N° " + num : "HOJA DE RECLAMACIÓN", "Código del libro: " + $("#lr-codigo").textContent, "Fecha y hora: " + cuando, "Proveedor: " + $("#lr-nombre").textContent + " · RUC " + $("#lr-ruc").textContent + ($("#lr-dom").textContent ? " · " + $("#lr-dom").textContent : ""), "",
       "Tipo: " + (d.tipo === "queja" ? "Queja" : "Reclamo"), "Consumidor: " + d.nombre + " · " + d.docTipo + " " + d.doc, "Domicilio: " + (d.direccion || "—"), "Contacto: " + d.tel + " · " + d.correo, d.menor ? "Representante: " + d.tutorNombre + " · " + d.tutorDoc : "",
       "Servicio: " + d.servicio + (d.fechaServicio ? " (" + fLarga(d.fechaServicio) + ")" : "") + (d.monto ? " · S/ " + d.monto : ""), "", "Detalle: " + d.detalle, "", "Pedido: " + d.pedido].filter((x, i, l) => x || l[i - 1]).join("\n");
     L.innerHTML = `${entro ? `<h3>${VISTO}Quedó registrado.</h3>
       <p class="lr-num">Hoja de Reclamación N° <b>${h(num)}</b></p>
       <p style="margin:6px 0 0;color:var(--t2)">Libro ${h($("#lr-codigo").textContent)}</p>
-      <p style="margin:12px 0 0;color:var(--t2)">Fecha de registro: ${h(fLarga(hoy))}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
+      <p style="margin:12px 0 0;color:var(--t2)">Presentado el ${h(cuando)}. Tenemos 15 días hábiles improrrogables para responderte por escrito a <b>${h(d.correo)}</b>.</p>
       <p style="margin:10px 0 0;color:var(--t2)">Guarda tu copia ahora: imprímela, guárdala en PDF o mándala a tu correo.${d.copia ? " Nosotros también te la enviaremos." : ""}</p>`
       : `<h3>Falta un paso: mándanos tu hoja.</h3>
       <p style="margin:12px 0 0;color:var(--t2)">El registro en línea no respondió, pero tu reclamo no se pierde. Mándalo por WhatsApp con el botón de abajo: ya está escrito. Lo registramos el mismo día y te damos tu número de hoja.</p>`}
       <table class="lr-tabla">
+        <tr><th>Fecha y hora</th><td>${h(cuando)}</td></tr>
+        <tr><th>Proveedor</th><td>${h($("#lr-nombre").textContent)} · RUC ${h($("#lr-ruc").textContent)}${$("#lr-dom").textContent ? " · " + h($("#lr-dom").textContent) : ""}</td></tr>
         <tr><th>Tipo</th><td>${d.tipo === "queja" ? "Queja" : "Reclamo"}</td></tr>
         <tr><th>Consumidor</th><td>${h(d.nombre)} · ${h(d.docTipo)} ${h(d.doc)}</td></tr>
         <tr><th>Contacto</th><td>${h(d.tel)} · ${h(d.correo)}</td></tr>

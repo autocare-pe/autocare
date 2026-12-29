@@ -23,14 +23,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="app/icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="app/icons/icon-180.png?v=2">
-<link rel="preload" as="image" href="assets/medios/portada-1080.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="assets/medios/portada-1080.avif" imagesrcset="assets/medios/portada-800.avif 800w, assets/medios/portada-1080.avif 1080w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="assets/medios/espuma-sube.avif">
 <link rel="preload" href="assets/archivo-v.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<link rel="stylesheet" href="assets/diseno.css?v=19">
+<link rel="stylesheet" href="assets/diseno.css?v=20">
 <link rel="stylesheet" href="assets/movimiento.css?v=17">
-<link rel="stylesheet" href="assets/sellos.css?v=19">
-<link rel="stylesheet" href="assets/agua.css?v=19">
+<link rel="stylesheet" href="assets/sellos.css?v=20">
+<link rel="stylesheet" href="assets/agua.css?v=20">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 <script defer src="assets/precios.js"></script>
@@ -55,7 +56,8 @@
      La barra de arriba es la de las historias de Instagram y TikTok, de donde llega la mayoría. Un solo botón. -->
 <section class="heroe" id="heroe">
   <div class="h-media" id="h-media">
-    <video class="h-video" id="h-video" muted playsinline loop preload="none" poster="assets/medios/portada-1080.webp" aria-label="Honda Pilot plateada recién lavada por AUTOCARE, estacionada frente a unos edificios" tabindex="-1"
+    <picture id="h-foto"><source type="image/avif" srcset="assets/medios/portada-800.avif 800w, assets/medios/portada-1080.avif 1080w" sizes="100vw"><img class="h-foto" src="assets/medios/portada-1080.webp" alt="" width="1080" height="1920" fetchpriority="high"></picture>
+    <video class="h-video" id="h-video" muted playsinline loop preload="none" aria-label="Honda Pilot plateada recién lavada por AUTOCARE, estacionada frente a unos edificios" tabindex="-1"
       data-av1="assets/medios/heroe.av1.mp4" data-hevc="assets/medios/heroe.hevc.mp4" data-mp4="assets/medios/heroe.mp4" data-cortes="2.25,4.35,7.55"></video>
     <div class="h-historia" aria-hidden="true">
       <div class="h-barras"><i></i><i></i><i></i></div>
@@ -110,7 +112,7 @@
 <!-- ============================================================ 3 · GANA UN LAVADO: la tarjeta de sellos
      Se entiende sin leer: el autito salta de sello en sello (cada salto, un lavado) y al llenar la tarjeta salen los vales del regalo.
      La cuenta es la de la app: 8 sellos y el primer lavado trae 2, así que son 7 lavados. Si la regla cambia en la app, aquí cambia sola. -->
-<section class="seccion sellos-f baja gotas" id="sellos"><div class="envoltura sl-g">
+<section class="seccion sellos-f baja gotas lejos" id="sellos"><div class="envoltura sl-g">
   <div class="sl-txt">
     <h2><span class="sl-1"><span class="sl-n" id="sl-n">7</span> lavado<span id="sl-s">s</span></span> <span class="sl-2">y te regalamos uno</span></h2>
     <p class="sub">Cada lavado es un sello<span id="sl-doble"> y el primero vale por dos</span>.</p>
@@ -165,16 +167,16 @@
 <!-- ============================================================ 5 · ASÍ TRABAJAMOS
      Cuatro videos cortos de servicios reales, en fila de lado como en las historias. Se bajan al acercarse y solo
      se mueven a la vista; un botón los pausa (WCAG 2.2.2) y se respeta «reducir movimiento». -->
-<section class="seccion noche proceso baja" id="trabajamos"><div class="envoltura">
+<section class="seccion noche proceso baja lejos" id="trabajamos"><div class="envoltura">
   <div class="proc-cab">
     <h2>Así trabajamos</h2>
     <button class="pausa" id="pausa" type="button" aria-pressed="false"></button>
   </div>
   <ul class="reels" id="reels">
-    <li><div class="reel"><video muted playsinline loop preload="none" poster="assets/medios/paso-espuma.webp" data-base="paso-espuma" aria-hidden="true" tabindex="-1"></video></div><h3>Espuma activa</h3><p>Afloja la suciedad antes de frotar.</p></li>
-    <li><div class="reel"><video muted playsinline loop preload="none" poster="assets/medios/paso-aros.webp" data-base="paso-aros" aria-hidden="true" tabindex="-1"></video></div><h3>Aros con cepillo</h3><p>Entre los rayos, donde se pega el polvo de freno.</p></li>
-    <li><div class="reel"><video muted playsinline loop preload="none" poster="assets/medios/paso-guante.webp" data-base="paso-guante" aria-hidden="true" tabindex="-1"></video></div><h3>A mano, panel por panel</h3><p>Guante de microfibra y método de dos baldes.</p></li>
-    <li><div class="reel"><video muted playsinline loop preload="none" poster="assets/medios/paso-brillo.webp" data-base="paso-brillo" aria-hidden="true" tabindex="-1"></video></div><h3>Brillo y revisión</h3><p>Secado sin marcas y lo revisamos contigo.</p></li>
+    <li><div class="reel"><video muted playsinline loop preload="none" data-foto="assets/medios/paso-espuma.webp" data-base="paso-espuma" aria-hidden="true" tabindex="-1"></video></div><h3>Espuma activa</h3><p>Afloja la suciedad antes de frotar.</p></li>
+    <li><div class="reel"><video muted playsinline loop preload="none" data-foto="assets/medios/paso-aros.webp" data-base="paso-aros" aria-hidden="true" tabindex="-1"></video></div><h3>Aros con cepillo</h3><p>Entre los rayos, donde se pega el polvo de freno.</p></li>
+    <li><div class="reel"><video muted playsinline loop preload="none" data-foto="assets/medios/paso-guante.webp" data-base="paso-guante" aria-hidden="true" tabindex="-1"></video></div><h3>A mano, panel por panel</h3><p>Guante de microfibra y método de dos baldes.</p></li>
+    <li><div class="reel"><video muted playsinline loop preload="none" data-foto="assets/medios/paso-brillo.webp" data-base="paso-brillo" aria-hidden="true" tabindex="-1"></video></div><h3>Brillo y revisión</h3><p>Secado sin marcas y lo revisamos contigo.</p></li>
   </ul>
   <ul class="promesas">
     <li><img src="assets/medios/i-camara.webp" alt="" width="84" height="84" loading="lazy" decoding="async"><span>Antes de empezar, revisamos el auto contigo y le tomamos fotos.</span></li>
@@ -210,7 +212,7 @@
 <!-- ============================================================ 7 · CIERRE: de noche, se prenden los faros
      Honda Civic blanco (IMG_9695), con la placa tapada. La foto es real; «apagado» es la misma foto con los faros oscurecidos.
      Tocar el auto hace un guiño de luces. -->
-<section class="cierre-n baja" id="cierre">
+<section class="cierre-n baja lejos" id="cierre">
   <div class="nc-foto" id="nc-foto"><div class="nc-marco">
     <picture><source media="(min-width: 980px)" type="image/avif" srcset="assets/medios/noche-h.avif"><source media="(min-width: 980px)" srcset="assets/medios/noche-h.webp"><source type="image/avif" srcset="assets/medios/noche-v.avif"><img src="assets/medios/noche-v.webp" alt="Honda Civic blanco estacionado de noche en una calle adoquinada, con los faros prendidos" width="1080" height="1998" loading="lazy" decoding="async"></picture>
     <picture class="nc-off" aria-hidden="true"><source media="(min-width: 980px)" srcset="assets/medios/noche-h-off.webp"><img src="assets/medios/noche-v-off.webp" alt="" loading="lazy" decoding="async"></picture>
@@ -226,9 +228,10 @@
 </main>
 
 <footer class="pie-web"><div class="envoltura">
+  <a class="pie-libro" href="reclamos.html"><img src="assets/medios/i-libro.webp" alt="" width="60" height="60" loading="lazy"><span><b>Libro de Reclamaciones</b>Conforme a lo establecido en el Código de Protección y Defensa del Consumidor, contamos con un Libro de Reclamaciones a tu disposición.</span></a>
   <img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="89" height="22">
   <span id="pie-negocio">Lavado y detailing a domicilio en Arequipa · WhatsApp 918 091 293</span>
-  <span class="der"><span id="pie-redes"><a href="https://instagram.com/autocare.pe" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@autocaredetailingpe" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596479544246" target="_blank" rel="noopener">Facebook</a></span><a class="pie-lr" href="reclamos.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19V4.5Z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>Libro de Reclamaciones</a><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a><button type="button" class="pie-mov oculto" id="pie-mov">Ver con animaciones</button></span>
+  <span class="der"><span id="pie-redes"><a href="https://instagram.com/autocare.pe" target="_blank" rel="noopener">Instagram</a><a href="https://tiktok.com/@autocaredetailingpe" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/profile.php?id=61596479544246" target="_blank" rel="noopener">Facebook</a></span><a href="terminos.html">Términos del servicio</a><a href="privacidad.html">Tu privacidad</a><a href="cliente.html?src=web">Mis recompensas</a><a href="app/">Acceso del equipo</a><button type="button" class="pie-mov oculto" id="pie-mov">Ver con animaciones</button></span>
 </div></footer>
 
 <aside aria-label="Reservar o escribirnos">
@@ -440,7 +443,10 @@ function enlacesWa() {
   ["#wa-flotante", "#wa-barra", "#wa-heroe", "#wa-cierre"].forEach(s => { const e = $(s); if (!e) return; e.href = u; e.classList.toggle("oculto", !t); });
 }
 enlacesWa();
-document.addEventListener("click", e => { if (e.target.closest('a[href^="https://wa.me"]')) evento("whatsapp"); });
+// Hasta dónde llega quien entra (vio precios, abrió la reserva, eligió hora, reservó, tocó WhatsApp): un número por paso y por visita, sin saber quién es.
+function cuenta(p) { try { if (sessionStorage.getItem("p_" + p)) return; sessionStorage.setItem("p_" + p, "1"); api("visita", { pagina: p, fuente }).catch(() => { }); } catch (e) { } }
+document.addEventListener("click", e => { if (e.target.closest('a[href^="https://wa.me"]')) { evento("whatsapp"); cuenta("whatsapp"); } });
+try { let t = 0; new IntersectionObserver((l, o) => l.forEach(x => { clearTimeout(t); if (x.isIntersecting) t = setTimeout(() => { cuenta("precios"); o.disconnect(); }, 900); }), { threshold: .2 }).observe($("#paquetes")); } catch (e) { }
 
 // ------------------------------------------------------------------ precios
 const aMin = t => { const [a, b] = String(t).split(":").map(Number); return a * 60 + (b || 0); };
@@ -770,7 +776,7 @@ function elegirDia(f) {
   $$(".dia").forEach(b => { b.classList.toggle("si", b.dataset.f === f); b.setAttribute("aria-pressed", String(b.dataset.f === f)); });
   pintarHoras(); pintarResumen();
 }
-function elegirHora(v) { hora = v; $$(".hora").forEach(x => { x.classList.toggle("si", x.dataset.h === v); x.setAttribute("aria-pressed", String(x.dataset.h === v)); }); pintarResumen(); }
+function elegirHora(v) { hora = v; if (v) cuenta("hora"); $$(".hora").forEach(x => { x.classList.toggle("si", x.dataset.h === v); x.setAttribute("aria-pressed", String(x.dataset.h === v)); }); pintarResumen(); }
 $("#r-dias").onclick = e => { const b = e.target.closest("[data-f]"); if (b && !b.disabled) elegirDia(b.dataset.f); };
 $("#r-horas").onclick = e => {
   const m = e.target.closest(".ver-mas");
@@ -863,7 +869,7 @@ async function enviar() {
     const auto = ((P.tamanos || []).find(x => x.id === tam) || {}).n || "", lugar = [porUbi ? "" : String(d.direccion || "").trim(), distrito()].filter(Boolean).join(", ");
     // lleva todo lo que el equipo necesita para confirmar, aunque nadie tenga la app abierta
     const avisoWa = `Hola, soy ${String(d.nombre || "").trim()}. Acabo de reservar en la web:\n${c.servicios}${auto ? " (" + auto + ")" : ""}\n${fechaLarga(c.fecha)}, ${c.hora}\n${lugar}\nTotal: ${soles(total)}${porUbi ? "\nTe mando mi ubicación aquí:" : ""}`, conAde = REGLAS.adelanto && c.adelanto;
-    evento("reserva", { value: total, currency: "PEN" });
+    evento("reserva", { value: total, currency: "PEN" }); cuenta("confirmo");
     mis = { v: 1, nombre: f.nombre.value.trim(), tel: f.tel.value.replace(/\D/g, "").slice(-9), direccion: porUbi ? UBI : f.direccion.value.trim(), distrito: distrito(), tam, servicios: elegidos.slice() }; guarda.poner(DATOS, mis); delete f.dataset.edita;
     cacheDispo.clear();
     const F = (P && P.fidelidad) || {}, conTj = F.activo !== false && F.premio && !yaCliente();
@@ -914,7 +920,7 @@ function abrirReserva(op = {}) {
   if (op.slot && elegidos.length) { fecha = op.slot.fecha; hora = op.slot.hora; n = 2; }
   pintarPaso1();
   if (!hoja.open) { try { hoja.showModal(); } catch (e) { hoja.setAttribute("open", ""); } document.documentElement.classList.add("con-hoja"); entradas = 0; empuja(n); }
-  evento("abrir", {});
+  evento("abrir", {}); cuenta("reserva");
   mostrarPaso(n); adelantar();
   if (op.directo && n === 1) seguir1();   // ya eligió el paquete en la página: pasa a los adicionales y de ahí al día
 }
@@ -1032,7 +1038,7 @@ function pintar(datos, vivo) {
   $("#pie-redes").innerHTML = redes.map(r => `<a href="${h(r[0])}" target="_blank" rel="noopener">${r[1]}</a>`).join("");
   enlacesWa(); pintarPrecios();
   // Foto de portada subida en la app (Configuración › Mi web): reemplaza a la de la web y entonces no corre el video
-  if (P.portada) { $("#h-video").poster = P.portada; $("#heroe").classList.add("con-foto"); }
+  if (P.portada) { $("#h-foto").innerHTML = `<img class="h-foto" src="${h(P.portada)}" alt="">`; $("#heroe").classList.add("con-foto"); }
   datosGoogle(n, P);
   const vids = (P.videos || []).map(v => Object.assign({ t: v.titulo }, urlVideo(v.url))).filter(v => v.src || v.video);
   $("#videos-sec").classList.toggle("oculto", !vids.length);
@@ -1083,6 +1089,6 @@ function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { 
   try { if (!sessionStorage.getItem("v")) { sessionStorage.setItem("v", "1"); api("visita", { pagina: "inicio", fuente }).catch(() => { }); } } catch (e) { }
 })();
 </script>
-<script type="module" src="assets/diseno.js?v=19"></script>
+<script type="module" src="assets/diseno.js?v=20"></script>
 </body>
 </html>

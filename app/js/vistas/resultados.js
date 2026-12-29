@@ -17,6 +17,24 @@ export default function Resultados({ ruta }) {
     ${t === "canales" && html`<${Canales} />`}${t === "redes" && html`<${Redes} />`}${t === "resenas" && html`<${Resenas} />`}`;
 }
 
+// ---------------------------------------------------------------- hasta dónde llega quien entra a la web (la web cuenta cada paso, sin saber quién es)
+const PASOS_WEB = [["inicio", "Entraron"], ["precios", "Vieron precios"], ["reserva", "Abrieron la reserva"], ["hora", "Eligieron hora"], ["confirmo", "Reservaron"]];
+/** Los pasos se guardan junto a las visitas: aquí se separan para que nadie los sume como visitas */
+export const esVisita = v => !["precios", "reserva", "hora", "confirmo", "whatsapp"].includes(v.pagina);
+const QUE_PROBAR = { precios: "Se van sin bajar a los precios. Lo primero que hay que probar es la portada: otro video o la promesa más corta.",
+  reserva: "Ven los precios y no abren la reserva. Prueba otra foto, el paquete recomendado o pregunta por WhatsApp qué les faltó saber.",
+  hora: "Abren la reserva y no eligen hora. Mira si hay horas libres esta semana; si no, abre más.",
+  confirmo: "Eligen hora y no terminan. Escribe a quien te hable por WhatsApp y pregúntale qué lo frenó." };
+function Camino({ vis }) {
+  const pasos = vis.filter(v => !esVisita(v)), dias = pasos.map(v => v.fecha).sort();
+  if (!dias.length) return html`<${Bloque} titulo="De la visita a la reserva"><div class="panel"><p>Aquí vas a ver en qué paso se va la gente: entran, ven precios, abren la reserva, eligen hora y reservan. Se cuenta solo, desde la próxima visita a tu web.</p></div><//>`;
+  const desde = dias[0], n = p => vis.filter(v => v.pagina === p && v.fecha >= desde).reduce((a, v) => a + n0(v.n), 0), datos = PASOS_WEB.map(([k, t]) => ({ k, n: t, v: n(k) }));
+  let peor = null; datos.forEach((d, i) => { const a = datos[i - 1]; if (a && a.v >= 10) { const r = d.v / a.v; if (!peor || r < peor.r) peor = { r, k: d.k, de: a.v, a: d.v }; } });
+  return html`<${Bloque} titulo="De la visita a la reserva" sub=${"Desde el " + fechaCorta(desde)}><div class="panel"><${BarrasH} datos=${datos} />
+    <p style="margin-top:12px">${num(n("whatsapp"))} tocaron el botón de WhatsApp.</p>
+    ${peor ? html`<p style="margin-top:8px"><b>Donde más se van:</b> de ${num(peor.de)} siguen ${num(peor.a)}. ${QUE_PROBAR[peor.k]}</p>` : html`<p class="tenue" style="margin-top:8px">Con unas 10 visitas te digo en qué paso se va más gente y qué probar.</p>`}</div><//>`;
+}
+
 // ---------------------------------------------------------------- canales: visitas → consultas → clientes → dinero
 function Canales() {
   const [dias, setDias] = useState(90), [vis, setVis] = useState(null);
@@ -28,13 +46,14 @@ function Canales() {
   const nuevos = cls.filter(c => (c.alta || "") >= desde || (c.creado && new Date(c.creado).toISOString().slice(0, 10) >= desde));
   const canales = {};
   const sumar = (k, campo, v = 1) => { const c = canales[k] || (canales[k] = { canal: k, visitas: 0, consultas: 0, clientes: 0, ingresos: 0 }); c[campo] += v; };
-  (vis || []).forEach(v => sumar(v.fuente || "Directo", "visitas", n0(v.n)));
+  (vis || []).filter(esVisita).forEach(v => sumar(v.fuente || "Directo", "visitas", n0(v.n)));
   leads.forEach(l => sumar(l.canal || "Sin dato", "consultas"));
   nuevos.forEach(c => sumar(c.canal || "Sin dato", "clientes"));
   pagos.forEach(p => sumar(canalDe(p.clienteId), "ingresos", n0(p.monto)));
   const filas = Object.values(canales).map(c => Object.assign(c, { id: c.canal })).sort((a, c) => c.ingresos - a.ingresos || c.clientes - a.clientes);
   const mejor = filas[0];
   return html`<div class="filtros"><${Chips} valor=${String(dias)} cambiar=${v => setDias(Number(v || 90))} opciones=${[{ v: "30", n: "30 días" }, { v: "90", n: "90 días" }, { v: "365", n: "1 año" }]} /></div>
+    ${vis && html`<${Camino} vis=${vis} />`}
     ${mejor && mejor.ingresos > 0 && html`<div style="margin-bottom:16px"><${AvisoLinea} c="oro" icono="trending-up">Tu canal que más dinero trae es <b>${mejor.canal}</b> (${soles(Math.round(mejor.ingresos))}). Dale más tiempo a lo que funciona.<//></div>`}
     <${Tabla} filas=${filas} vacio=${html`<${Vacio} icono="chart-column" titulo="Aún no hay datos de canales" texto="Pregunta siempre «¿cómo nos conociste?» al crear un cliente, y comparte tu web con ?src=ig, ?src=tt o ?src=qr para saber de dónde llegan." />`}
       movil=${c => html`<${Fila} icono="share-2" titulo=${c.canal} sub=${`${c.visitas} visitas · ${c.consultas} consultas · ${c.clientes} clientes`} der=${html`<b class="cifra">${soles(Math.round(c.ingresos))}</b>`} />`}

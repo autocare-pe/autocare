@@ -14,6 +14,8 @@
 /* gotas sobre la pintura encerada: una sola imagen transparente que sirve sobre lima, negro o una foto */
 .gotas::after { content: ""; position: absolute; inset: 0; z-index: 0; background: url("medios/gotas.webp") 0 0 / 520px; background-image: image-set(url("medios/gotas.avif") type("image/avif"), url("medios/gotas.webp") type("image/webp")); pointer-events: none; -webkit-mask: var(--donde, none); mask: var(--donde, none); }
 .gotas > * { position: relative; z-index: 1; }
+/* las gotas y la espuma de más abajo se bajan cuando falta poco para verlas (deLejos, en diseno.js) */
+.js .gotas.lejos::after, .js .baja.lejos::before { background-image: none; }
 
 /* ---------------------------------------------------------------- la página */
 #paquetes { padding-top: calc(var(--eh) * .5 + 20px); }

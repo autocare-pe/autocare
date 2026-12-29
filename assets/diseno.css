@@ -88,7 +88,7 @@ p { margin: 0; }
 .recomendado:not(.oculto) ~ main .heroe { min-height: calc(100svh - 106px); }
 .h-media { position: absolute; inset: 0; z-index: -1; background: #111; }
 /* el video muestra su foto (poster) desde el primer instante: la foto es lo que se mide como carga (LCP) y el video entra después sin salto */
-.h-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
+.h-video, .h-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* la foto queda debajo: el video la tapa cuando ya corre */
 .h-media::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(10,10,10,.62) 0, rgba(10,10,10,0) 22%, rgba(10,10,10,0) 40%, rgba(10,10,10,.72) 62%, rgba(10,10,10,.94) 82%, #0A0A0A 100%); }
 /* la historia: tres barras como en Instagram y TikTok, con el nombre de cada parte */
@@ -364,6 +364,12 @@ p { margin: 0; }
 .pie-web .der a, .pie-web #pie-redes a { color: #fff; text-decoration: none; padding: 8px 0; display: inline-block; }
 .pie-mov { padding: 8px 0; border: 0; background: none; color: var(--lima); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pie-web .der a.pie-lr { display: inline-flex; align-items: center; gap: 8px; }
+/* aviso del Libro de Reclamaciones: a la vista en la portada, con su enlace (D.S. 006-2014-PCM, art. 9) */
+.pie-web .pie-libro { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 10px; padding: 14px 18px 14px 12px; border-radius: 24px; background: #1B1E20; color: #fff; text-decoration: none; }
+.pie-web .pie-libro img { flex: none; width: 60px; height: 60px; object-fit: contain; }
+.pie-web .pie-libro span { color: var(--niebla); font-size: .875rem; line-height: 1.4; max-width: 62ch; }
+.pie-web .pie-libro b { display: block; color: #fff; font-size: 1.0625rem; margin-bottom: 2px; }
+@media (hover: hover) { .pie-web .pie-libro:hover { background: #23272A; } }
 .pie-lr svg { width: 20px; height: 20px; fill: none; stroke: var(--lima); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* Permiso para medir anuncios: solo sale si en config.js se enciende una de esas herramientas. «No» y «Sí» son iguales a propósito. */
 .permiso { position: fixed; z-index: 40; left: 12px; right: 12px; top: calc(76px + env(safe-area-inset-top, 0px)); max-width: 460px; padding: 16px; border-radius: 16px; background: var(--blanco); color: var(--tinta); box-shadow: 0 10px 34px rgba(0,0,0,.28); font-size: .9375rem; }
@@ -596,7 +602,7 @@ textarea.entrada { min-height: 76px; resize: vertical; }
   /* v19 · el video ya no va en un recuadro: ocupa toda la derecha y se funde con el negro */
   .heroe { min-height: min(calc(100vh - 64px), 920px); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 56px max(40px, calc((100vw - var(--ancho)) / 2 + 20px)) 150px; }
   .h-media { inset: 0 0 0 36%; -webkit-mask: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 34%); mask: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 34%); background: none; }
-  .h-video { object-position: 50% 52%; }
+  .h-video, .h-foto { object-position: 50% 52%; }
   .h-media::after { background: linear-gradient(180deg, rgba(10,10,10,.42) 0, rgba(10,10,10,0) 24%, rgba(10,10,10,0) 62%, rgba(10,10,10,.7) 100%); }
   .h-historia { top: 26px; left: auto; right: max(96px, calc((100vw - var(--ancho)) / 2 + 76px)); width: 340px; }
   .h-pausa { top: 16px; right: max(40px, calc((100vw - var(--ancho)) / 2 + 20px)); }
@@ -607,7 +613,7 @@ textarea.entrada { min-height: 76px; resize: vertical; }
   .pre-g { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 22px; align-items: start; }
   .pre-cuerpo { display: contents; } .pre-cab { grid-column: 1; } .elige { grid-column: 2; align-self: end; margin: 0; } .pqs, .nota-precios, .movilidad { grid-column: 1 / -1; margin: 0; }
   .pre-g .planes { margin: 0; } #compara { grid-column: 1; } #planes-caja { grid-column: 2; }
-  .pqs { display: flex; gap: 12px; height: 580px; }
+  .pqs { display: flex; gap: 12px; height: clamp(440px, calc(100vh - 200px), 580px); }   /* entero en laptops bajitas */
   .pq { flex: 1 1 0; min-width: 0; grid-template-rows: 1fr auto 0px; border-radius: 34px; transition: flex-grow .6s cubic-bezier(.3, .8, .2, 1); }
   .pq.abierta { flex-grow: 3; grid-template-rows: 1fr auto auto; }
   .pq::before { background: linear-gradient(180deg, rgba(10, 10, 10, .12) 0, rgba(10, 10, 10, .08) 40%, rgba(10, 10, 10, .88) 88%); }
@@ -694,7 +700,7 @@ textarea.entrada { min-height: 76px; resize: vertical; }
 /* la foto se queda un poco atrás al bajar (solo donde el navegador lo hace sin gastar batería) */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (max-width: 979px) {
-    .h-video { animation: atras linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .h-video, .h-foto { animation: atras linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
     @keyframes atras { to { transform: translateY(11%); } }
   }
 }

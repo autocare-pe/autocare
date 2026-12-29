@@ -5,6 +5,7 @@
 // y fotos (Heath, Made to Stick: lo inesperado capta la atención; lo concreto la mantiene).
 import { html, useState, useEffect, useRef } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
+import { esVisita } from "./resultados.js";
 import * as N from "../negocio.js";
 import { api } from "../api.js";
 import { usarTitulo } from "../app.js";
@@ -26,7 +27,7 @@ export default function Merch({ ruta }) {
   usarTitulo("Merchandising");
   const l = lista(), [ed, setEd] = useState(null), [vis, setVis] = useState(null);
   useEffect(() => { api("visitas", { desde: sumarDias(hoy(), -120) }).then(r => setVis(r.visitas || [])).catch(() => setVis([])); }, []);
-  const escaneos = (m, dias = 30) => !vis ? null : vis.filter(v => v.fuente === fuenteDe(m) && v.fecha >= sumarDias(hoy(), -dias)).reduce((a, v) => a + n0(v.n), 0);
+  const escaneos = (m, dias = 30) => !vis ? null : vis.filter(v => esVisita(v) && v.fuente === fuenteDe(m) && v.fecha >= sumarDias(hoy(), -dias)).reduce((a, v) => a + n0(v.n), 0);
   const total30 = vis ? l.filter(m => m.qr).reduce((a, m) => a + (escaneos(m) || 0), 0) : null;
   const inversion = l.reduce((a, m) => a + n0(m.costo) * n0(m.cantidad), 0);
   const empezar = () => {

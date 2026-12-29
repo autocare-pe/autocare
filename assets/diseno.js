@@ -23,7 +23,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
-const V = "19", VM = "17";   // versión de los archivos que se bajan después: la tarjeta (sellos.js) y movimiento.js
+const V = "20", VM = "17";   // versión de los archivos que se bajan después: la tarjeta (sellos.js) y movimiento.js
 let MOV = null;              // movimiento.js: llega cuando la página ya cargó. Sin él todo funciona igual, sin esas animaciones
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -238,8 +238,16 @@ function botonPausa() {
   b.innerHTML = (mov ? I.pausa : I.play) + `<span>${mov ? "Pausar videos" : "Ver videos"}</span>`;
   b.setAttribute("aria-pressed", String(!mov));
 }
+/** Lo pesado de más abajo se pide recién cuando falta poco para verlo: así la portada abre rápido con datos móviles */
+function deLejos(els, hacer, margen = "900px 0px") {
+  if (!("IntersectionObserver" in window)) { els.forEach(hacer); return; }
+  const o = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { o.unobserve(x.target); hacer(x.target); } }), { rootMargin: margen }); els.forEach(e => o.observe(e));
+}
+/** La espuma que chorrea y las gotas sobre lima (agua.css) */
+function agua() { deLejos($$(".lejos"), e => e.classList.remove("lejos")); }
 function proceso() {
   const vids = $$("#reels video"); if (!vids.length) return;
+  deLejos(vids, v => { if (v.dataset.foto) v.poster = v.dataset.foto; });
   cargado.then(() => vids.forEach(reels.registrar));
   const b = $("#pausa");
   if (b) b.addEventListener("click", () => {
@@ -449,6 +457,6 @@ function animaciones() {
 
 // ================================================================== arranque
 function iniciar() {
-  [portada, barra, antesDespues, cifras, proceso, sellos, preguntas, noche, titulos, entradas, hojaGestos, manos, animaciones].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
+  [portada, barra, antesDespues, cifras, agua, proceso, sellos, preguntas, noche, titulos, entradas, hojaGestos, manos, animaciones].forEach(f => { try { f(); } catch (e) { console.error("diseno:", f.name, e); } });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
