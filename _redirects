@@ -1,0 +1,4 @@
+# Enlaces cortos para WhatsApp y los avisos
+/reservar  /?src=wa&r=1      302
+/incluye   /?src=wa#incluye  302
+/precios   /?src=wa#paquetes 302

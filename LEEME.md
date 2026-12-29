@@ -41,6 +41,7 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | `assets/precios.js` | Los precios del día, para que se vean al instante. En línea los entrega `functions/assets/precios.js.js`: guarda en Cloudflare los del servidor y los renueva cada 10 minutos. Los que GitHub deja al publicar son el respaldo |
 | `cliente.html` | Mis recompensas: la tarjeta de sellos y el historial de cada cliente |
 | `enlaces.html` | La página de enlaces para Instagram, TikTok y los QR |
+| `_redirects` | Enlaces cortos para WhatsApp: `/reservar` abre la reserva, `/incluye` abre la tabla «¿Qué incluye cada uno?» y `/precios` va a los precios |
 | `reclamos.html`, `privacidad.html`, `terminos.html` | Lo que pide la ley: libro de reclamaciones, datos personales y términos del servicio. El RUC, el nombre legal y el domicilio salen solos de la app (Configuración › Negocio › Datos legales) |
 | `assets/casa.js` | Si alguien llega a la copia que publica GitHub, lo pasa a la dirección buena |
 

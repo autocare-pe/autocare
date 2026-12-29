@@ -1053,6 +1053,7 @@ function pintar(datos, vivo) {
     $("#lista-planes").innerHTML = planes.map(p => `<div class="plan ${p.destacado ? "destacado" : ""}"><div><h3>${h(p.nombre)}</h3><p>${h(p.incluye)}</p></div><div class="plan-pie"><span class="precio">${soles(p.precio)}<small> al mes</small></span><a class="btn borde chico" href="${wa(tel(), `Hola, quiero el ${p.nombre} (${soles(p.precio)} al mes).`)}" target="_blank" rel="noopener">Quiero mi plan</a></div></div>`).join("");
   }
   if (vivo && planes.length && /^#planes/.test(location.hash)) { const c = $("#planes-caja"); c.open = true; c.scrollIntoView({ block: "start" }); }
+  if (irIncluye && !$("#compara").classList.contains("oculto")) { irIncluye = false; const c = $("#compara"); c.open = true; c.scrollIntoView({ block: "start", behavior: "instant" }); }
   const pausadas = P.reservas && P.reservas.activo === false;
   if (pausadas) cuando("Coordinamos por WhatsApp");
   else if (vivo) { pxVivo = true; pintarProxima(); }
@@ -1074,6 +1075,7 @@ function pintarProxima() {
     cuando(`Próxima hora libre: ${hoy ? "hoy" : manana ? "mañana" : DIAS[diaSem(d.fecha)] + " " + Number(d.fecha.slice(8))}, ${proxima.hora}`);
   }).catch(() => { if (n === pxPedido) cuando("Elige tu día y hora"); });
 }
+let irIncluye = /^#incluye/.test(location.hash);   // desde WhatsApp (/incluye): quien quiere el detalle cae en la tabla ya abierta
 let deFrente = q.get("r") === "1";
 function abrirDeFrente() { if (!deFrente || !P) return; deFrente = false; try { history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])r=1&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) { } setTimeout(() => { if (!hoja.open) abrirReserva({}); }, 350); }
 (async () => {
