@@ -8,14 +8,15 @@ const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches && !docu
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 const vibra = p => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { } };
-const LIMA = "#D0FF14", NEGRO = "#0A0A0A";
+const LIMA = "#D0FF14";
 const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 // ------------------------------------------------------------------ dibujos
-const MARCA = `<svg class="tj-marca" viewBox="22 18 406 353" aria-hidden="true"><path fill="${NEGRO}" fill-rule="evenodd" d="M422 24L165 173L252 350L313 314L422 93Z M348 124L230 192L273 277L318 190Z"/><path fill="${NEGRO}" d="M28 24L28 93L138 315L222 363L101 124L114 128L160 154L212 125Z"/></svg>`;
-const rueda = x => `<g class="tj-rueda"><circle cx="${x}" cy="37" r="8.300" fill="${NEGRO}" stroke="#fff" stroke-width="1.300"/><circle cx="${x}" cy="37" r="4.700" fill="${LIMA}"/><path d="M${x} 32.800v8.400M${x - 3.6} 34.900l7.200 4.200M${x + 3.6} 34.900l-7.200 4.200" stroke="${NEGRO}" stroke-width="1.100"/></g>`;
-export const AUTO = `<svg viewBox="0 0 84 48" aria-hidden="true"><g stroke="${NEGRO}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M4.500 34.500V27c0-1.300.3-2.300.8-3.400L9.600 13.300C10.800 10.400 13 9 16.200 9H40c5.300 0 8.900 1.500 12.600 5.200l6.600 6.700 14.200 2.200c4.300.7 6.600 3.100 6.600 7.300v4.100c0 1.500-.9 2.400-2.400 2.400H7c-1.600 0-2.500-.9-2.500-2.400z" fill="#fff"/><path d="M11.600 20.800l2.600-6.300c.5-1.200 1.300-1.700 2.600-1.700H28v8zM32 12.800h8c4 0 6.700 1.100 9.500 3.900l4.100 4.100H32z" fill="#23261C" stroke-width="1.700"/></g><path d="M14.800 20l2.600-6.200h3.200L17.900 20zM35 20l4.200-6.300h2.900L38 20z" fill="#fff" opacity=".22"/><path d="M4.900 27.300h5.600c.8 0 1.300-.5 1.300-1.300v-1.700H5.700z" fill="#FF3B30" stroke="${NEGRO}" stroke-width="1.300" stroke-linejoin="round"/><path d="M71.500 27.700c0-1.700 1-2.600 2.700-2.600h3.700c1 .9 1.600 2 1.800 3.600v1h-6.200c-1.300 0-2-.7-2-2z" fill="${LIMA}" stroke="${NEGRO}" stroke-width="1.300" stroke-linejoin="round"/><path d="M30 23v11M34 25.500h4" stroke="${NEGRO}" stroke-width="1.300" stroke-linecap="round"/>${rueda(20)}${rueda(65)}</svg>`;
-const CAJA = `<svg class="tj-regalo" viewBox="0 0 64 64" aria-hidden="true"><path class="tj-rayos" d="M32 30L10 2M32 30L22-8M32 30L42-8M32 30L54 2" stroke="${LIMA}" stroke-width="3.400" stroke-linecap="round"/><g class="tj-c-caja"><rect x="13" y="30" width="38" height="25" rx="4" fill="#fff"/><path d="M27.500 30h9v25h-9z" fill="${LIMA}"/><path d="M13 34h38" stroke="${NEGRO}" stroke-opacity=".16" stroke-width="3"/></g><g class="tj-c-tapa"><path d="M32 20c-2-6.500-10.500-10.500-13-6.200-2 3.700 4.500 6.200 13 6.200zM32 20c2-6.500 10.500-10.500 13-6.200 2 3.700-4.500 6.200-13 6.200z" fill="none" stroke="${LIMA}" stroke-width="3.800" stroke-linejoin="round"/><rect x="9.500" y="20" width="45" height="12" rx="3.600" fill="#fff"/><path d="M27.500 20h9v12h-9z" fill="${LIMA}"/></g></svg>`;
+// Todo son imágenes en 3D hechas para AUTOCARE, menos el auto: es el Civic blanco de la web, de verdad, como un sticker.
+const F = "assets/medios/";
+const MONEDA = `<img class="tj-moneda" src="${F}moneda.webp" alt="" width="200" height="200" decoding="async">`;
+export const AUTO = `<img src="${F}civic-sticker.webp" alt="" width="320" height="160" decoding="async">`;
+const CAJA = `<span class="tj-regalo" aria-hidden="true"><svg class="tj-rayos-c" viewBox="0 0 64 64"><path class="tj-rayos" d="M32 30L10 2M32 30L22-8M32 30L42-8M32 30L54 2" stroke="${LIMA}" stroke-width="3.400" stroke-linecap="round"/></svg><img class="tj-c-caja" src="${F}regalo-caja.webp" alt="" width="288" height="288" decoding="async"><img class="tj-c-tapa" src="${F}regalo-tapa.webp" alt="" width="288" height="288" decoding="async"></span>`;
 
 /** El premio en opciones: «Tu regalo a elegir: un Express gratis o 40% de descuento en el Exposición» → 2 textos */
 export function opcionesPremio(premio) {
@@ -34,7 +35,7 @@ export const lavadosPara = (cada, regalo) => Math.max(1, (Number(cada) || 8) - M
 export function tarjetaHtml({ nombre = "", actuales = 0, cada = 8, disponibles = 0, muestra = false } = {}) {
   cada = Math.max(2, Math.min(12, Number(cada) || 8)); actuales = Math.max(0, Math.min(cada, Number(actuales) || 0));
   const llena = disponibles || actuales >= cada, giros = [-9, 7, -5, 11, -12, 6, -7, 9, -4, 8, -10, 5];
-  const s = Array.from({ length: cada }, (_, i) => `<li class="tj-s${i < actuales ? " si" : ""}${i === cada - 1 ? " meta" : ""}" style="--g:${giros[i % 12]}deg"><span class="tj-hueco">${i + 1}</span>${i === cada - 1 ? CAJA : `<span class="tj-tinta">${MARCA}</span>`}</li>`).join("");
+  const s = Array.from({ length: cada }, (_, i) => `<li class="tj-s${i < actuales ? " si" : ""}${i === cada - 1 ? " meta" : ""}" style="--g:${giros[i % 12]}deg"><span class="tj-hueco">${i + 1}</span>${i === cada - 1 ? CAJA : `<span class="tj-tinta">${MONEDA}</span>`}</li>`).join("");
   return `<div class="tj${llena ? " completa" : ""}" data-actuales="${actuales}" data-cada="${cada}" style="--cols:${Math.ceil(cada / 2)}"><div class="tj-caja">
       <div class="tj-cab"><img src="assets/logo-chico-claro.svg" alt="AUTOCARE" width="97" height="24"><span class="tj-num" aria-hidden="true"><b>${actuales}</b> de ${cada} sellos</span></div>
       <div class="tj-pista"><ol class="tj-sellos" aria-label="${muestra ? `Tarjeta de ${cada} sellos; el último es tu regalo` : `${actuales} de ${cada} sellos`}">${s}</ol>
@@ -69,10 +70,10 @@ export function vivirTarjeta(raiz, { muestra = false, animar = true, desde = 0, 
   let turno = 0, corriendo = false, aqui = null, saluda = 0;
 
   // dónde apoya las ruedas, medido desde la pista: en un sello, o estacionado sobre el borde de la tarjeta
-  const ancho = () => auto.offsetWidth || 74;
+  const ancho = () => auto.offsetWidth || 116;
   const enSello = i => { const a = casillas[i].getBoundingClientRect(), p = pista.getBoundingClientRect(); return { x: a.left - p.left + a.width / 2, y: a.top - p.top + a.height * .74 }; };
-  const enBorde = der => { const c = caja.getBoundingClientRect(), p = pista.getBoundingClientRect(), m = ancho() * .78; return { x: der ? c.right - p.left - m : c.left - p.left + m, y: c.top - p.top + 2 }; };
-  const donde = p => { const w = ancho(); return `translate(${(p.x - w / 2).toFixed(1)}px,${(p.y - w * .536).toFixed(1)}px)`; };
+  const enBorde = der => { const c = caja.getBoundingClientRect(), p = pista.getBoundingClientRect(), m = ancho() * .62; return { x: der ? c.right - p.left - m : c.left - p.left + m, y: c.top - p.top + 5 }; };
+  const donde = p => { const w = ancho(); return `translate(${(p.x - w / 2).toFixed(1)}px,${(p.y - w * .468).toFixed(1)}px)`; };
   const poner = p => { aqui = p; auto.style.transform = donde(p); };
   const decir = t => { dice.textContent = t; dice.classList.toggle("ve", !!t); };
   const marcar = n => { if (num) num.textContent = n; };

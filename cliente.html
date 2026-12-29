@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/web.css?v=17">
+<link rel="stylesheet" href="assets/web.css?v=19">
 <link rel="stylesheet" href="assets/movimiento.css?v=17">
-<link rel="stylesheet" href="assets/sellos.css?v=17">
-<link rel="modulepreload" href="assets/sellos.js?v=17">
+<link rel="stylesheet" href="assets/sellos.css?v=19">
+<link rel="modulepreload" href="assets/sellos.js?v=19">
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 </head>
@@ -27,7 +27,7 @@
 <main class="envoltura" style="max-width:720px;padding:28px 0 80px" id="app"><div class="esqueleto cg-sk" role="status" aria-label="Cargando tu información"><div class="sk sk-e"></div><div class="sk sk-t"></div><div class="sk sk-s"></div><div class="sk sk-img"></div><div class="sk sk-b"></div><div class="sk sk-b2"></div></div></main>
 <script type="module">
 import { api, h, soles, fechaLarga, wa, firma, precioHoy, enlace, CFG, trabaja, manos, VISTO } from "./assets/web.js";
-import { tarjetaHtml, vivirTarjeta, valesHtml, lavadosPara, salpicar } from "./assets/sellos.js?v=17";
+import { tarjetaHtml, vivirTarjeta, valesHtml, lavadosPara, salpicar } from "./assets/sellos.js?v=19";
 const $ = s => document.querySelector(s);
 // La tarjeta se recuerda en este celular: la próxima vez entra directo (y sirve como ícono en su pantalla de inicio)
 const LS = "autocare_tarjeta";
@@ -201,7 +201,7 @@ function entrada(error) {
   }).catch(() => { });
   $("#app").innerHTML = `<div class="hola"><h1>Tus recompensas AUTOCARE</h1><p class="nota">Tus sellos, tus premios, las fotos de tu auto y tu próxima hora, en un solo lugar.</p></div>
     ${error ? `<div class="aviso rojo" style="margin:16px 0">${h(error)}</div>` : ""}
-    <section class="caja tarjeta" style="margin-top:20px" id="caja-pedir"><h2>¿Ya eres cliente?</h2>
+    <section class="caja tarjeta" style="margin-top:20px" id="caja-pedir"><h2><img class="ico3" src="assets/medios/i-tarjeta.webp" alt="" width="74" height="74">¿Ya eres cliente?</h2>
       <p class="nota" style="margin-bottom:14px">Escribe tu WhatsApp y te enviamos el enlace de tu tarjeta. Por tu seguridad, solo llega a tu número.</p>
       <form id="pedir"><label class="campo">Tu número de WhatsApp<input class="entrada" id="p-tel" inputmode="tel" autocomplete="tel" placeholder="987 654 321" required></label>
         <input type="text" id="p-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -209,7 +209,7 @@ function entrada(error) {
         <button class="btn oro bloque" style="margin-top:12px" type="submit">Recibir mi enlace por WhatsApp</button></form>
       <p class="nota" style="margin-top:12px">¿Tienes tu tarjeta o el sticker de tu auto? Escanea su QR o acércala a tu celular.</p>
       <p class="nota" style="margin-top:12px"><a href="privacidad.html">Tu privacidad</a> · <a href="reclamos.html">Libro de Reclamaciones</a></p></section>
-    <section class="caja tarjeta aun-no"><h2>¿Todavía no eres cliente?</h2><p class="nota"><b id="lavados-nueva">7</b> lavados y te regalamos uno. Cada lavado es un sello y el primero vale por dos.</p>
+    <section class="caja tarjeta aun-no"><h2><img class="ico3" src="assets/medios/i-regalo.webp" alt="" width="74" height="74">¿Todavía no eres cliente?</h2><p class="nota"><b id="lavados-nueva">7</b> lavados y te regalamos uno. Cada lavado es un sello y el primero vale por dos.</p>
       <div id="tj-nueva">${tarjetaHtml({ actuales: RM() ? 8 : 0, cada: 8, muestra: true })}</div><p class="ts-premio">Con la tarjeta llena, eliges:</p><div class="vales" id="vales-nueva">${valesHtml("un Express gratis o 40% de descuento en la Exposición AUTOCARE")}</div>
       <a class="btn oro bloque" href="./?src=portal#paquetes">Separar mi primera hora</a></section>`;
   despertar($("#tj-nueva .tj"), { muestra: true, regalo: 2, vales: $("#vales-nueva") });

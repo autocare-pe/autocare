@@ -1,47 +1,52 @@
 /* AUTOCARE · la tarjeta de sellos (sellos.css). La usan index.html y cliente.html. */
-.tj { --auto: 74px; position: relative; width: 100%; max-width: 430px; margin: 0 auto; padding-top: 44px; color: #fff; -webkit-user-select: none; user-select: none; }
-.tj-caja { position: relative; background: #0A0A0A; border-radius: 24px; padding: 15px 16px 18px; box-shadow: 0 18px 30px -18px rgba(10, 10, 10, .65); }
+.tj { --auto: clamp(104px, 31vw, 138px); position: relative; width: 100%; max-width: 430px; margin: 0 auto; padding-top: 58px; color: #fff; -webkit-user-select: none; user-select: none; }
+/* pintura negra encerada: un brillo arriba, el filo de luz y gotas de agua hacia los bordes */
+.tj-caja { position: relative; isolation: isolate; background: radial-gradient(130% 80% at 12% -12%, #3A3D36 0, #171815 34%, #0A0A0A 66%); border-radius: 30px; padding: 18px 18px 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 26px 44px -20px rgba(10, 10, 10, .75); }
+.tj-caja::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: url("medios/gotas.webp") 40px 0 / 400px; background-image: image-set(url("medios/gotas.avif") type("image/avif"), url("medios/gotas.webp") type("image/webp")); -webkit-mask: radial-gradient(86% 74% at 50% 56%, transparent 52%, #000 96%); mask: radial-gradient(86% 74% at 50% 56%, transparent 52%, #000 96%); opacity: .9; }
 .tj-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .tj-cab img { height: 24px; width: auto; }
 .tj-num { font-size: .875rem; color: #C9CBC0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tj-num b { color: #D0FF14; font-size: 1.25rem; font-weight: 800; }
-.tj-pista { position: relative; margin-top: 40px; }
-.tj-sellos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); row-gap: 26px; position: relative; }
+.tj-pista { position: relative; margin-top: 46px; }
+.tj-sellos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); row-gap: 34px; position: relative; }
 .tj-s { position: relative; width: min(66px, 84%); aspect-ratio: 1; margin: 0 auto; }
 /* la línea de la pista, como la del asfalto, une un sello con el siguiente */
-.tj-s:not(:nth-child(4n))::before { content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 26%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #45473D; }
-.tj-hueco { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #45473D; color: #8D9084; font-weight: 750; font-stretch: 80%; font-size: 1.25rem; }
-.tj-tinta { position: absolute; inset: -2px; border-radius: 50%; display: grid; place-items: center; background: #D0FF14; transform: rotate(var(--g, 0deg)) scale(0); }
-.tj-tinta::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px dashed rgba(10, 10, 10, .5); }
-.tj-marca { width: 50%; height: auto; }
+.tj-s:not(:nth-child(4n))::before { content: ""; position: absolute; left: calc(100% + 1px); top: 50%; width: 26%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
+.tj-hueco { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: url("medios/burbuja.webp") center / 126% no-repeat; color: #E4E7DA; font-weight: 750; font-stretch: 80%; font-size: 1.25rem; transition: transform .2s ease-out, opacity .16s; }
+.tj-s.si .tj-hueco { opacity: 0; transform: scale(1.5); }   /* la burbuja revienta y queda la moneda */
+.tj-tinta { position: absolute; inset: -9%; perspective: 400px; transform: rotate(var(--g, 0deg)) scale(0); }
+.tj-moneda { display: block; width: 100%; height: 100%; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .55)); }
 .tj-s.si .tj-tinta { transform: rotate(var(--g, 0deg)) scale(1); }
-.tj-s.golpe .tj-tinta { animation: tj-golpe .3s cubic-bezier(.2, .8, .3, 1) both; }
+.tj-s.golpe .tj-tinta { animation: tj-golpe .34s cubic-bezier(.2, .8, .3, 1) both; }
+.tj-s.golpe .tj-moneda { animation: tj-voltea .62s cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes tj-golpe { 0% { transform: rotate(calc(var(--g, 0deg) - 18deg)) scale(1.5); opacity: .4; } 55% { transform: rotate(var(--g, 0deg)) scale(.9); opacity: 1; } 100% { transform: rotate(var(--g, 0deg)) scale(1); } }
+@keyframes tj-voltea { 0% { transform: rotateY(-200deg); } 100% { transform: none; } }
 /* el último es el regalo: más grande, sin número, y da saltitos mientras espera */
 .tj-s.meta .tj-hueco { color: transparent; box-shadow: none; }
-.tj-regalo { position: absolute; left: 50%; top: 50%; width: 128%; margin: -66% 0 0 -64%; overflow: visible; }
+.tj-regalo { position: absolute; left: 50%; top: 50%; width: 156%; aspect-ratio: 1; margin: -86% 0 0 -78%; filter: drop-shadow(0 8px 9px rgba(0, 0, 0, .5)); }
+.tj-regalo img, .tj-rayos-c { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tj.viva:not(.completa) .tj-regalo { animation: tj-espera 1.300s cubic-bezier(.3, 0, .4, 1) 3; transform-origin: 50% 88%; }
 @keyframes tj-espera { 0%, 30%, 100% { transform: none; } 40% { transform: scale(1.08, .88); } 58% { transform: translateY(-9px) scale(.95, 1.06) rotate(-4deg); } 76% { transform: scale(1.06, .92); } 86% { transform: none; } }
-.tj-c-tapa { transform-box: fill-box; transform-origin: 100% 100%; transition: transform .38s cubic-bezier(.2, 1.4, .4, 1); }
+.tj-c-tapa { transform-origin: 84% 46%; transition: transform .38s cubic-bezier(.2, 1.4, .4, 1); }
 .tj-rayos { opacity: 0; stroke-dasharray: 9 40; stroke-dashoffset: 0; }
-.tj.completa .tj-c-tapa { transform: translate(7px, -9px) rotate(26deg); }
+.tj.completa .tj-c-tapa { transform: translate(12%, -20%) rotate(28deg); }
 .tj.abre .tj-regalo { animation: tj-abre .5s cubic-bezier(.3, .7, .3, 1); transform-origin: 50% 88%; }
 .tj.abre .tj-rayos { animation: tj-rayos .7s ease-out; }
 @keyframes tj-abre { 0% { transform: scale(1.2, .7); } 40% { transform: scale(.9, 1.16); } 70% { transform: scale(1.05, .95); } 100% { transform: none; } }
 @keyframes tj-rayos { 0% { opacity: 1; stroke-dashoffset: 4; } 100% { opacity: 0; stroke-dashoffset: -34; } }
 /* el autito */
 .tj-auto { position: absolute; left: 0; top: 0; z-index: 3; width: var(--auto); pointer-events: none; }
-.tj:not(.viva) .tj-auto { left: 2px; top: -124px; }
+.tj:not(.viva) .tj-auto { left: 2px; top: -136px; }
 .tj-salto, .tj-giro { display: block; }
-.tj-giro { transform-origin: 50% 86%; }
-.tj-giro svg { display: block; width: 100%; overflow: visible; }
+.tj-giro { transform-origin: 50% 92%; }
+.tj-giro img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .38)); }
 .tj-dice { position: absolute; left: 50%; bottom: calc(100% - 1px); transform: translateX(-50%) scale(.6); opacity: 0; padding: 5px 9px 4px; border-radius: 99px; background: #fff; color: #0A0A0A; font-size: .8125rem; font-weight: 800; line-height: 1; white-space: nowrap; transition: transform .16s cubic-bezier(.2, 1.4, .4, 1), opacity .1s; }
 .tj-dice.ve { transform: translateX(-50%); opacity: 1; }
 .tj-pie { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: .875rem; color: #C9CBC0; }
 .tj-gota { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
 /* los vales: lo que se gana */
 .vales { display: flex; align-items: stretch; justify-content: center; gap: 8px; max-width: 430px; margin: 0 auto; }
-.vale { position: relative; flex: 1 1 0; display: grid; align-content: center; gap: 2px; min-height: 84px; padding: 12px 18px; background: #fff; color: #0A0A0A; border-radius: 14px; text-align: center; line-height: 1.12;
+.vale { position: relative; flex: 1 1 0; display: grid; align-content: center; gap: 2px; min-height: 84px; padding: 12px 18px; background: #fff; color: #0A0A0A; border-radius: 22px; text-align: center; line-height: 1.12;
   -webkit-mask: radial-gradient(circle at 0 50%, transparent 8px, #000 8.500px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 8px, #000 8.500px) right / 51% 100% no-repeat; mask: radial-gradient(circle at 0 50%, transparent 8px, #000 8.500px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 8px, #000 8.500px) right / 51% 100% no-repeat; }
 .vale b { font-size: 1.125rem; font-weight: 800; font-stretch: 92%; text-wrap: balance; }
 .vale small { font-size: .8125rem; color: #565950; line-height: 1.2; text-wrap: balance; }

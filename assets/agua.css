@@ -1,0 +1,40 @@
+/* AUTOCARE · agua, espuma y luz (agua.css, v19). La usan la página, las recompensas, los enlaces y el Libro de Reclamaciones.
+
+   IDEA     Cada fondo es una superficie del auto: lo blanco es espuma, lo lima es pintura encerada con gotas de agua y lo negro es
+            pintura negra. Por eso una sección no termina en una línea recta: la espuma se amontona sobre la de arriba o chorrea en la de abajo.
+   IMÁGENES La espuma, las gotas, la moneda, la burbuja, el regalo y los íconos son dibujos en 3D hechos para AUTOCARE (Blender).
+            El Civic es la foto real de siempre, recortada y con la placa tapada. */
+:root { --eh: clamp(84px, 12.5vw, 170px); }
+.sube, .baja { position: relative; z-index: 1; }
+.sube::before, .baja::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: var(--eh); background-repeat: repeat-x; background-position: var(--ex, 0) 0; background-size: auto 100%; pointer-events: none; }
+/* la espuma de una sección clara, amontonada sobre la oscura que tiene arriba */
+.sube::before { top: calc(var(--eh) * -.56); background-image: url("medios/espuma-sube.webp"); background-image: image-set(url("medios/espuma-sube.avif") type("image/avif"), url("medios/espuma-sube.webp") type("image/webp")); }
+/* la misma espuma, chorreando de la sección clara de arriba (--arriba es su color) */
+.baja::before { top: -1px; background-image: url("medios/espuma-baja.webp"), linear-gradient(var(--arriba, #fff) 47%, transparent 47%); background-image: image-set(url("medios/espuma-baja.avif") type("image/avif"), url("medios/espuma-baja.webp") type("image/webp")), linear-gradient(var(--arriba, #fff) 47%, transparent 47%); background-repeat: repeat-x, no-repeat; background-position: var(--ex, 0) 0, 0 0; background-size: auto 100%, 100% 100%; }
+/* gotas sobre la pintura encerada: una sola imagen transparente que sirve sobre lima, negro o una foto */
+.gotas::after { content: ""; position: absolute; inset: 0; z-index: 0; background: url("medios/gotas.webp") 0 0 / 520px; background-image: image-set(url("medios/gotas.avif") type("image/avif"), url("medios/gotas.webp") type("image/webp")); pointer-events: none; -webkit-mask: var(--donde, none); mask: var(--donde, none); }
+.gotas > * { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------- la página */
+#paquetes { padding-top: calc(var(--eh) * .5 + 20px); }
+.heroe .h-txt { padding-bottom: calc(var(--eh) * .56 + 14px + env(safe-area-inset-bottom, 0px)); }
+.sellos-f.baja { --arriba: #fff; --ex: 120px; padding-top: calc(var(--eh) + 14px); padding-bottom: calc(var(--eh) * .56 + 40px); --donde: radial-gradient(120% 74% at 30% 34%, rgba(0, 0, 0, .10) 30%, rgba(0, 0, 0, .85) 78%); }
+.resultados.sube { --ex: -260px; padding-top: calc(var(--eh) * .44 + 18px); }
+.proceso.baja { --arriba: var(--espuma); --ex: 380px; padding-top: calc(var(--eh) + 22px); padding-bottom: calc(var(--eh) * .56 + 44px); }
+.preguntas.sube { --ex: 90px; padding-top: calc(var(--eh) * .44 + 18px); }
+.cierre-n.baja { --arriba: var(--espuma); --ex: -90px; }
+.cierre-n .nc-txt { padding-top: calc(var(--eh) + 10px); }
+/* la parte del auto elegida lleva un aro, no esquinas */
+.ad-minis .mi-esq::after { inset: -6px; border: 3px solid var(--asfalto); border-radius: 50%; background: none; -webkit-mask: none; mask: none; }
+@media (min-width: 760px) {
+  .sellos-f.baja { padding-top: calc(var(--eh) + 34px); padding-bottom: calc(var(--eh) * .56 + 70px); }
+  #paquetes, .resultados.sube, .preguntas.sube { padding-top: calc(var(--eh) * .44 + 52px); }
+  .proceso.baja { padding-top: calc(var(--eh) + 48px); padding-bottom: calc(var(--eh) * .56 + 70px); }
+}
+@media (min-width: 980px) {
+  .heroe .h-txt { padding-bottom: 0; }
+  .sellos-f .sl-g { grid-template-columns: minmax(0, 1fr) min(540px, 45vw); column-gap: 56px; } .sellos-f .sl-1 { font-size: min(6.7rem, 8.1vw); } .sellos-f .sl-2 { font-size: min(3.4rem, 4vw); } .sellos-f .tj { --auto: 172px; max-width: 540px; padding-top: 72px; } .sellos-f .tj-caja { padding: 24px 30px 34px; border-radius: 40px; } .sellos-f .tj-s { width: min(88px, 84%); } .sellos-f .tj-sellos { row-gap: 44px; } .sellos-f .tj-pista { margin-top: 62px; }
+  /* el Civic de verdad, estacionado sobre la espuma */
+  .resultados::after { content: ""; position: absolute; z-index: 0; left: max(20px, calc((100vw - var(--ancho)) / 2 - 10px)); bottom: 34px; width: min(600px, 44vw); aspect-ratio: 1280 / 621; background: url("medios/civic-1280.webp") center / contain no-repeat; background-image: image-set(url("medios/civic-1280.avif") type("image/avif"), url("medios/civic-1280.webp") type("image/webp")); filter: drop-shadow(0 24px 15px rgba(10, 10, 10, .36)); }
+  .resultados.sube { padding-bottom: 130px; } .resultados > .envoltura { position: relative; z-index: 1; }
+}

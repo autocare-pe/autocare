@@ -23,7 +23,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
 };
-const V = "17", VM = "17";   // versión de los archivos que se bajan después: la tarjeta (sellos.js) y movimiento.js
+const V = "19", VM = "17";   // versión de los archivos que se bajan después: la tarjeta (sellos.js) y movimiento.js
 let MOV = null;              // movimiento.js: llega cuando la página ya cargó. Sin él todo funciona igual, sin esas animaciones
 const pausa = ms => new Promise(ok => setTimeout(ok, ms));
 const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -360,10 +360,10 @@ function entradas() {
     const ya = () => { el.classList.remove("espera"); el.classList.add("entra"); setTimeout(() => el.classList.remove("entra"), ms); };
     ver(el, () => { if (listo()) ya(); else { el.classList.remove("espera"); if (luego) document.addEventListener("ac:datos", () => requestAnimationFrame(ya), { once: true }); } }, umbral);
   };
-  // si se llega a los precios antes que ellos, las filas ya están a la vista: no vuelven a entrar, solo rueda el precio
-  const lista = $("#lista-paquetes"); entra(lista, 1700, .1, () => !!$(".fila:not(.espera-p)", lista), false);
+  // si se llega a los precios antes que ellos, las fotos ya están a la vista: no vuelven a entrar, solo rueda el precio
+  const lista = $("#lista-paquetes"); entra(lista, 1700, .1, () => !!$(".pq:not(.espera-p)", lista), false);
   entra($("#reels"), 1300, .15);
-  const pr = $(".promesas"); if (pr) { $$("svg > *", pr).forEach(x => x.setAttribute("pathLength", "1")); pr.classList.add("dibuja"); $$("li", pr).forEach((li, i) => { li.style.setProperty("--k", i); ver(li, () => li.classList.add("ya"), .5); }); }
+  const pr = $(".promesas"); if (pr) { pr.classList.add("dibuja"); $$("li", pr).forEach((li, i) => { li.style.setProperty("--k", i); ver(li, () => li.classList.add("ya"), .5); }); }
 }
 
 // ================================================================== 7 · LA HOJA DE RESERVA: se baja con el dedo y responde al elegir
@@ -391,7 +391,7 @@ function hojaGestos() {
 }
 
 // ================================================================== 8 · RESPUESTAS A LA MANO: cada una en un solo tipo de cosa, para que siempre signifique lo mismo
-//  Arrow relay     lo que lleva a otro paso: filas de precios y «Continuar» (diseno.css)      Tracing line   el recomendado, una vez, y lo que elegiste
+//  Arrow relay     lo que lleva a otro paso: «Continuar» (diseno.css)      Tracing line   el recomendado, una vez, y lo que elegiste
 //  Letter roll     un botón que cambia de palabra; en la laptop, los botones de reservar      Lift and tilt  los videos, en la laptop
 //  Square fill     botones con borde, desde donde los tocas                                   Brackets       la foto que estás mirando (diseno.css)
 //  To Sent         «Avisar por WhatsApp», cuando ya se abrió                                  Selection hop  tamaño, día, hora, distrito, Antes y Después
@@ -425,10 +425,13 @@ function manos() {
     const borde = e => { const b = e.target.closest && e.target.closest(".btn.borde"); if (b) M.cuadros(b); };
     document.addEventListener("pointerover", borde, { capture: true, passive: true }); document.addEventListener("pointerdown", borde, { capture: true, passive: true });
 
+    // en la laptop basta con pasar el mouse para abrir un paquete (con una pausa corta, para que no salte al cruzar)
+    if (mouse) { let abre = 0; const L = $("#lista-paquetes"); L && L.addEventListener("pointerover", e => { const p = e.pointerType === "mouse" && innerWidth > 979 && e.target.closest(".pq:not(.abierta)"); clearTimeout(abre); if (p) abre = setTimeout(() => p.matches(":hover") && $(".pq-cab", p).click(), 130); }); }
+
     if (mouse) { $$(".reel").forEach(r => M.inclinar(r, { max: 6, alza: 4 })); M.anillo({ donde: [["#ad-marco", "Arrastra"]] }); }
 
     // una sola vez, cuando el recomendado ya se ve completo: una línea lo recorre
-    let ya = false; const mira = () => { const f = !ya && $("#lista-paquetes .destacada:not(.espera-p)"); if (f) ver(f, () => { if (ya || !f.isConnected) return; ya = true; setTimeout(() => M.trazar(f, { color: "#0A0A0A", grosor: 3, ms: 1500, vuelta: true }), 750); }, .8); };
+    let ya = false; const mira = () => { const f = !ya && $("#lista-paquetes .destacada:not(.espera-p)"); if (f) ver(f, () => { if (ya || !f.isConnected) return; ya = true; setTimeout(() => M.trazar(f, { color: "#D0FF14", grosor: 3, ms: 1700, vuelta: true }), 750); }, .8); };
     mira(); document.addEventListener("ac:datos", () => requestAnimationFrame(mira));
 
     // al volver de WhatsApp, el botón dice que ya se abrió (no que se envió: eso solo lo sabe la persona)

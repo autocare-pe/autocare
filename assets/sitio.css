@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .osc, .cla, .bla { background: var(--bg); color: var(--fg); }
 
 /* Botones: 52 px de alto, fáciles de tocar con el pulgar */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 13px; border: 1.5px solid var(--linea); background: transparent; color: var(--fg); font-weight: 680; font-size: 16.5px; text-decoration: none; white-space: nowrap; transition: transform .12s, background .12s, box-shadow .12s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 99px; border: 1.5px solid var(--linea); background: transparent; color: var(--fg); font-weight: 680; font-size: 16.5px; text-decoration: none; white-space: nowrap; transition: transform .12s, background .12s, box-shadow .12s; }
 .btn:active { transform: translateY(1px); }
 .btn.oro { background: var(--lima); border-color: var(--lima); color: #0A0A0A; }
 .btn.oro:hover { background: #DCFF4A; }
@@ -40,7 +40,7 @@ button { cursor: pointer; }
 .cla .btn.oro:active, .bla .btn.oro:active { box-shadow: 0 1px 0 var(--tinta); transform: translateY(2px); }
 html[data-tema="oscuro"] .cla .btn.oro, html[data-tema="oscuro"] .bla .btn.oro { border-color: var(--lima); box-shadow: none; }
 .btn.tinta { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-.btn.chico { min-height: 42px; padding: 0 16px; border-radius: 11px; font-size: 15px; }
+.btn.chico { min-height: 42px; padding: 0 16px; border-radius: 99px; font-size: 15px; }
 .btn.bloque { width: 100%; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 .btn.wa { background: var(--wa); border-color: var(--wa); color: #fff; padding: 0; width: 52px; flex: none; }
@@ -232,7 +232,7 @@ html[data-tema="oscuro"] .paquete.destacado { background: #1F2318; border-color:
 
 /* Reserva */
 .reserva { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; margin-top: 30px; align-items: start; }
-.caja { min-width: 0; background: var(--capa); border: 1px solid var(--linea); border-radius: 20px; padding: clamp(18px, 3vw, 28px); }
+.caja { min-width: 0; background: var(--capa); border: 0; border-radius: 30px; padding: clamp(18px, 3vw, 28px); }
 .paso-r + .paso-r { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--linea); }
 .paso-r h3 { display: flex; align-items: center; gap: 10px; font-weight: 740; font-size: 19px; margin-bottom: 14px; }
 .paso-r h3 i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 14.5px; font-weight: 760; flex: none; }
@@ -338,8 +338,8 @@ textarea.entrada { padding: 12px 14px; min-height: 92px; resize: vertical; }
    El aviso visible y la hoja con los datos que pide el Anexo 1 del Reglamento
    del Libro de Reclamaciones (D.S. 011-2011-PCM y sus modificatorias). */
 .lr { width: min(820px, 100% - 36px); }
-.lr-aviso { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; align-items: start; background: var(--lima); color: #0A0A0A; border-radius: var(--r); padding: clamp(20px, 3vw, 28px); }
-.lr-aviso-i svg { width: 44px; height: 44px; stroke: #0A0A0A; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lr-aviso { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 18px; align-items: center; background: var(--lima); color: #0A0A0A; border-radius: 34px; padding: clamp(24px, 4vw, 44px); --donde: linear-gradient(100deg, rgba(0, 0, 0, .12) 40%, rgba(0, 0, 0, .9)); }
+.lr-aviso-i { order: 2; } .lr-aviso-i img { display: block; width: 190px; height: 190px; filter: drop-shadow(0 16px 14px rgba(30, 40, 0, .35)); }
 .lr-aviso h1 { font-stretch: 122%; font-weight: 800; font-size: clamp(26px, 4vw, 38px); line-height: 1.02; letter-spacing: -.015em; }
 .lr-aviso p { margin-top: 10px; font-size: 16.5px; font-weight: 480; max-width: 60ch; }
 .lr-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; margin-top: 18px; padding: 18px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
@@ -377,7 +377,7 @@ select.entrada { appearance: none; background-image: linear-gradient(45deg, tran
 .pv h2 + p { margin-top: 0; margin-bottom: 12px; }
 .pv section a:not(.btn) { color: var(--fg); }
 .pv-acc { margin-top: 18px !important; }
-@media (max-width: 560px) { .lr-tipos { grid-template-columns: 1fr; } .lr-aviso { grid-template-columns: 1fr; gap: 12px; } }
+@media (max-width: 560px) { .lr-tipos { grid-template-columns: 1fr; } .lr-aviso { grid-template-columns: 1fr; gap: 4px; } .lr-aviso-i { order: 0; } .lr-aviso-i img { width: 132px; height: 132px; margin: -6px 0 0 -12px; } }
 @media print {
   .cab, .pie-web, .lr-aviso-i, #lr-listo .acc, .lr-pie a { display: none !important; }
   .lr-aviso { background: none; border: 2px solid #000; }

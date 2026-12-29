@@ -9,63 +9,78 @@
 <meta property="og:locale" content="es_PE">
 <meta property="og:title" content="AUTOCARE · Tu auto impecable, sin moverte">
 <meta property="og:description" content="Lavado y detailing a domicilio en Arequipa. Llegamos donde estés.">
-<meta property="og:image" content="https://autocare-pe.pages.dev/assets/compartir.jpg?v=1">
+<meta property="og:image" content="https://autocare-pe.pages.dev/assets/medios/compartir-v6.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#D0FF14">
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="app/icons/icon-192.png?v=2">
 <link rel="stylesheet" href="assets/web.css?v=17">
 <link rel="stylesheet" href="assets/movimiento.css?v=17">
+<link rel="stylesheet" href="assets/agua.css?v=19">
+<link rel="preload" as="image" href="assets/medios/civic-640.webp" fetchpriority="high">
 <style>
-  main { width: min(460px, 100% - 32px); margin: 0 auto; padding: 48px 0 40px; text-align: center; }
-  main > img { width: 120px; margin: 0 auto 10px; }
-  .tit { margin: 0; line-height: 0; }
-  .wm { height: 26px; margin: 0 auto 10px; }
-  .enl { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
-  .enl a { justify-content: center; height: 58px; font-size: 16.5px; border-radius: 16px; }
-  .sub2 { color: var(--t2); font-size: 15.5px; }
-  .libre2 { margin-top: 14px; font-size: 14px; color: var(--t2); }
+  /* v19 · arriba, pintura lima encerada con el Civic de verdad; abajo, la espuma y a dónde ir. Es lo primero que ve quien llega de Instagram o TikTok. */
+  body { background: #fff; color: #0A0A0A; }
+  .en { width: min(480px, 100%); margin: 0 auto; }
+  .en-a { position: relative; background: #D0FF14; overflow: hidden; --donde: radial-gradient(110% 70% at 32% 36%, rgba(0, 0, 0, .1) 30%, rgba(0, 0, 0, .9) 80%); }
+  .en-a .en { padding: calc(20px + env(safe-area-inset-top, 0px)) 22px 74px; }
+  .en-logo { display: block; height: 45px; width: auto; margin: 0 0 24px -3px; }
+  .en-a h1 { margin: 0; font-size: clamp(2.5rem, 12.4vw, 3.75rem); font-weight: 800; font-stretch: 112%; line-height: .92; letter-spacing: -.02em; text-wrap: balance; }
+  .en-a p { margin: 12px 0 0; font-size: 1.0625rem; font-weight: 550; line-height: 1.35; color: #23290F; }
+  .en-civic { display: block; width: 112%; max-width: none; height: auto; margin: 18px 0 0 -5%; filter: drop-shadow(0 22px 14px rgba(30, 40, 0, .42)); animation: llega .95s .1s cubic-bezier(.16, .9, .24, 1) both; }
+  .en-b { position: relative; z-index: 1; background: #fff; }
+  .en-b::before { --ex: -120px; }
+  .en-b .en { padding: calc(var(--eh) * .4) 18px calc(34px + env(safe-area-inset-bottom, 0px)); }
+  .libre2 { display: flex; justify-content: center; align-items: center; min-height: 24px; margin: 0 0 12px; font-size: .9375rem; font-weight: 600; color: #3C3F35; text-align: center; }
+  .libre2 i { flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #25D366; }
+  .en-cta { justify-content: center; width: 100%; min-height: 62px; border: 0; border-radius: 99px; background: #0A0A0A; color: #D0FF14; font-size: 1.1875rem; font-weight: 700; }
+  .en-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .en-t { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 172px; padding: 16px; overflow: hidden; border-radius: 28px; background: #F3F4EE; color: #0A0A0A; text-decoration: none; line-height: 1.15; transition: transform .2s cubic-bezier(.2, .7, .2, 1); animation: sube-e .6s calc(.2s + var(--i, 0) * .07s) cubic-bezier(.2, .8, .2, 1) both; -webkit-tap-highlight-color: transparent; }
+  .en-t:active { transform: scale(.965); }
+  .en-t b { font-size: 1.125rem; font-weight: 750; } .en-t small { font-size: .875rem; color: #565950; }
+  .en-t img { position: absolute; z-index: -1; right: 6px; top: 6px; width: 112px; height: 112px; }
+  .en-t.foto { color: #fff; } .en-t.foto small { color: rgba(255, 255, 255, .86); }
+  .en-t.foto img { inset: 0; width: 100%; height: 100%; object-fit: cover; } .en-t.foto::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, .82)); }
+  .en-t.neg { background: #0A0A0A; color: #fff; } .en-t.neg small { color: #C9CBC0; } .en-t.wa2 { background: #25D366; color: #04210F; } .en-t.wa2 small { color: #04330F; }
+  .en-t.ancho { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; padding: 18px 20px; }
+  .en-t:nth-child(2) { --i: 1; } .en-t:nth-child(3) { --i: 2; } .en-t:nth-child(4) { --i: 3; } .en-t:nth-child(5) { --i: 4; }
+  .en-b .nota { text-align: center; color: #565950; } .en-b .nota a { color: inherit; } .legales a { white-space: nowrap; }
   /* Respuesta al QR con gancho (polo, gorra…): cierra la curiosidad con la misma gracia */
-  .gancho { margin: 6px 0 4px; padding: 18px 18px 16px; border-radius: 18px; background: var(--oro); color: #000; text-align: left; animation: entra .5s ease both; }
-  .gancho b { display: block; font-size: 22px; line-height: 1.15; font-stretch: 112%; font-weight: 800; }
-  .gancho p { margin-top: 6px; font-size: 15.5px; line-height: 1.45; }
-  @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .enl a { position: relative; overflow: hidden; transition: transform .2s cubic-bezier(.2,.7,.2,1); animation: sube-e .55s calc(.12s + var(--i, 0) * .07s) cubic-bezier(.2,.8,.2,1) both; }
-  .enl a:active { transform: scale(.97); }
-  .enl a:nth-child(2) { --i: 1; } .enl a:nth-child(3) { --i: 2; } .enl a:nth-child(4) { --i: 3; } .enl a:nth-child(5) { --i: 4; } .enl a:nth-child(6) { --i: 5; } .enl a:nth-child(7) { --i: 6; }
-  .enl .btn.sigue::after { animation: mi-relevo .5s 1.1s cubic-bezier(.5, 0, .2, 1); } .enl .btn.sigue:active::after { animation: mi-relevo .42s cubic-bezier(.5, 0, .2, 1); }
-  .enl .oro::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%); transform: translateX(-100%); animation: destello 5s 1.3s ease-in-out 3; }
-  main > img:first-child { animation: marca .7s cubic-bezier(.2, 1.3, .4, 1) both; }
-  .libre2 i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #25D366; vertical-align: 1px; }
-  @keyframes sube-e { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-  @keyframes destello { 0% { transform: translateX(-100%); } 18%, 100% { transform: translateX(100%); } }
-  @keyframes marca { from { opacity: 0; transform: scale(.5) rotate(-14deg); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .gancho, .enl a, .enl .oro::before, .enl .btn.sigue::after, main > img:first-child { animation: none; } }
-  .legales a { white-space: nowrap; }
+  .gancho { margin: 0; } .gancho b { display: block; font-size: clamp(2rem, 9.6vw, 3rem); line-height: .96; font-stretch: 112%; font-weight: 800; letter-spacing: -.015em; }
+  @keyframes llega { from { opacity: 0; transform: translateX(46%) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes sube-e { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: none; } }
+  @media (min-width: 900px) {
+    .en-a .en { width: min(1080px, 100%); display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; column-gap: 30px; padding-bottom: 120px; } .en-logo { grid-column: 1 / -1; } .en-civic { grid-column: 2; grid-row: 2 / span 3; width: 108%; }
+    .en-b .en { width: min(860px, 100%); } .en-cta { width: auto; min-width: 380px; display: flex; margin: 0 auto; } .en-g { grid-template-columns: repeat(4, 1fr); margin-top: 24px; } .en-t { min-height: 210px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .en-civic, .en-t { animation: none; } }
 </style>
 <script src="assets/casa.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
 <main>
-  <img src="assets/marca-clara.svg" alt="">
-  <h1 class="tit"><img class="wm" src="assets/logo-chico-claro.svg" alt="AUTOCARE, lavado y detailing a domicilio en Arequipa"></h1>
-  <div class="gancho oculto" id="gancho"><b id="g-tit"></b><p id="g-txt"></p></div>
-  <p class="sub2" id="sub2">Tu auto impecable, sin moverte.<br>Llegamos donde estés en Arequipa.</p>
-  <p class="libre2" id="libre"><i aria-hidden="true"></i><span class="cg-texto">Buscando la próxima hora libre…</span></p>
-  <div class="enl" id="enl">
-    <a class="btn oro sigue" id="e-reservar" href="./?r=1#paquetes">Separar mi hora en 1 minuto</a>
-    <a class="btn oculto" id="e-wa" href="#" target="_blank" rel="noopener">Resolver mi duda por WhatsApp</a>
-    <a class="btn" id="e-precios" href="./#paquetes">Ver precios de mi auto</a>
-    <a class="btn" id="e-fotos" href="./#resultados">Ver cómo quedan los autos</a>
-    <a class="btn oculto" id="e-plan" href="./#planes-caja">Ver los planes mensuales</a>
-    <a class="btn" id="e-tarjeta" href="cliente.html?src=enlaces">Mi tarjeta de sellos</a>
-    <a class="btn oculto" id="e-google" href="#" target="_blank" rel="noopener">Dejar mi opinión en Google</a>
-  </div>
-  <p class="nota" style="margin-top:26px" id="redes"></p>
-  <p class="nota legales" style="margin-top:10px"><a href="reclamos.html">Libro de Reclamaciones</a> · <a href="terminos.html">Términos del servicio</a> · <a href="privacidad.html">Tu privacidad</a></p>
+  <div class="en-a gotas"><div class="en">
+    <img class="en-logo" src="assets/logo-chico-borde.svg" alt="AUTOCARE" width="171" height="45">
+    <div class="gancho oculto" id="gancho"><b id="g-tit"></b><p id="g-txt"></p></div>
+    <div id="sub2"><h1>Tu auto impecable, sin moverte</h1><p>Lavado y detailing a domicilio en Arequipa. Llevamos agua, energía y productos.</p></div>
+    <img class="en-civic" src="assets/medios/civic-640.webp" srcset="assets/medios/civic-640.webp 640w, assets/medios/civic-1280.webp 1280w" sizes="(min-width: 900px) 620px, 112vw" alt="Honda Civic blanco con los faros prendidos" width="1280" height="621">
+  </div></div>
+  <div class="en-b sube"><div class="en">
+    <p class="libre2" id="libre"><i aria-hidden="true"></i><span class="cg-texto">Buscando la próxima hora libre…</span></p>
+    <a class="btn sigue en-cta" id="e-reservar" href="./?r=1#paquetes">Separar mi hora en 1 minuto</a>
+    <div class="en-g" id="enl">
+      <a class="en-t" id="e-precios" href="./#paquetes"><img src="assets/medios/i-precio.webp" alt="" width="232" height="232"><b>Precios de mi auto</b><small id="e-desde">Desde S/ 35</small></a>
+      <a class="en-t foto" id="e-fotos" href="./#resultados"><img src="assets/medios/pq-express-480.webp" alt="" width="480" height="600"><b>Cómo quedan</b><small>Antes y después, de verdad</small></a>
+      <a class="en-t neg" id="e-tarjeta" href="cliente.html?src=enlaces"><img src="assets/medios/i-regalo.webp" alt="" width="288" height="288"><b>Mi tarjeta de sellos</b><small>7 lavados y te regalamos uno</small></a>
+      <a class="en-t wa2 oculto" id="e-wa" href="#" target="_blank" rel="noopener"><img src="assets/medios/i-chat.webp" alt="" width="232" height="232"><b>Resolver mi duda</b><small>Por WhatsApp</small></a>
+      <a class="en-t ancho oculto" id="e-google" href="#" target="_blank" rel="noopener"><b>Dejar mi opinión en Google</b></a>
+    </div>
+    <p class="nota" style="margin-top:26px" id="redes"></p>
+    <p class="nota legales" style="margin-top:10px"><a href="reclamos.html">Libro de Reclamaciones</a> · <a href="terminos.html">Términos del servicio</a> · <a href="privacidad.html">Tu privacidad</a></p>
+  </div></div>
 </main>
 <script type="module">
 import { api, CFG, h, wa, fechaLarga, diaSem, enlace, manos } from "./assets/web.js";
@@ -75,7 +90,7 @@ const $ = s => document.querySelector(s);
 const H = CFG.HORARIO || { normal: ["08:00", "18:00"], domingo: ["08:00", "14:00"] }, min = t => { const [a, b] = t.split(":").map(Number); return a * 60 + b; };
 const atiende = (f, s) => { const d = diaSem(f), [ab, ci] = d === 0 ? H.domingo : H.normal, m = min(s), cabe = ([a, b]) => m >= min(a) && m + 45 <= min(b); return !(CFG.DESCANSO || [1]).includes(d) && !(CFG.CERRADO || []).includes(f) && cabe([ab, ci]) && [["08:00", "11:00"], ["15:00", "18:00"]].some(cabe); };
 const src = new URLSearchParams(location.search).get("src") || "ig";
-["#e-reservar", "#e-precios", "#e-fotos", "#e-plan"].forEach(s => { const a = $(s); a.href = a.getAttribute("href").replace(/^\.\/\??/, x => "./?src=" + encodeURIComponent(src) + (x.endsWith("?") ? "&" : "")); });
+["#e-reservar", "#e-precios", "#e-fotos"].forEach(s => { const a = $(s); a.href = a.getAttribute("href").replace(/^\.\/\??/, x => "./?src=" + encodeURIComponent(src) + (x.endsWith("?") ? "&" : "")); });
 const MSJ = { ig: "Hola, vi su Instagram y quiero saber el precio para mi auto.", polo: "Hola, escaneé el QR de su polo 😄 ¿Cuánto cuesta para mi auto?", gorra: "Hola, escaneé el QR de su gorra 😄 ¿Cuánto cuesta para mi auto?" };
 const ponerWa = t => { if (!t) return; $("#e-wa").href = wa(t, MSJ[src] || (/^m-/.test(src) ? "Hola, escaneé su QR 😄 ¿Cuánto cuesta para mi auto?" : "Hola, quiero saber el precio para mi auto.")); $("#e-wa").classList.remove("oculto"); };
 ponerWa(CFG.WHATSAPP);
@@ -86,10 +101,11 @@ api("publico").then(P => {
   if (g && (g.titulo || g.texto)) { $("#g-tit").textContent = g.titulo || ""; $("#g-txt").textContent = g.texto || ""; $("#gancho").classList.remove("oculto"); $("#sub2").classList.add("oculto"); }
   ponerWa(n.tel);
   if (enlace(n.google)) { $("#e-google").href = enlace(n.google); $("#e-google").classList.remove("oculto"); }
-  if (P.planes && P.planes.length) $("#e-plan").classList.remove("oculto");
   $("#redes").innerHTML = [r.ig && `<a href="https://instagram.com/${h(String(r.ig).replace("@", ""))}">Instagram</a>`, r.tt && `<a href="https://tiktok.com/@${h(String(r.tt).replace("@", ""))}">TikTok</a>`, enlace(r.fb) && `<a href="${h(enlace(r.fb))}">Facebook</a>`].filter(Boolean).join(" · ");
   const base = (P.servicios || []).find(s => /^express$/i.test(s.nombre)) || (P.servicios || [])[0];
-  if (base) api("disponibilidad", { servicios: [base.id], tamano: "auto", dias: 7 }).then(d => { const x = d.dias.map(y => ({ fecha: y.fecha, slots: y.slots.filter(s => atiende(y.fecha, s)) })).find(y => y.slots.length); if (x) { $("#libre").innerHTML = `<i aria-hidden="true"></i>Próxima hora libre: ${h(fechaLarga(x.fecha))}, ${h(x.slots[0])}`; } else $("#libre").classList.add("oculto"); }).catch(() => $("#libre").classList.add("oculto"));
+  // «Desde»: el Express de hoy, con la misma regla de la página (precio de lanzamiento hasta una fecha; el que manda es el servidor)
+  if (base) { const x = (P.tarifas || {}).express || {}, n = Number(base.precio) || 0, esp = Number(x.especial), hoy = new Date(Date.now() - 18e6).toISOString().slice(0, 10); if (n) $("#e-desde").textContent = "Desde S/ " + (esp > 0 && esp < n && x.hasta && hoy <= x.hasta ? esp : n); }
+  if (base) api("disponibilidad", { servicios: [base.id], tamano: "auto", dias: 7 }).then(d => { const x = d.dias.map(y => ({ fecha: y.fecha, slots: y.slots.filter(s => atiende(y.fecha, s)) })).find(y => y.slots.length); if (x) { $("#libre").innerHTML = `<i aria-hidden="true"></i>Próxima hora libre: ${h(fechaLarga(x.fecha).replace(/ de \S+$/, ""))}, ${h(x.slots[0])}`; } else $("#libre").classList.add("oculto"); }).catch(() => $("#libre").classList.add("oculto"));
   else $("#libre").classList.add("oculto");
 }).catch(() => $("#libre").classList.add("oculto"));
 </script>

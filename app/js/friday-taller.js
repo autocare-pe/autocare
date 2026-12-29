@@ -149,7 +149,8 @@ async function animaciones(t, n) {
   return { ok: true, animo: "feliz", texto: "¡Prendidas! Ahora sí me muevo 🚗", sub: pideCalma() ? `Tu ${/iP(hone|ad)/.test(navigator.userAgent) ? "iPhone" : "equipo"} tiene «Reducir movimiento», por eso no las veías. Aquí ya no manda: se ven igual, en la app y en tu página.` : "Si tu iPhone está en modo de bajo consumo, los videos no arrancan solos: carga la batería y listo.", nota: "Se guarda en este equipo. Para apagarlas: «quita las animaciones»." };
 }
 const COLORES = { blanco: ["Blanco", "#FFFFFF"], plata: ["Plata", "#C9CDD2"], negro: ["Negro", "#3A3D40"], rojo: ["Rojo", "#E5383B"], azul: ["Azul", "#3B82F6"], lima: ["Lima", "#D0FF14"], amarillo: ["Amarillo", "#FFC91F"], verde: ["Verde", "#2FA866"] };
-export function vestir() { const c = COLORES[gusto("pintura")]; if (c) document.documentElement.style.setProperty("--cr-pintura", c[1]); else document.documentElement.style.removeProperty("--cr-pintura"); }
+// su color de fábrica es el lima; con otro, se usa la gota blanca con esa pintura encima (friday.css)
+export function vestir() { const k = gusto("pintura"), c = k !== "lima" && COLORES[k], r = document.documentElement; if (c) { r.style.setProperty("--cr-pintura", c[1]); r.dataset.pintura = k; } else { r.style.removeProperty("--cr-pintura"); delete r.dataset.pintura; } }
 function pintura(t, n) {
   const k = Object.keys(COLORES).find(x => new RegExp("\\b" + x.replace(/o$/, "[oa]") + "\\b").test(n));
   if (k) { gusto("pintura", k); vestir(); return { ok: true, animo: "feliz", texto: uno([`Recién pintada de ${COLORES[k][0].toLowerCase()} 😎`, `¡${COLORES[k][0]}! ¿Qué tal me queda?`]) }; }

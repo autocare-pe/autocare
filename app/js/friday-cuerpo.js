@@ -1,6 +1,6 @@
-// AUTOCARE · FRIDAY: su cuerpo. Tiene cara propia: el frente de un autito blanco.
-//  · Mira: los faros siguen a tu mouse o a tu dedo, y parpadean. Al pensar pasa la plumilla; al hablar mueve la parrilla;
-//    al escuchar levanta los espejos; si algo urge, los faros se ponen ámbar.
+// AUTOCARE · FRIDAY: su cuerpo. Es una gota de agua que es robot: cuerpo lima, visor de vidrio negro y ojos de luz (3D propio, hecho en Blender).
+//  · Mira: los ojos siguen a tu mouse o a tu dedo, y parpadean. Al pensar mira arriba y cuenta puntos; al hablar mueve la voz;
+//    al escuchar abre los ojos; contenta, se ríe; si algo urge, los ojos se ponen ámbar.
 //  · Va contigo: está en todas las pantallas, la arrastras a donde no estorbe y ahí se queda. En la laptop puede ir
 //    detrás del mouse («sígueme») o salir en una ventanita que se queda encima de todo («sal a la pantalla»).
 //  · Avisa sola, sin fastidiar: una cosa a la vez, solo lo nuevo, y nunca mientras escribes. Se apaga con «no me molestes».
@@ -24,18 +24,14 @@ const mira = { x: innerWidth / 2, y: innerHeight / 2, en: 0, subs: new Set() };
 const mover = e => { mira.x = e.clientX; mira.y = e.clientY; mira.en = performance.now(); mira.subs.forEach(f => f()); };
 addEventListener("pointermove", mover, { passive: true }); addEventListener("pointerdown", mover, { passive: true });
 
-/** La cara de FRIDAY. «placa»: con su nombre abajo (su logo completo). Los dibujos de cada ánimo se prenden en friday.css */
-export const Cara = ({ placa = false }) => html`<svg class="cr" viewBox="0 0 120 112" aria-hidden="true"><g class="cr-todo">
-  <rect class="cr-n" x="19" y="86" width="17" height="19" rx="5" /><rect class="cr-n" x="84" y="86" width="17" height="19" rx="5" />
-  <path class="cr-esp i" d="M20 47 7.5 42.500C4 41.2 2.5 43 2.8 46l.5 4.200c.3 2.7 2 4 4.7 4H20z" /><path class="cr-esp d" d="M100 47l12.5-4.500c3.5-1.3 5 .5 4.7 3.500l-.5 4.200c-.3 2.7-2 4-4.7 4H100z" />
-  <path class="cr-cuerpo" d="M35 13.500C37 9 40.5 7 45.5 7h29c5 0 8.5 2 10.5 6.500l11 26.500c8.5 3.5 12 9.5 12 18.500v22c0 8.5-4.5 13-13 13H25c-8.5 0-13-4.5-13-13v-22C12 49.5 15.5 43.5 24 40z" />
-  <path class="cr-n" d="M41.5 18.500c.8-2.2 2.3-3.2 4.7-3.200h27.600c2.4 0 3.9 1 4.7 3.200l7 19.500c.9 2.6-.4 4.2-3.1 4.200H37.600c-2.7 0-4-1.6-3.1-4.200z" /><path class="cr-reflejo" d="M50 16.500h7l-9.5 24.500h-6.500z" />
-  <path class="cr-pluma" d="M60 42.2 60 19" /><path class="cr-capo" d="M37 46.800c7-1.8 39-1.8 46 0" />
-  ${[0, 1].map(k => html`<g class=${"cr-ojo " + (k ? "d" : "i")} transform=${k ? "translate(120 0) scale(-1 1)" : null}><path class="cr-faro" d="M20.5 58.500c0-4.7 2.7-7.2 7.5-7.200h13c4.5 0 7.3 2.2 8.5 6.300l1.6 5.600c1.2 4.3-.9 7.3-5.4 7.300H28.500c-5.3 0-8-2.7-8-8z" /><g class="cr-luz"><g class="cr-parp"><circle class="cr-led" cx="35.5" cy="60.8" r="7" /><circle class="cr-brillo" cx=${k ? 32 : 39} cy="57.8" r="2.3" /></g></g><path class="cr-feliz" d="M27.5 65c2.3-7.5 13.2-7.5 15.5 0" /><path class="cr-dorm" d="M27.5 61.500c3 3.8 12.5 3.8 15.5 0" /></g>`)}
-  <path class="cr-b normal" d="M51.5 73.500c3.5 5 13.5 5 17 0" /><path class="cr-b seria" d="M54 75h12" /><path class="cr-b grande" d="M50 72.500c4 7.5 16 7.5 20 0" /><path class="cr-b chica" d="M56 75c2.5 1.5 5.5 1.5 8 0" /><ellipse class="cr-b oh" cx="60" cy="75.5" rx="5" ry="4" />
-  <g class="cr-parr"><rect class="cr-n" x="46" y="69.5" width="28" height="13" rx="6.5" />${[0, 1, 2, 3, 4].map(k => html`<rect class="cr-onda" x=${50.7 + k * 4.1} y="72.5" width="2.3" height="7" rx="1.150" style=${{ "--k": k }} />`)}</g>
-  ${placa && html`<g class="cr-placa"><rect x="41" y="83.5" width="38" height="13.5" rx="3" /><text x="60" y="93.9" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs">FRIDAY</text></g>`}
-</g></svg>`;
+/** La cara de FRIDAY: el cuerpo es una foto en 3D (friday.css) y los ojos se dibujan encima. Los de cada ánimo se prenden en friday.css */
+export const Cara = () => html`<span class="cr" aria-hidden="true"><i class="cr-img"></i><i class="cr-piel"></i><svg viewBox="0 0 100 100"><g class="cr-mira">
+  ${[0, 1].map(k => { const x = k ? 62 : 38; return html`<g class=${"cr-ojo " + (k ? "der" : "izq")}>
+    <g class="cr-luz"><g class="cr-parp"><rect class="cr-led" x=${x - 5} y="54.500" width="10" height="18" rx="5" /></g></g>
+    <circle class="cr-aro" cx=${x} cy="63.500" r="8.200" /><path class="cr-feliz" d=${`M${x - 8} 67.500c1.800-11 14.200-11 16 0`} /><path class="cr-dorm" d=${`M${x - 7.5} 64.500h15`} /><path class="cr-ceja" d=${k ? "M71 51.500l-13.500 4" : "M29 51.500l13.500 4"} /></g>`; })}
+  ${[0, 1, 2].map(k => html`<circle class="cr-punto" cx=${42.5 + k * 7.5} cy="77.500" r="2" style=${{ "--k": k }} />`)}
+  ${[0, 1, 2, 3, 4].map(k => html`<rect class="cr-onda" x=${38.6 + k * 5} y="72.500" width="2.800" height="9" rx="1.400" style=${{ "--k": k }} />`)}
+</g></svg></span>`;
 
 /** La cara, viva. t: tamaño; progreso: 0 a 1 (el aro, los pendientes del día); alerta: aro ámbar; win: ventana donde vive. */
 export function Orbe({ t = 60, progreso = 0, alerta = false, win = window }) {
@@ -72,7 +68,7 @@ export function Orbe({ t = 60, progreso = 0, alerta = false, win = window }) {
     return () => { vivo = false; clearTimeout(ojos); fuera(); mira.subs.delete(despierta); Orbe.toques.delete(despierta); if (raf) win.cancelAnimationFrame(raf); };
   }, [t, win]);
   useEffect(() => { Orbe.toques && Orbe.toques.forEach(f => f()); }, [progreso, alerta]);
-  return html`<span class="orbe" data-animo=${a} ref=${caja} style=${{ "--t": t + "px" }}><canvas ref=${lienzo} aria-hidden="true"></canvas><span class="orbe-giro"><span class="orbe-esfera" ref=${esfera}><${Cara} placa=${t >= 84} /></span></span></span>`;
+  return html`<span class="orbe" data-animo=${a} ref=${caja} style=${{ "--t": t + "px" }}><canvas ref=${lienzo} aria-hidden="true"></canvas><span class="orbe-giro"><span class="orbe-esfera" ref=${esfera}><${Cara} /></span></span></span>`;
 }
 /** Cuánto va del día: pendientes hechos y citas entregadas, sobre el total de hoy */
 export function avanceDia() {

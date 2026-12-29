@@ -36,12 +36,16 @@ Para ver cómo fue, entra a la pestaña **Actions**:
 | `config.js` | Número de WhatsApp, día de descanso, fechas cerradas (`CERRADO`) y horario que ofrece la web |
 | `index.html` | La página y la reserva en 3 pasos. Los precios y los paquetes salen de la app |
 | `assets/diseno.css` y `assets/diseno.js` | Cómo se ve y lo que se mueve: el jalador del antes y después, los títulos, la hoja de reserva |
-| `assets/sellos.css` y `assets/sellos.js` | La tarjeta de sellos: un autito salta de lavado en lavado hasta el regalo. La usan la web y `cliente.html`. Cuántos sellos y qué se gana sale de la app (Recompensas) |
-| `assets/precios.js` | Los precios del día. Lo llena solo GitHub al publicar (y cada madrugada), para que se vean al instante |
+| `assets/agua.css` | Lo que se repite en todas las páginas: la espuma que separa las secciones, las gotas sobre lo lima y lo negro, y el Civic |
+| `assets/sellos.css` y `assets/sellos.js` | La tarjeta de sellos: el Civic salta de lavado en lavado hasta el regalo. La usan la web y `cliente.html`. Cuántos sellos y qué se gana sale de la app (Recompensas) |
+| `assets/precios.js` | Los precios del día, para que se vean al instante. En línea los entrega `functions/assets/precios.js.js`: guarda en Cloudflare los del servidor y los renueva cada 10 minutos. Los que GitHub deja al publicar son el respaldo |
 | `cliente.html` | Mis recompensas: la tarjeta de sellos y el historial de cada cliente |
 | `enlaces.html` | La página de enlaces para Instagram, TikTok y los QR |
 | `reclamos.html`, `privacidad.html`, `terminos.html` | Lo que pide la ley: libro de reclamaciones, datos personales y términos del servicio. El RUC, el nombre legal y el domicilio salen solos de la app (Configuración › Negocio › Datos legales) |
 | `assets/casa.js` | Si alguien llega a la copia que publica GitHub, lo pasa a la dirección buena |
+
+Las imágenes: la espuma, las gotas, la moneda, la burbuja, el regalo, los íconos (`i-*.webp`) y FRIDAY (`app/icons/friday-*.webp`) son
+dibujos en 3D hechos para AUTOCARE. Los autos son fotos y videos reales; el Civic recortado es la foto de noche, con la placa tapada.
 
 Al cambiar un archivo de `assets/`, sube el número `?v=` donde se carga (y la constante `V` de `diseno.js`): así los celulares bajan el nuevo.
 
