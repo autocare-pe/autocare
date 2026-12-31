@@ -136,6 +136,8 @@ export async function revisar() {
   // 3 · copias
   const u = seg.v && seg.v.respaldo && Number(seg.v.respaldo.ultimo);
   if (admin && seg.v) { if (u) pon("ok", "Copia de cada noche", `Última: ${haceDe(u)}. Solo copia si algo cambió`); else pon("falta", "Copia de cada noche", "La primera sale esta noche", "config/seguridad"); }
+  const rv = seg.v && seg.v.revision;
+  if (admin && rv && rv.puntos) { if (rv.mal) pon("falta", "Seguridad", `${rv.bien} de ${rv.puntos.length} puntos bien. Falta ver ${rv.mal === 1 ? "uno" : rv.mal}`, "config/seguridad"); else pon("ok", "Seguridad", `${rv.bien} de ${rv.puntos.length} puntos bien, revisado ${haceDe(rv.en)}`); }
   // 4 · la página y la app
   const mia = document.documentElement.dataset.version || "", nueva = pag.v && (pag.v.match(/data-version="([\d.]+)"/) || [])[1];
   const f = dia.v && Number((dia.v.match(/"t":(\d{13})/) || [])[1]);

@@ -1,0 +1,9 @@
+{
+  "name": "autocare-herramientas",
+  "description": "Lo que usa GitHub para revisar y publicar. package-lock.json fija cada pieza por su huella: npm no instala otra cosa.",
+  "private": true,
+  "dependencies": {
+    "acorn": "8.19.2",
+    "wrangler": "4.177.0"
+  }
+}

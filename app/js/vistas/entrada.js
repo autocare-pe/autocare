@@ -1,23 +1,23 @@
 // AUTOCARE · conectar el servidor, crear el administrador, entrar y recuperar la clave
-import { html, useState, useEffect } from "../../vendor/preact-htm.js";
+import { html, useState, useEffect, useRef } from "../../vendor/preact-htm.js";
 import * as D from "../datos.js";
 import { api, urlServidor, fijarServidor, urlValida, aparato, equipoConocido } from "../api.js";
 import { Logo, Boton, Entrada as Campo, Interruptor, AvisoLinea, Capas, useFicha, b } from "../ui.js";
 
 export default function Entrada({ listo }) {
   const [paso, setPaso] = useState(urlServidor() ? "revisando" : "servidor");
-  const [info, setInfo] = useState(null), [error, setError] = useState("");
+  const [info, setInfo] = useState(null), [error, setError] = useState(""), [dos, setDos] = useState(null);   // dos: lo que falta para el segundo paso
   const revisar = async () => {
     setError(""); setPaso("revisando");
     try { const j = await api("estado", {}, { sinSesion: true, espera: 25000 }); setInfo(j); setPaso(j.configurado ? "entrar" : "crear"); }
     catch (e) { setError(e.message); setPaso("servidor"); }
   };
   useEffect(() => { if (paso === "revisando") revisar(); }, []);
-  const P = { servidor: Servidor, revisando: Revisando, crear: Crear, entrar: Entrar, recuperar: Recuperar }[paso];
+  const P = { servidor: Servidor, revisando: Revisando, crear: Crear, entrar: Entrar, codigo: Codigo, recuperar: Recuperar }[paso];
   return html`<div class="entrada-pantalla"><div class="entrada-caja">
     <div class="entrada-marca"><img class="solo-oscuro" src="../assets/logo-vertical-claro.svg" alt="AUTOCARE" /><img class="solo-claro" src="../assets/logo-vertical.svg" alt="AUTOCARE" /></div>
     ${error && html`<${AvisoLinea} c="rojo" icono="circle-alert">${error}<//>`}
-    <${P} revisar=${revisar} ir=${setPaso} listo=${listo} setError=${setError} />
+    <${P} revisar=${revisar} ir=${setPaso} listo=${listo} setError=${setError} dos=${dos} setDos=${setDos} />
   </div><${Capas} /></div>`;
 }
 function Revisando() { return html`<div class="conectando cg-tarde" role="status"><span class="cg-anillo" aria-hidden="true"></span><p class="tenue">Conectando con tu servidor…</p></div>`; }
@@ -54,13 +54,16 @@ function Crear({ listo, setError }) {
     </form>`;
 }
 
-function Entrar({ listo, ir, setError }) {
+function Entrar({ listo, ir, setError, setDos }) {
   const [f, set] = useFicha({ usuario: "", clave: "", recordar: true });
   const [c, setC] = useState(false);
   const enviar = async e => {
     e.preventDefault(); setError(""); setC(true);
-    try { const r = await api("entrar", { usuario: f.usuario, clave: f.clave, recordar: f.recordar, aparato: aparato(), equipo: equipoConocido() }, { sinSesion: true }); await D.alEntrar(r, f.recordar); listo(); }
-    catch (err) { setError(err.message); } finally { setC(false); }
+    try {
+      const r = await api("entrar", { usuario: f.usuario, clave: f.clave, recordar: f.recordar, aparato: aparato(), equipo: equipoConocido(), paso2: true }, { sinSesion: true });
+      if (r.paso2) { setDos({ ticket: r.ticket, por: r.por, minutos: r.minutos, recordar: f.recordar, correos: 0 }); return ir("codigo"); }      // equipo nuevo: falta el código
+      await D.alEntrar(r, f.recordar); listo();
+    } catch (err) { setError(err.message); } finally { setC(false); }
   };
   return html`<h1>Entra a tu negocio</h1>
     <form class="form" onSubmit=${enviar}>
@@ -72,6 +75,43 @@ function Entrar({ listo, ir, setError }) {
     <div class="btns" style="justify-content:space-between">
       <button class="enlace" onClick=${() => ir("recuperar")}>Olvidé mi clave</button>
       <button class="enlace" onClick=${() => ir("servidor")}>Cambiar servidor</button>
+    </div>`;
+}
+
+// El segundo paso. Solo sale la primera vez en cada equipo; de ahí en adelante basta la clave.
+const LLEGO = {
+  telegram: ["Te lo mandé por Telegram", "Busca el mensaje de FRIDAY y escribe aquí los 6 números."],
+  dueno: ["Se lo mandé a quien administra la app", "Le llegó a su Telegram con tu nombre. Pídeselo y escríbelo aquí."],
+  correo: ["Lo mandé al correo del negocio", "Si no lo ves en un minuto, mira en Spam."]
+};
+function Codigo({ listo, ir, setError, dos, setDos }) {
+  const [v, setV] = useState(""), [c, setC] = useState(false), [m, setM] = useState(false), caja = useRef();
+  const foco = () => { const i = caja.current && caja.current.querySelector("input"); if (i) i.focus(); };
+  useEffect(foco, []);
+  if (!dos) { ir("entrar"); return null; }
+  const enviar = async cod => {
+    if (c || cod.length !== 6) return;
+    setError(""); setC(true);
+    try { const r = await api("entrarCodigo", { ticket: dos.ticket, codigo: cod }, { sinSesion: true }); await D.alEntrar(r, dos.recordar); listo(); }
+    catch (err) { setV(""); setError(err.message); if (err.codigo === "CODIGO_VENCIDO") { setDos(null); ir("entrar"); } else setTimeout(foco, 60); }
+    finally { setC(false); }
+  };
+  const correo = async () => {
+    setError(""); setM(true);
+    try { await api("codigoCorreo", { ticket: dos.ticket }, { sinSesion: true }); setDos(Object.assign({}, dos, { por: "correo", correos: dos.correos + 1 })); setV(""); foco(); }
+    catch (err) { setError(err.message); if (err.codigo === "CODIGO_VENCIDO") { setDos(null); ir("entrar"); } } finally { setM(false); }
+  };
+  const [titulo, sub] = LLEGO[dos.por] || LLEGO.telegram;
+  return html`<h1>Escribe tu código</h1>
+    <p><b>${titulo}.</b> ${sub}</p>
+    <form class="form" ref=${caja} onSubmit=${e => { e.preventDefault(); enviar(v); }}>
+      <${Campo} etiqueta="Código de 6 números" clase="codigo-seis" valor=${v} cambiar=${x => { const n = x.replace(/\D/g, "").slice(0, 6); setV(n); if (n.length === 6) enviar(n); }} inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" />
+      <${Boton} enviar tipo="primario" grande bloque cargando=${c} disabled=${v.length !== 6}>Entrar<//>
+    </form>
+    <p class="nota">Vale ${dos.minutos || 10} minutos. Se pide solo la primera vez en cada equipo: si alguien adivina tu clave, igual no entra.</p>
+    <div class="btns" style="justify-content:space-between">
+      <button class="enlace" onClick=${() => { setDos(null); setError(""); ir("entrar"); }}>Volver</button>
+      ${dos.correos < 2 && html`<button class="enlace" disabled=${m} onClick=${correo}>${m ? "Mandando…" : dos.por === "correo" ? "Mandarlo otra vez" : "No me llega: mandarlo al correo"}</button>`}
     </div>`;
 }
 

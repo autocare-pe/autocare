@@ -2,14 +2,19 @@
 //
 //   node .github/revisar/revisar.mjs carpeta <carpeta>             revisa lo que se va a publicar
 //   node .github/revisar/revisar.mjs funciones <raíz>              revisa lo que corre en Cloudflare (la IA de FRIDAY)
+//   node .github/revisar/revisar.mjs informe <carpeta> <raíz>      revisa el historial de Git y las piezas de otros autores, y deja escrito
+//                                                                  el resultado en app/revision.json: lo lee la app en Configuración › Seguridad
 //   node .github/revisar/revisar.mjs en-linea <dirección> <versión>  revisa la web ya publicada
 //
 // Si algo falla, termina con error y GitHub no publica (o avisa que la web quedó mal).
 // Nunca muestra la dirección del servidor que está en config.js.
 
-import { readFileSync, readdirSync, statSync, existsSync, appendFileSync } from "node:fs";
-import { join, relative, resolve, extname } from "node:path";
+import { readFileSync, readdirSync, statSync, existsSync, appendFileSync, writeFileSync } from "node:fs";
+import { join, relative, resolve, extname, basename } from "node:path";
 import { createRequire } from "node:module";
+import { spawn, execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createInterface } from "node:readline";
 
 const require = createRequire(import.meta.url);
 const fallas = [];
@@ -27,12 +32,25 @@ function listar(dir) {
   return fuera;
 }
 
+// Cómo se ve una clave de verdad de cada servicio. Si aparece una, no se publica (y nunca se escribe cuál es)
 const LLAVES = [
   [/\b\d{8,12}:[A-Za-z0-9_-]{30,45}\b/, "llave de bot de Telegram"],
   [/AIza[0-9A-Za-z_-]{35}/, "llave de Google"],
+  [/\bGOCSPX-[A-Za-z0-9_-]{20,}|\bya29\.[0-9A-Za-z_-]{20,}/, "acceso de Google"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
-  [/\bgh[pousr]_[A-Za-z0-9]{36,}\b/, "llave de GitHub"],
+  [/\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}/, "llave de GitHub"],
   [/\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b/, "llave de API"],
+  [/\bcfut_[A-Za-z0-9_-]{30,}|\bv1\.0-[a-f0-9]{24}-[a-f0-9]{100,}/, "llave de Cloudflare"],
+  [/\bEAA[A-Za-z0-9]{60,}\b/, "llave de Facebook o Instagram"],
+  [/\bAKIA[0-9A-Z]{16}\b/, "llave de Amazon"],
+  [/\bxox[baprs]-[A-Za-z0-9-]{10,}/, "llave de Slack"],
+  [/\bnpm_[A-Za-z0-9]{36}\b/, "llave de npm"],
+  [/\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/, "sesión guardada (JWT)"],
+];
+// Las piezas de otros autores que van dentro de la app: su versión y su huella. Si el archivo cambia sin que cambie esto, no se publica
+const PIEZAS = [
+  { archivo: "app/vendor/preact-htm.js", huella: "85ac3529bc9539f60f27db8fcd9b1aff4b6a7a83b46b815dfe3be4e15401d9b2", trae: { preact: "10.5.14", htm: "3.1.1" } },
+  { archivo: "app/vendor/sortable.js", huella: "8d70733591a596caf90d48f6ea4ce4851e93c3a100a805fe3ec863af233fee8e", trae: { sortablejs: "1.15.3" } },
 ];
 
 // ───────────────────────── antes de publicar ─────────────────────────
@@ -187,6 +205,15 @@ function revisarCarpeta(dir) {
     if (m) enLinea.push(`${f}: ${m[0].slice(0, 60)}`);
   }
   if (enLinea.length) falla(`Código dentro de una etiqueta (no va a funcionar): ${enLinea.join(" | ")}`); else ok("Ningún código suelto dentro de los botones");
+  // ni mensajes de prueba, paradas o mapas del código que alguien olvidó quitar (los avisos de error sí se quedan)
+  const prueba = todos.filter(f => /\.(html|js|css)$/.test(f) && !f.includes("vendor/")).map(f => [f, readFileSync(join(dir, f), "utf8").match(/\bconsole\.(?:log|debug|info|table|dir)\(|\bdebugger;|sourceMappingURL=|[^.\w]alert\(/)]).filter(x => x[1]);
+  if (prueba.length) falla(`Quedó código de prueba: ${prueba.map(x => x[0] + " (" + x[1][0].trim() + ")").join(", ")}`); else ok("Ningún mensaje de prueba olvidado en el código");
+  // las piezas de otros autores son las originales
+  const otras = PIEZAS.filter(p => !todos.includes(p.archivo) || createHash("sha256").update(readFileSync(join(dir, p.archivo))).digest("hex") !== p.huella);
+  if (otras.length) falla(`Cambió una pieza de otro autor sin anotarlo: ${otras.map(p => p.archivo).join(", ")}`);
+  const sinAnotar = todos.filter(f => f.includes("vendor/") && !PIEZAS.some(p => p.archivo === f));
+  if (sinAnotar.length) falla(`Hay una pieza de otro autor sin anotar en PIEZAS: ${sinAnotar.join(", ")}`);
+  if (!otras.length && !sinAnotar.length) ok("Las piezas de otros autores son las originales");
 
   // 10. Protecciones de seguridad del sitio
   if (todos.includes("_headers")) {
@@ -195,6 +222,7 @@ function revisarCarpeta(dir) {
       .filter(c => !new RegExp("^\\s*" + c + "\\s*:", "mi").test(h));
     if (faltan.length) falla(`_headers: faltan protecciones: ${faltan.join(", ")}`);
     else ok("Protecciones de seguridad del sitio completas");
+    if (/^\/\*\s*\n\s*! Access-Control-Allow-Origin\s*$/m.test(h)) ok("Otras páginas no pueden leer la nuestra"); else falla("_headers: falta cerrar la lectura desde otras páginas (! Access-Control-Allow-Origin)");
     if (/script-src[^;]*'unsafe-(inline|eval)'/i.test(h) || (h.match(/script-src 'self'/g) || []).length !== 2) falla("_headers: la política debe limitar los scripts en la web y en la app, sin permitir código suelto");
     else ok("Solo corre código de este sitio, en la web y en la app");
     if (/\/app\/\*[\s\S]*?X-Robots-Tag:\s*noindex/i.test(h)) ok("La app de gestión no aparece en Google (noindex)");
@@ -204,6 +232,68 @@ function revisarCarpeta(dir) {
   if (process.env.GITHUB_OUTPUT && version) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
   resumen(fallas.length ? `### ✗ Revisión: ${fallas.length} problema(s), no se publicó\n` + fallas.map(f => "- " + f).join("\n")
     : `### ✓ Revisión antes de publicar: todo bien (app ${version}, ${todos.length} archivos)`);
+}
+
+// ───────────────────────── el informe que lee la app ─────────────────────────
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+/** Todo lo que alguna vez se guardó en Git, en todas las ramas: una clave borrada sigue en el historial */
+async function revisarHistoria(raiz) {
+  const git = (...a) => execFileSync("git", ["-C", raiz, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (git("rev-parse", "--is-shallow-repository").trim() === "true") return { ok: null, d: "Esta vez no llegó el historial completo." };
+  const cambios = Number(git("rev-list", "--all", "--count")), malos = new Set();
+  const nombres = [...new Set(git("log", "--all", "--diff-filter=AR", "--name-only", "--format=").split("\n").filter(Boolean))];
+  nombres.filter(n => /(^|\/)\.env(\.|$)|\.(pem|p12|pfx|key|gs)$|(^|\/)(credentials?|secrets?)\./i.test(n)).forEach(n => malos.add(`archivo ${n}`));
+  await new Promise((si, no) => {
+    const p = spawn("git", ["-C", raiz, "log", "-p", "--all", "--no-color", "--text", "--unified=0", "--format=@@@%h"]);
+    let commit = "", archivo = "", saltar = false;
+    p.stdout.setEncoding("latin1");
+    createInterface({ input: p.stdout, crlfDelay: Infinity }).on("line", l => {
+      if (l.startsWith("@@@")) { commit = l.slice(3); return; }
+      if (l.startsWith("+++ ")) { archivo = l.slice(6); saltar = /\.(png|jpe?g|webp|avif|gif|mp4|webm|woff2?|ico|zip|pdf|mp3)$/i.test(archivo); return; }
+      if (saltar || l[0] !== "+") return;
+      for (const [r, que] of LLAVES) if (r.test(l)) malos.add(`${que} en ${archivo} (cambio ${commit})`);
+    }).on("close", si);
+    p.on("error", no);
+  });
+  return malos.size ? { ok: 0, d: `En el historial de Git hay ${[...malos].slice(0, 3).join("; ")}. Hay que cambiar esa clave.` } : { ok: 1, d: `Revisé los ${num(cambios)} cambios guardados desde el primer día, en todas las ramas: ninguna clave.` };
+}
+/** ¿Alguna pieza de otro autor, o alguna herramienta con la que se publica, tiene una falla conocida? Lo dice el registro oficial de npm */
+async function revisarPiezas(raiz) {
+  const van = Object.assign({}, ...PIEZAS.map(p => p.trae)), pide = Object.fromEntries(Object.entries(van).map(([k, v]) => [k, [v]]));
+  let j; try {
+    const r = await fetch("https://registry.npmjs.org/-/npm/v1/security/advisories/bulk", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pide), signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status); j = await r.json();
+  } catch (e) { return { ok: null, d: "El registro oficial no respondió esta vez." }; }
+  const n = Object.keys(van), mal = n.filter(k => (j[k] || []).length);
+  if (mal.length) return { ok: 0, d: `${mal.map(k => `${k} ${van[k]} tiene una falla conocida (${j[k][0].severity}): ${j[k][0].title}`).join("; ")}. Dile a Claude que la actualice.`.slice(0, 200) };
+  return { ok: 1, d: `Las ${n.length} piezas de otros autores que usa la app son las originales y no tienen fallas conocidas en su registro oficial.` };
+}
+/** Archivos que ya nadie usa: ocupan sitio y son una cosa más que cuidar */
+function revisarSobra(dir) {
+  const todos = listar(dir).map(f => relative(dir, f).split("\\").join("/")), texto = todos.filter(f => /\.(html|js|css|webmanifest|xml|svg)$|^_/.test(f)).map(f => readFileSync(join(dir, f), "utf8")).join("\n");
+  const raices = ["index.html", "404.html", "_headers", "_redirects", "robots.txt", "sitemap.xml", "app/revision.json"];
+  const sobra = todos.filter(f => {
+    if (raices.includes(f) || (/^[\w-]+\.html$/.test(f) && texto.includes(basename(f, ".html")))) return false;
+    const b = basename(f); if (texto.includes(b)) return false;
+    // las fotos salen en varios tamaños y formatos: «exterior-antes-1080.webp» se arma con el nombre y la medida
+    const sin = b.replace(/\.[^.]+$/, "").replace(/\.(av1|hevc)$/, "").replace(/-\d{3,4}$/, ""), corto = sin.split("-")[0];
+    if (/-v\d+$/.test(sin) || todos.some(x => basename(x).startsWith(sin + "-v") && /-v\d+\.\w+$/.test(x))) return true;      // una versión anterior de la misma imagen
+    return !(texto.includes(sin) || texto.includes(corto + "-${") || texto.includes(`"${corto}"`) || texto.includes(`'${corto}'`));
+  });
+  return sobra.length ? { ok: 0, d: `${sobra.length === 1 ? "Sobra 1 archivo" : `Sobran ${sobra.length} archivos`} en la web: ${sobra.slice(0, 4).join(", ")}.` } : { ok: 1, d: "En la web no sobra ningún archivo." };
+}
+async function informe(dir, raiz) {
+  const version = (readFileSync(join(dir, "app/sw.js"), "utf8").match(/VERSION\s*=\s*"([^"]+)"/) || [])[1] || "", bien = d => ({ ok: 1, d });
+  // lo de «bien» directo es lo que ya revisó el paso «carpeta»: si no estuviera bien, no se llega hasta aquí
+  const puntos = { api: bien("Ninguna clave escrita en el código."), env: bien("No hay archivo de claves."), xss: bien("Solo corre código de este sitio."), debug: bien("Ningún mensaje de prueba."), archivos: bien("Ningún archivo de trabajo en la web."),
+    git: await revisarHistoria(raiz), aldia: await revisarPiezas(raiz), limpieza: revisarSobra(dir) };
+  for (const [k, x] of Object.entries(puntos)) {
+    console.log(`${x.ok === 1 ? "✓" : x.ok === 0 ? "✗" : "–"} ${k}: ${x.d}`);
+    if (x.ok === 0) console.log(`::warning::${k}: ${x.d}`);                          // avisa sin frenar la publicación: la app y Telegram también lo dicen
+  }
+  writeFileSync(join(dir, "app/revision.json"), JSON.stringify({ en: new Date().toISOString(), version, puntos }));
+  const mal = Object.values(puntos).filter(x => x.ok === 0).length;
+  resumen(mal ? `### ⚠️ Seguridad del código: ${mal} punto(s) por ver` : "### ✓ Seguridad del código: todo bien");
 }
 
 // ───────────────────────── después de publicar ─────────────────────────
@@ -226,10 +316,12 @@ async function revisarEnLinea(base, version) {
 
   // 2. La web responde con sus protecciones
   try {
-    const { r } = await traer("/");
+    const { r, t } = await traer("/");
     if (r.ok) ok("La web responde"); else falla(`La web respondió ${r.status}`);
     const faltan = ["x-content-type-options", "x-frame-options", "strict-transport-security", "content-security-policy"].filter(c => !r.headers.get(c));
     if (faltan.length) falla(`En línea faltan protecciones: ${faltan.join(", ")}`); else ok("Protecciones de seguridad activas en línea");
+    if (r.headers.get("access-control-allow-origin")) falla("En línea, otras páginas pueden leer la nuestra"); else ok("Otras páginas no pueden leer la nuestra");
+    if (/href=["'](?:https:\/\/[\w.-]+)?\.?\/?app\/?["'#?]/i.test(t)) falla("La página de clientes enlaza la app de gestión"); else ok("La página de clientes no nombra la app de gestión");
   } catch (e) { falla("La web no respondió"); }
 
   // Las páginas que pide la ley responden
@@ -256,7 +348,7 @@ async function revisarEnLinea(base, version) {
   } catch (e) { falla("La IA de FRIDAY no respondió"); }
 
   // 5. Lo de trabajo nunca queda en línea (si no existe, Cloudflare devuelve la portada)
-  for (const ruta of ["/.github/workflows/publicar.yml", "/.github/revisar/revisar.mjs", "/LEEME.md", "/.gitignore", "/.git/config", "/wrangler.jsonc", "/functions/api/friday.js"]) {
+  for (const ruta of ["/.github/workflows/publicar.yml", "/.github/revisar/revisar.mjs", "/LEEME.md", "/.gitignore", "/.git/config", "/.git/HEAD", "/.env", "/.env.local", "/app/.env", "/package.json", "/wrangler.jsonc", "/functions/api/friday.js"]) {
     try {
       const { r, t } = await traer(ruta);
       const tipo = r.headers.get("content-type") || "";
@@ -265,6 +357,9 @@ async function revisarEnLinea(base, version) {
   }
   if (!fallas.some(f => f.startsWith("Está en línea"))) ok("Nada de trabajo ni privado en línea");
 
+  // 6. El informe de seguridad del código que lee la app
+  try { const { r, t } = await traer("/app/revision.json"), j = r.ok ? JSON.parse(t) : null; if (j && j.puntos && Date.now() - Date.parse(j.en) < 3600000) ok("El informe de seguridad está en línea y es de hoy"); else falla("El informe de seguridad no llegó en línea"); } catch (e) { falla("El informe de seguridad no se pudo leer"); }
+
   resumen(fallas.length ? `### ✗ Revisión en línea: ${fallas.length} problema(s)\n` + fallas.map(f => "- " + f).join("\n")
     : `### ✓ Publicado y revisado: AUTOCARE ${version} en ${base}`);
 }
@@ -272,8 +367,9 @@ async function revisarEnLinea(base, version) {
 const [modo, a, b] = process.argv.slice(2);
 if (modo === "carpeta" && a) revisarCarpeta(a);
 else if (modo === "funciones" && a) revisarFunciones(a);
+else if (modo === "informe" && a && b) await informe(a, b);
 else if (modo === "en-linea" && a && b) await revisarEnLinea(a, b);
-else { console.log("Uso: revisar.mjs carpeta <carpeta> | funciones <raíz> | en-linea <dirección> <versión>"); process.exit(2); }
+else { console.log("Uso: revisar.mjs carpeta <carpeta> | funciones <raíz> | informe <carpeta> <raíz> | en-linea <dirección> <versión>"); process.exit(2); }
 
 if (fallas.length) { console.log(`\n${fallas.length} problema(s). Revisa los ✗ de arriba.`); process.exit(1); }
 console.log("\nTodo bien ✓");

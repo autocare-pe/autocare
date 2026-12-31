@@ -34,6 +34,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          fetch-depth: 0   # con todo el historial: ahí también se busca que nadie haya dejado una clave
 
       - name: Comprobar que está la llave de Cloudflare
         env:
@@ -54,6 +55,16 @@ jobs:
           echo "CARPETA=$CARPETA" >> "$GITHUB_ENV"
           echo "✓ $(find "$CARPETA" -type f | wc -l) archivos listos"
 
+      - name: Traer las herramientas, cada una fijada por su huella
+        # package-lock.json trae la huella de las 102 piezas: si alguien cambiara una en internet, npm se niega a instalarla.
+        # --ignore-scripts: ninguna puede correr nada al instalarse. Y todavía no está a la mano la llave de Cloudflare.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/herramientas"
+          cp .github/herramientas/package.json .github/herramientas/package-lock.json "$RUNNER_TEMP/herramientas/"
+          npm ci --prefix "$RUNNER_TEMP/herramientas" --ignore-scripts --no-audit --no-fund --silent
+          echo "✓ Herramientas listas"
+
       - name: Guardar los precios de hoy en la página
         run: node .github/revisar/precios.mjs "$CARPETA"
 
@@ -61,10 +72,13 @@ jobs:
         id: revision
         run: |
           set -euo pipefail
-          npm install --silent --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/herramientas" acorn@8.19.0
           node .github/revisar/csp.mjs "$CARPETA" --revisar
           ACORN="$RUNNER_TEMP/herramientas/node_modules/acorn" node .github/revisar/revisar.mjs carpeta "$CARPETA"
           ACORN="$RUNNER_TEMP/herramientas/node_modules/acorn" node .github/revisar/revisar.mjs funciones .
+
+      # Lo que encontró en el código queda en app/revision.json. La app lo muestra en Configuración › Seguridad y el servidor lo lee cada mañana
+      - name: Escribir el informe de seguridad
+        run: node .github/revisar/revisar.mjs informe "$CARPETA" .
 
       # Se publica desde la raíz del código: así Cloudflare también recibe functions/ (la IA de FRIDAY) y wrangler.jsonc
       - name: Publicar en Cloudflare
@@ -74,7 +88,7 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
-          npx --yes wrangler@4.176.0 pages deploy "$CARPETA" \
+          "$RUNNER_TEMP/herramientas/node_modules/.bin/wrangler" pages deploy "$CARPETA" \
             --project-name="$PROYECTO" \
             --branch=main \
             --commit-hash="$GITHUB_SHA" \

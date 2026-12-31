@@ -1,5 +1,5 @@
 // AUTOCARE · trabaja sin señal. Si cambias cualquier archivo de la app, sube este número.
-const VERSION = "4.13.1";
+const VERSION = "4.14.0";
 const CACHE = "autocare-" + VERSION;
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "css/app.css", "css/friday.css", "vendor/preact-htm.js", "vendor/sortable.js",
   "js/main.js", "js/app.js", "js/api.js", "js/datos.js", "js/ui.js", "js/util.js", "js/esquema.js", "js/negocio.js", "js/piezas.js", "js/iconos.js", "js/friday.js", "js/friday-base.js", "js/friday-charla.js", "js/friday-agente.js", "js/friday-mas.js", "js/friday-voz.js", "js/friday-cerebro.js", "js/friday-tapar.js", "js/friday-hilo.js", "js/friday-cuerpo.js", "js/friday-ventana.js", "js/friday-taller.js", "js/friday-clases.js", "js/friday-piezas.js", "js/friday-fotos.js", "js/lienzo.js", "js/candado.js",

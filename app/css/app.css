@@ -1061,8 +1061,7 @@ html[data-tema="claro"] .cd-marca .a { fill: #7A9A00; }
 .cd .enlace { min-height: 44px; }
 .cd-err { color: var(--rojo) !important; font-weight: 600; }
 .cd-salir { margin-top: 18px; color: var(--texto-3, var(--texto-2)); font-size: 14px; }
-@media (max-width: 1100px) { .seg > .bloque-cab { flex-wrap: wrap; gap: 3px 12px; } .seg > .bloque-cab p { flex: 1 0 100%; order: 3; } }
-@media (min-width: 1101px) { .seg > .bloque-cab h2 { flex: none; } }
+.seg > .bloque-cab { flex-wrap: wrap; gap: 3px 12px; } .seg > .bloque-cab p { flex: 1 0 100%; order: 3; }   /* la explicación, debajo del título: al lado quedaba en una columna angosta */
 .seg .fila .s.multi { line-height: 1.4; }
 
 /* ---------------------------------------------------------------- Telegram en tres pasos (Configuración › Avisos y redes) */
@@ -1072,3 +1071,38 @@ html[data-tema="claro"] .cd-marca .a { fill: #7A9A00; }
 .tg-paso > div { display: grid; gap: 11px; min-width: 0; padding-top: 5px; } .tg-paso > div > b { font-size: 16.5px; line-height: 1.4; } .tg-paso.activo, .tg-paso.hecho > div > b { color: var(--texto); }
 .tg-lista { margin: 0; padding-left: 19px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--texto-2); } .tg-lista b { color: var(--texto); } .tg .btns { flex-wrap: wrap; } .tg-paso > div > div:not(.btns) { display: grid; gap: 12px; } .tg .enlace-btn { justify-self: start; min-height: 34px; }
 .tg-codigo{display:grid;gap:10px;margin:0}
+
+/* ---------------------------------------------------------------- La revisión de los 19 puntos (Configuración › Seguridad) */
+.rv { margin-bottom: 26px; }
+.rv-caja { display: grid; gap: 18px; }
+.rv-cab { display: flex; align-items: center; gap: 18px; }
+.rv-cab > div:last-child { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.rv-cab h3 { margin: 0; font-size: 20px; font-stretch: 112%; font-weight: 760; line-height: 1.15; text-wrap: balance; }
+.rv-cab .btn { margin-top: 6px; }
+.rv-anillo { position: relative; width: 116px; height: 116px; flex: none; }
+.rv-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.rv-seg { fill: none; stroke: var(--capa-3); stroke-width: 10; stroke-dasharray: .74 18.26; transition: stroke .35s ease; }
+.rv-seg.si { stroke: var(--oro-texto); } .rv-seg.no { stroke: var(--ambar); }
+.rv-anillo > span { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1; gap: 4px; }
+.rv-anillo b { font-size: 32px; font-stretch: 118%; font-weight: 800; font-variant-numeric: tabular-nums; } .rv-anillo small { font-size: 12.5px; color: var(--texto-2); }
+.rv-anillo.corre .rv-seg { animation: rv-pasa 1.14s linear infinite; }
+@keyframes rv-pasa { 0% { stroke: var(--oro-texto); } 32%, 100% { stroke: var(--capa-3); } }
+.rv-grupos { display: grid; border-top: 1px solid var(--linea); }
+.rv-grupo { border-bottom: 1px solid var(--linea); } .rv-grupo:last-child { border-bottom: 0; }
+.rv-grupo summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 2px; cursor: pointer; list-style: none; font-weight: 650; font-size: 15.5px; border-radius: 10px; }
+.rv-grupo summary::-webkit-details-marker { display: none; }
+.rv-grupo summary:focus-visible { outline: 2px solid var(--oro-texto); outline-offset: 2px; }
+.rv-grupo .ico { width: 34px; height: 34px; border-radius: 10px; background: var(--capa-3); display: grid; place-items: center; flex: none; color: var(--texto-2); } .rv-grupo .ico .i { width: 18px; height: 18px; }
+.rv-grupo .t { flex: 1; min-width: 0; } .rv-grupo .flecha { width: 18px; height: 18px; color: var(--texto-3); transition: transform .2s ease; } .rv-grupo[open] .flecha { transform: rotate(180deg); }
+.rv-lista { list-style: none; margin: 0; padding: 2px 0 16px; display: grid; gap: 14px; }
+.rv-punto { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; line-height: 1.4; }
+.rv-punto > .i { width: 18px; height: 18px; justify-self: center; margin-top: 2px; color: var(--texto-3); } .rv-punto.si > .i { color: var(--verde); } .rv-punto.no > .i { color: var(--ambar); }
+.rv-punto b { font-weight: 650; font-size: 15px; } .rv-punto i { font-style: normal; font-size: 13px; color: var(--texto-3); margin-left: 4px; } .rv-punto p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
+.rv-mal { padding: 14px 14px 14px 4px; border-radius: 14px; background: var(--ambar-s); } .rv-mal .rv-punto p { color: var(--texto); }
+@media (min-width: 1101px) { .rv-caja { grid-template-columns: minmax(330px, 5fr) 7fr; column-gap: 34px; row-gap: 0; align-items: start; padding: 24px; } .rv-caja > .aviso-linea, .rv-mal { grid-column: 1; margin-top: 18px; } .rv-grupos { grid-column: 2; grid-row: 1 / span 4; border-top: 0; margin: -6px 0; } .rv-anillo { width: 148px; height: 148px; } .rv-anillo b { font-size: 42px; } }
+@media (prefers-reduced-motion: reduce) { html:not(.con-mov):not([data-mov="completo"]) .rv-anillo.corre .rv-seg { animation: none; } html:not(.con-mov):not([data-mov="completo"]) :is(.rv-seg, .rv-grupo .flecha) { transition: none; } }
+
+/* el código de 6 números al entrar desde un equipo nuevo */
+.codigo-seis .entrada { height: 66px; text-align: center; font-size: 30px; font-weight: 760; font-stretch: 110%; letter-spacing: .28em; text-indent: .28em; font-variant-numeric: tabular-nums; }
+.codigo-seis .entrada::placeholder { color: var(--texto-3); opacity: .45; }
+.entrada-caja > p b { color: var(--texto); }

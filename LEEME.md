@@ -9,7 +9,7 @@ Todo se publica solo en Cloudflare:
 ## Cómo se publica
 
 1. Claude guarda el cambio aquí, en GitHub.
-2. GitHub lo revisa solo: que no haya archivos privados ni llaves, y que el código no tenga errores.
+2. GitHub lo revisa solo: que no haya archivos privados ni llaves (tampoco en el historial), y que el código no tenga errores.
 3. Si todo está bien, lo publica en Cloudflare y revisa la web ya publicada. Tarda unos 2 minutos.
 4. Si algo falla, no publica nada y la web sigue como estaba.
 
@@ -58,6 +58,18 @@ la reserva siempre queda anotada con el precio del servidor, diga lo que diga el
 ## Medir anuncios
 
 Si algún día se enciende un píxel en `config.js`, la web pregunta antes de cargarlo. Ese mismo día hay que contarlo en `privacidad.html`.
+
+## Seguridad: 19 puntos que se revisan solos
+
+| Quién | Cuándo | Qué mira |
+|---|---|---|
+| GitHub (`.github/revisar/revisar.mjs`) | En cada cambio y cada madrugada, antes de publicar | Claves en el código y en todo el historial de Git, archivos privados, mensajes de prueba, piezas de otros autores (que sean las originales y sin fallas conocidas), protecciones del navegador y archivos que sobran. Deja el resultado en `app/revision.json` |
+| El servidor de Google | Cada mañana a las 8 | Lee ese informe y prueba lo demás desde afuera: la app, las puertas internas, los formularios, los permisos, la hoja y las copias. Escribe por Telegram solo si algo falla |
+
+Se ve en la app: Configuración › Seguridad › «Revisar ahora».
+
+Las herramientas que publican la web están en `.github/herramientas`: `package-lock.json` guarda la huella de cada pieza y npm no instala otra cosa.
+Si se cambia una pieza de `app/vendor/`, hay que anotar su versión y su huella en `PIEZAS`, dentro de `revisar.mjs`.
 
 ## Qué NO va aquí
 
