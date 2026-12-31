@@ -63,7 +63,7 @@ Si algún día se enciende un píxel en `config.js`, la web pregunta antes de ca
 
 | Quién | Cuándo | Qué mira |
 |---|---|---|
-| GitHub (`.github/revisar/revisar.mjs`) | En cada cambio y cada madrugada, antes de publicar | Claves en el código y en todo el historial de Git, archivos privados, mensajes de prueba, piezas de otros autores (que sean las originales y sin fallas conocidas), protecciones del navegador y archivos que sobran. Deja el resultado en `app/revision.json` |
+| GitHub (`.github/revisar/revisar.mjs`) | En cada cambio y una vez al día, antes de publicar | Claves en el código y en todo el historial de Git, archivos privados, mensajes de prueba, piezas de otros autores (que sean las originales y sin fallas conocidas), protecciones del navegador y archivos que sobran. Deja el resultado en `app/revision.json` |
 | El servidor de Google | Cada mañana a las 8 | Lee ese informe y prueba lo demás desde afuera: la app, las puertas internas, los formularios, los permisos, la hoja y las copias. Escribe por Telegram solo si algo falla |
 
 Se ve en la app: Configuración › Seguridad › «Revisar ahora».

@@ -111,6 +111,11 @@ function revisarCarpeta(dir) {
   if (sinLibro.length) falla(`Falta el enlace al Libro de Reclamaciones en: ${sinLibro.join(", ")}`); else ok("El Libro de Reclamaciones está enlazado en todas las páginas públicas");
   if (todos.includes("index.html") && !readFileSync(join(dir, "index.html"), "utf8").includes('href="terminos.html"')) falla("Falta el enlace a los Términos del servicio en la web");
 
+  // La app de gestión no se anuncia: ninguna página para clientes la enlaza, ni lo dice robots.txt ni el mapa del sitio
+  const ENLAZA = /href=["'](?:https:\/\/[\w.-]+)?\.?\/?app\/?["'#?]/i;
+  const delatan = todos.filter(f => /^[\w-]+\.html$/.test(f) || /^(assets\/[\w-]+\.js|robots\.txt|sitemap\.xml)$/.test(f)).filter(f => { const t = readFileSync(join(dir, f), "utf8"); return ENLAZA.test(t) || (/robots|sitemap/.test(f) && /\/app\b/.test(t)); });
+  if (delatan.length) falla(`Una página para clientes enlaza la app de gestión: ${delatan.join(", ")}`); else ok("Ninguna página para clientes nombra la app de gestión");
+
   // Costos, proveedores y equipos viven en la hoja de Google: este código lo puede leer cualquiera
   const conCostos = todos.filter(f => /^app\/js\/(?!vistas\/|esquema\.js).*\.js$/.test(f) && /\b(?:costoProm|costo)\s*:\s*[1-9]/.test(readFileSync(join(dir, f), "utf8")));
   if (conCostos.length) falla(`Hay costos del negocio escritos en el código público: ${conCostos.join(", ")}`); else ok("Ningún costo del negocio en el código público");

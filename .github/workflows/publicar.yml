@@ -9,7 +9,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # cada madrugada (4:17 en Arequipa) se vuelve a publicar lo mismo con los precios de ese día
+  # una vez al día se vuelve a revisar y a publicar lo mismo, con los precios de ese día. Está pedido para las 4:17 de Arequipa,
+  # pero GitHub lo corre cuando tiene sitio: en la práctica, cerca del mediodía
   schedule:
     - cron: "17 9 * * *"
 
